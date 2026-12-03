@@ -11,7 +11,26 @@
 #tt-header .tt-menu .menu-link span::before,
 #tt-header .tt-icon-subMenu,
 #tt-header .tt-toggle-menu { color: #fff; }
-#tt-header .tt-menu > ul > li > a:hover { color: #fff; text-decoration: underline; text-underline-offset: 7px; }
+#tt-header .tt-menu > ul > li > a:hover { color: #fff; text-decoration: none; }
+#tt-header .tt-menu > ul > li > a > span { position: relative; display: inline-block; }
+#tt-header .tt-menu > ul > li > a > span::after {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: #e85a67;
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .2s ease;
+}
+#tt-header .tt-menu > ul > li > a:hover > span::after,
+#tt-header .tt-menu > ul > li > a:focus-visible > span::after,
+#tt-header .tt-menu > ul > li.current-menu-item > a > span::after,
+#tt-header .tt-menu > ul > li.current_page_item > a > span::after,
+#tt-header .tt-menu > ul > li > a[aria-current="page"] > span::after { transform: scaleX(1); }
 #tt-header .tt-menu .sub-menu { background-color: var(--sms-nav-bg, #b31c2e); background-image: linear-gradient(#0002, #0002); border-color: #ffffff30; transition: background-color 970ms cubic-bezier(.65, 0, .25, 1); }
 #tt-header .tt-menu .sub-menu a { color: #fff; }
 #tt-header .tt-menu .sub-menu a:hover { background: #0003; color: #fff; }
@@ -144,7 +163,7 @@ img[src^="/dricub-assets/about/"] { display:block; max-width:100%; height:auto; 
 #tt-header .tt-menu-stuck-row {
   --sms-nav-bg: #172534;
   background-color: #172534;
-  background-image: linear-gradient(110deg, #172534, #243447);
+  background-image: linear-gradient(110deg, rgb(23, 37, 52), #000);
 }
 #tt-header { position: sticky; top: 0; z-index: 100; }
 #tt-header .tt-menu-stuck-row { display: none !important; }
@@ -420,17 +439,6 @@ img[src^="/dricub-assets/about/"] { display:block; max-width:100%; height:auto; 
   #tt-header .tt-menu > ul > li.current_page_item > a {
     background: transparent;
     box-shadow: none;
-  }
-  #tt-header .tt-menu > ul > li:not(:last-child).current-menu-item > a::after,
-  #tt-header .tt-menu > ul > li:not(:last-child).current_page_item > a::after {
-    position: absolute;
-    right: 9px;
-    bottom: 5px;
-    left: 9px;
-    height: 2px;
-    border-radius: 2px;
-    background: #e85a67;
-    content: '';
   }
   #tt-header .tt-menu > ul > li.menu-item-has-children > a > span > .arrow {
     display: inline-block !important;
