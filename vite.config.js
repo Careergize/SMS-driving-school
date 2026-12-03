@@ -10,6 +10,16 @@ import { registrationPage } from './registration-page.mjs'
 const localApi = {
   name: 'sms-local-api',
   configureServer(server) {
+    const watchedStylesheets = [
+      resolve('public/dricub-assets/hero/hero.css'),
+      resolve('public/dricub-assets/sms-blog.css'),
+      resolve('public/dricub-assets/sms-services.css'),
+      resolve('public/dricub-assets/sms-site.css'),
+    ]
+    server.watcher.add(watchedStylesheets)
+    server.watcher.on('change', file => {
+      if (watchedStylesheets.includes(resolve(file))) server.ws.send({ type: 'full-reload' })
+    })
     server.middlewares.use(async (request, response, next) => {
       if (await handlePublicApi(request, response)) return
       if (['/register', '/register/'].includes(new URL(request.url, 'http://localhost').pathname)) {
@@ -18,7 +28,12 @@ const localApi = {
         response.end(html)
         return
       }
-      if (await handleThemeSite(request, response, { assets: false })) return
+      if (await handleThemeSite(request, response, {
+        assets: false,
+        transformHtml: html => html.includes('/@vite/client')
+          ? html
+          : html.replace(/<head>/i, '<head><script type="module" src="/@vite/client"></script>'),
+      })) return
       next()
     })
   },
