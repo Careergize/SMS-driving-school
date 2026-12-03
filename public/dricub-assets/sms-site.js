@@ -2,10 +2,11 @@
 (() => {
   // Own mobile navigation independently of the legacy theme's widget setup.
   const header = document.getElementById('tt-header')
+  header?.classList.add('sms-sticky-header')
   const menu = header?.querySelector('.tt-menu')
   const toggle = header?.querySelector('.tt-toggle-menu')
   if (menu && toggle) {
-    const mobile = window.matchMedia('(max-width: 991px)')
+    const mobile = window.matchMedia('(max-width: 1219px)')
     menu.id ||= 'sms-main-navigation'
     toggle.setAttribute('role', 'button')
     toggle.setAttribute('tabindex', '0')
@@ -24,10 +25,22 @@
       dropdown.submenu.removeAttribute('style')
     }
     dropdowns.forEach(dropdown => setDropdown(dropdown, false))
+    let scrollPosition = 0
     const setOpen = open => {
+      const wasOpen = menu.classList.contains('open-menu')
+      if (open && !wasOpen) {
+        scrollPosition = window.scrollY
+        document.documentElement.classList.add('sms-nav-scroll-locked')
+        document.documentElement.style.setProperty('--sms-nav-scroll-top', `-${scrollPosition}px`)
+      }
       menu.classList.toggle('open-menu', open)
       toggle.classList.toggle('active', open)
       document.body.classList.toggle('open-menu', open)
+      if (!open && wasOpen) {
+        document.documentElement.classList.remove('sms-nav-scroll-locked')
+        document.documentElement.style.removeProperty('--sms-nav-scroll-top')
+        window.scrollTo(0, scrollPosition)
+      }
       toggle.setAttribute('aria-expanded', String(open))
       toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu')
       menu.removeAttribute('style')
@@ -67,6 +80,124 @@
       }
     })
     mobile.addEventListener('change', () => setOpen(false))
+  }
+  const footer = document.getElementById('tt-footer')
+  if (footer) {
+    footer.classList.add('sms-footer')
+    footer.querySelector('.tt-footer-copyright')?.parentElement.classList.add('sms-footer-bottom')
+    footer.querySelectorAll('.col-logo, .col-list, .col-promo').forEach((column, index) => {
+      column.classList.add('sms-footer-reveal')
+      column.style.setProperty('--sms-footer-order', index)
+    })
+
+    const phoneLink = footer.querySelector('.tt-baner-01 .tel a')
+    if (phoneLink) {
+      const copyButton = document.createElement('button')
+      copyButton.className = 'sms-footer-copy'
+      copyButton.type = 'button'
+      copyButton.textContent = 'Copy'
+      copyButton.dataset.number = phoneLink.textContent.trim().replace(/\s+/g, ' ')
+      copyButton.setAttribute('aria-label', 'Copy phone number')
+      phoneLink.parentElement.append(copyButton)
+
+      const status = document.createElement('p')
+      status.className = 'sms-footer-status'
+      status.setAttribute('role', 'status')
+      status.setAttribute('aria-live', 'polite')
+      footer.append(status)
+
+      copyButton.addEventListener('click', async () => {
+        const number = copyButton.dataset.number
+        let copied = false
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(number)
+            copied = true
+          } catch {
+            copied = false
+          }
+        }
+        if (!copied) {
+          const field = document.createElement('textarea')
+          field.value = number
+          field.setAttribute('readonly', '')
+          field.style.position = 'fixed'
+          field.style.opacity = '0'
+          document.body.append(field)
+          field.select()
+          try {
+            copied = document.execCommand('copy')
+          } catch {
+            copied = false
+          } finally {
+            field.remove()
+          }
+        }
+        if (copied) {
+          copyButton.textContent = 'Copied'
+          copyButton.classList.add('is-copied')
+          status.textContent = 'Phone number copied.'
+          window.setTimeout(() => {
+            copyButton.textContent = 'Copy'
+            copyButton.classList.remove('is-copied')
+          }, 1800)
+        } else {
+          status.textContent = `Could not copy the phone number. Please copy it manually: ${number}`
+        }
+      })
+    }
+
+    const backToTop = footer.querySelector('.back-to-top')
+    if (backToTop) {
+      backToTop.classList.add('sms-back-to-top')
+      backToTop.setAttribute('role', 'button')
+      backToTop.setAttribute('tabindex', '0')
+      backToTop.setAttribute('aria-label', 'Back to top')
+      backToTop.querySelector('span')?.remove()
+      document.body.append(backToTop)
+      backToTop.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          backToTop.click()
+        }
+      })
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    footer.classList.add('sms-footer-ready')
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      footer.classList.add('sms-footer-in')
+    } else {
+      new IntersectionObserver(([entry], observer) => {
+        if (entry.isIntersecting) {
+          footer.classList.add('sms-footer-in')
+          observer.disconnect()
+        }
+      }, { threshold: 0.15 }).observe(footer)
+    }
+
+    if (!reduceMotion && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      footer.addEventListener('pointermove', event => {
+        const bounds = footer.getBoundingClientRect()
+        footer.style.setProperty('--sms-footer-x', `${event.clientX - bounds.left}px`)
+        footer.style.setProperty('--sms-footer-y', `${event.clientY - bounds.top}px`)
+      })
+      const logo = footer.querySelector('.widget_media_image a')
+      const image = logo?.querySelector('img')
+      if (logo && image) {
+        logo.addEventListener('pointermove', event => {
+          const bounds = logo.getBoundingClientRect()
+          const x = (event.clientX - bounds.left) / bounds.width - 0.5
+          const y = (event.clientY - bounds.top) / bounds.height - 0.5
+          image.style.setProperty('--sms-footer-rx', `${x * 18}deg`)
+          image.style.setProperty('--sms-footer-ry', `${-y * 18}deg`)
+        })
+        logo.addEventListener('pointerleave', () => {
+          image.style.setProperty('--sms-footer-rx', '0deg')
+          image.style.setProperty('--sms-footer-ry', '0deg')
+        })
+      }
+    }
   }
   let activeModal = null
   let modalTrigger = null

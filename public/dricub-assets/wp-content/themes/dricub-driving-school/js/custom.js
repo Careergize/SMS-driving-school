@@ -485,6 +485,7 @@
   }
   //tt-menu-stuck
   function ttMenuStuck(windowWidth) {
+    if ($("#tt-header").hasClass("sms-sticky-header")) return;
     if ($body.hasClass("open-menu")) return;
 
     var $objStuck = $(".tt-menu-stuck-row"),
