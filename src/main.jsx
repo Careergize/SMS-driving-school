@@ -427,6 +427,7 @@ const registrationBirthDateLabel = 'Date of birth: '
 const parivahanApplicationLabel = 'Parivahan application number: '
 
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
+  const [registered, setRegistered] = useState(false)
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
   const [draft, setDraft] = useState('')
@@ -475,6 +476,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
 
   async function submit(event) {
     event.preventDefault()
+    setRegistered(false)
     const data = Object.fromEntries(new FormData(event.currentTarget))
     data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
     if (registration) {
@@ -497,6 +499,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     try {
       const response = await fetch(school.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       if (!response.ok) throw new Error('Enquiry failed')
+      if (registration) setRegistered(true)
       setStatus(registration ? 'Registration request received. Our staff will contact you to confirm enrolment.' : 'Your enquiry was sent to SMS Motor Driving School.')
     } catch {
       setStatus(registration ? 'Your registration request could not be sent. Please try again.' : 'Your enquiry could not be sent. Please try again.')
@@ -515,6 +518,11 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   }
 
   return <><form className="enquiry" ref={enquiryForm} onSubmit={submit}>
+    {registration && registered && <div className="registration-group-invite" role="status">
+      <h2>Registration request received</h2>
+      <p>Join our WhatsApp group for school updates. WhatsApp will ask you to confirm joining.</p>
+      <a className="button" href="https://chat.whatsapp.com/LoIcAUz976cJ4Js0lk4n35" target="_blank" rel="noopener noreferrer">Join our WhatsApp group</a>
+    </div>}
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
       {registration && <label>Date of birth<input name="birthDate" type="date" autoComplete="bday" min="0001-01-01" max={latestBirthDate} required/></label>}

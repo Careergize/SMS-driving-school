@@ -15,6 +15,7 @@ const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
+  '.webm': 'video/webm',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -32,7 +33,7 @@ const server = createServer(async (request, response) => {
   if (await handleThemeSite(request, response)) return
   const isPublicPage = ['/', '/about', '/about/', '/blog', '/blog/', '/blog/instagram', '/blog/instagram/', '/register', '/register/'].includes(pathname)
   const file = isPublicPage ? (pathname === '/' ? '/index.html' : pathname.replace(/\/$/, '') + '/index.html') : pathname
-  if ((!isPublicPage && !/^\/(?:assets\/|learner-signs\/)?[\w.-]+$/.test(file)) || !contentTypes[extname(file)]) {
+  if ((!isPublicPage && !/^\/(?:assets\/|learner-signs\/|hazard-clips\/)?[\w.-]+$/.test(file)) || !contentTypes[extname(file)]) {
     response.writeHead(404).end()
     return
   }

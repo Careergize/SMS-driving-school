@@ -38,6 +38,22 @@ location ~ ^/(login$|student-login$|dashboard$|logout$|vehicle-bills/|assistant-
 
 The upstream Host header matches the Node server's local host check. Serve the full `dist` directory for the shared logo, photos, and JavaScript assets. After applying the configuration, open `/login` on the live site, sign in with a Django staff account, and verify the dashboard and sign-out redirect.
 
+## Student hazard practice
+
+The test selector offers **Test 1 — Animated road practice** and **Test 2 — Guided video practice**. Test 1 keeps the two original clips described below. Test 2 embeds the supplied DVSA video `SdQRkmdhwJs` through YouTube's IFrame Player API using the privacy-enhanced host; it does not download or rehost the video. It plays the guided replay from 39–72 seconds, with one SMS-authored scoring window at 64–69 seconds and a 3/5 pass mark. The tutorial includes hints, so its result is labelled guided SMS practice rather than an official DVSA result. Video availability depends on YouTube allowing embedding.
+
+During Test 2 playback the iframe stops receiving pointer events so the surrounding video area can record mouse/touch clicks without pausing the video. Students can also use the **Hazard spotted** button or Space. Clicks use the player's media time, each hazard scores once, and the result shows **Passed** or **Not passed**. Controls work before the attempt; pausing, seeking and navigation interrupt an active attempt. Errors produce a retry message rather than a score. YouTube is loaded only after the student selects Test 2; the portal CSP permits its API scripts and privacy-enhanced frame on pages containing hazard practice.
+
+Open **Hazard Practice** in the signed-in student portal. Two bundled original animated WebM clips contain three developing hazards. Students click the video, tap **Hazard spotted**, or use Space during playback. Each hazard awards 5–1 points according to its five-part timing window; repeated clicks cannot score the same hazard twice. The SMS practice pass mark is 60% (9/15), separate from any official licensing test. Results and replay feedback are held in memory for the current attempt, not saved to Django.
+
+Rapid, rhythmic or excessive clicking invalidates that clip. Pausing, seeking, changing playback speed, switching tabs or leaving the section interrupts the attempt. Browser playback errors do not create results. Clips and modules are local assets; no reference-site videos are embedded or copied.
+
+Clip definitions and reviewed timing windows live in `public/hazard-data.mjs`; media lives in `public/hazard-clips/`. To add school footage, put a permitted WebM video in that folder and add its actual duration and instructor-reviewed non-overlapping scoring windows to the definitions. Keep the correct hazard count and pass-mark copy in `public/hazard-practice.mjs` in sync. The included animations are authored in `scripts/hazard-scene.mjs` and can be regenerated using `node scripts/build-hazard-videos.mjs` with a local Chromium debugging instance on port 9334. Serve `dist/hazard-clips/` alongside the other built assets.
+
+Run `node --test hazard-practice.test.mjs` for scoring checks. `node scripts/check-hazard-browser.mjs` uses that local debugging instance and an isolated portal fixture to verify video playback, clicks, results, replay, interruption and mobile layout without student credentials.
+
+Run `node --test hazard-practice.test.mjs hazard-youtube.test.mjs` to also check Test 2 screen clicks, pass/fail, retries, cleanup and playback failures with a simulated YouTube player. For manual browser verification, `node scripts/check-hazard-browser.mjs --serve-only` serves the isolated portal at `http://127.0.0.1:4334/fixture#hazard-practice`.
+
 ## Live Google reviews
 
 The homepage includes a testimonial slider above the training banner. It loads the Vanchiyoor listing automatically without a branch selector. It requests fresh reviews from `/api/google-reviews/` as the panel approaches the viewport. Google Places API (New) returns up to five reviews sorted by relevance, rather than the complete review history. Author attribution, source links, rating totals and translations are retained. Review content is not saved or cached by the application.

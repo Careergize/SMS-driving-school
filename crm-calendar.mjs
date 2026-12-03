@@ -135,6 +135,7 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
         <a href="#student-fees">Fee</a>
         <a href="#lessons">Driving Lessons</a>
         <a href="#learner-test">Learner’s Test</a>
+        <a href="#hazard-practice">Hazard Practice</a>
         <a href="#student-instructors">Instructor Details</a>
         <a href="#student-licence">Licence &amp; RTO</a>
         <a href="#student-profile">My Profile</a>
@@ -181,6 +182,11 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
           <noscript><p>Enable JavaScript to take the practice test.</p></noscript>
         </div>
         <script type="module" src="/learner-test.mjs"></script>
+      </section>
+      <section id="hazard-practice" class="student-hazard-practice" aria-labelledby="hazard-practice-title">
+        <div class="crm-intro"><h1 id="hazard-practice-title">Hazard Perception Practice</h1><p>Build your awareness. Spot developing hazards before you need to react.</p></div>
+        <div class="crm-card hazard-practice-card" data-hazard-practice><p>Loading practice…</p><noscript>Enable JavaScript to play the hazard videos and record your clicks.</noscript></div>
+        <script type="module" src="/hazard-practice.mjs"></script>
       </section>
       ${renderStudentLicence(licence, uploadMessage)}
       <section id="student-instructors" class="student-instructors" aria-labelledby="student-instructors-title">

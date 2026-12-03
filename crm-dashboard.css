@@ -160,11 +160,11 @@
 .lesson-list li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: .42rem; padding: .45rem; border: 1px solid #e8ecf2; border-radius: .45rem; }
 .student-dashboard .crm-side { background: #08244e; }
 .student-dashboard .booking-card { margin-bottom: 1.5rem; }
-.student-dashboard :is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-fees) { display: none; }
-.student-dashboard :is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-fees):target,
+.student-dashboard :is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-hazard-practice, .student-fees) { display: none; }
+.student-dashboard :is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-hazard-practice, .student-fees):target,
 .student-dashboard .student-profile-error { display: block; }
-.student-dashboard:has(:is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-fees):target, .student-profile-error) .student-overview { display: none; }
-.student-dashboard:not(:has(:is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-fees):target, .student-profile-error)) nav a[href="#student-overview"],
+.student-dashboard:has(:is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-hazard-practice, .student-fees):target, .student-profile-error) .student-overview { display: none; }
+.student-dashboard:not(:has(:is(.student-lessons, .student-profile, .student-attendance, .student-instructors, .student-licence, .student-learner-test, .student-hazard-practice, .student-fees):target, .student-profile-error)) nav a[href="#student-overview"],
 .student-dashboard:has(.student-lessons:target) nav a[href="#lessons"],
 .student-dashboard:has(.student-learner-test:target) nav a[href="#learner-test"],
 .student-dashboard:has(.student-fees:target) nav a[href="#student-fees"],
@@ -378,3 +378,9 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-payment-qr-frame .student-payment-qr{position:absolute;display:block;width:140%;max-width:none;height:auto;left:-20%;top:-43%;margin:0}
 .student-qr-original{text-align:center}
 @media(max-width:480px){.student-fee-dialog{padding:16px}.student-payment-qr-frame{width:100%}}
+
+.student-dashboard:has(.student-hazard-practice:target) nav a[href="#hazard-practice"]{background:#ffffff24;color:#fff}.hazard-practice-card{max-width:58rem}.hazard-stage{background:#102333;border-radius:12px;overflow:hidden}.hazard-video{width:100%;display:block;aspect-ratio:16/9;cursor:crosshair;object-fit:contain}.hazard-practice-card progress{width:100%;height:8px;accent-color:#a3152b}.hazard-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.hazard-actions button:disabled{opacity:.5;cursor:default}.hazard-click-feedback{min-height:24px;font-size:.9rem}.hazard-flags{min-height:26px;display:flex;flex-wrap:wrap;gap:8px;color:#a3152b}.hazard-caption{font-size:.8rem}.hazard-result{border:1px solid #e1e5ec;padding:20px;margin:16px 0;border-radius:12px}.hazard-result h3{margin-top:0}.hazard-pass{color:#157347}.hazard-fail{color:#a3152b}.hazard-practice-card>button{margin:8px 10px 8px 0}
+
+.hazard-test-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:16px}.hazard-test-choices .hazard-result{margin:12px 0}.hazard-youtube-stage{aspect-ratio:16/9;min-height:210px;background:#102333;border-radius:12px;overflow:hidden}.hazard-youtube-stage iframe{display:block;width:100%;height:100%;min-height:210px;border:0}
+
+.hazard-youtube-stage.hazard-screen-active{cursor:crosshair}.hazard-youtube-stage.hazard-screen-active iframe{pointer-events:none}.hazard-youtube-stage:focus-visible{outline:3px solid #a3152b;outline-offset:4px}

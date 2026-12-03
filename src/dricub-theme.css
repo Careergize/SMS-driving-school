@@ -149,3 +149,5 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
 .registration-page .button:hover { background: #991225; border-color: #991225; color: #fff; }
 .registration-quick-links { margin-top: 32px; }
 .registration-quick-links h2 { font-size: 1.2rem; margin: 0 0 16px; }
+.registration-group-invite { padding: 24px; margin-bottom: 24px; background: #f0faf3; border: 1px solid #badfc6; border-radius: 8px; }
+.registration-group-invite h2 { font-size: 1.25rem; margin: 0 0 12px; }

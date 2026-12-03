@@ -125,11 +125,12 @@ function signIn(error = '') {
 
 function sendPage(response, status, html) {
   const widget = html.includes('src="/assistant-widget.mjs"')
-  const scripts = widget || html.includes('src="/student-dialog.mjs"') || html.includes('src="/learner-test.mjs"') ? "script-src 'self'; " : ''
+  const hazardPractice = html.includes('src="/hazard-practice.mjs"')
+  const scripts = hazardPractice ? "script-src 'self' https://www.youtube.com https://s.ytimg.com; " : widget || html.includes('src="/student-dialog.mjs"') || html.includes('src="/learner-test.mjs"') ? "script-src 'self'; " : ''
   const connections = widget ? "connect-src 'self'; " : ''
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
-    'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; " + scripts + connections + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; " + scripts + connections + (hazardPractice ? "media-src 'self'; frame-src https://www.youtube-nocookie.com; " : '') + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   }).end(html)
 }
 
