@@ -27,7 +27,7 @@
     scene.className = 'sms-hero-scene' + (index === 0 ? ' is-current' : '')
     scene.style.setProperty('--bg', course.color)
     scene.style.setProperty('--sheet', `url('/dricub-assets/hero/${course.id}.png')`)
-    scene.innerHTML = `<div class="sms-hero-frame"><div class="sms-hero-layer"><span class="sms-hero-word" ${course.word.length > 6 ? 'data-long' : ''} style="--word-size:${course.size}">${course.word}</span></div><div class="sms-hero-layer"><span class="sms-hero-ground"></span></div><div class="sms-hero-layer">${sprite(0, 270, 20, 900)}</div><div class="sms-hero-layer">${sprite(2, 150, 180, 150, -12)}${sprite(1, 1140, 195, 170, 14)}${sprite(3, 1130, 565, 160, -12)}</div><div class="sms-hero-layer">${sprite(1, -100, 610, 360, -18, 'sms-hero-corner')}${sprite(2, 1260, -70, 300, 18, 'sms-hero-corner')}</div></div>`
+    scene.innerHTML = `<div class="sms-hero-frame"><div class="sms-hero-layer"><span class="sms-hero-word" ${course.word.length > 6 ? 'data-long' : ''} style="--word-size:${course.size}">${course.word}</span></div><div class="sms-hero-layer"><span class="sms-hero-ground"></span></div><div class="sms-hero-layer">${sprite(0, 390, 35, 850)}</div><div class="sms-hero-layer">${sprite(2, 150, 180, 150, -12)}${sprite(1, 1140, 195, 170, 14)}${sprite(3, 1130, 565, 160, -12)}</div><div class="sms-hero-layer">${sprite(1, -100, 610, 360, -18, 'sms-hero-corner')}${sprite(2, 1260, -70, 300, 18, 'sms-hero-corner')}</div></div>`
     sceneRoot.append(scene)
     return scene
   })
@@ -51,6 +51,20 @@
     hero.style.setProperty('--hero-unit', unit + 'px')
     scenes.forEach((scene, index) => {
       const word = scene.querySelector('.sms-hero-word')
+      const vehicle = scene.querySelector('.sms-hero-vehicle')
+      if (width <= 540) {
+        vehicle.style.setProperty('--x', '620')
+        vehicle.style.setProperty('--y', '0')
+        vehicle.style.setProperty('--size', '620')
+      } else if (width <= 900) {
+        vehicle.style.setProperty('--x', '500')
+        vehicle.style.setProperty('--y', '15')
+        vehicle.style.setProperty('--size', '760')
+      } else {
+        vehicle.style.setProperty('--x', '390')
+        vehicle.style.setProperty('--y', '35')
+        vehicle.style.setProperty('--size', '850')
+      }
       word.style.setProperty('--word-size', courses[index].size)
       const renderedWidth = word.getBoundingClientRect().width
       if (renderedWidth > width * .94) word.style.setProperty('--word-size', courses[index].size * width * .94 / renderedWidth)
