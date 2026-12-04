@@ -49,6 +49,16 @@
         "https://drive91.in/schools?page=2"
       ],
       "note": "Branch mentioned in a public listing and acknowledged by the owner; full address and direct phone awaiting owner details."
+    },
+    {
+      "id": "vembayam",
+      "name": "Vembayam",
+      "phone": "919947124345",
+      "displayPhone": "+91 99471 24345",
+      "address": "Vilayil Veedu, Koppam, Kuthirakulam P O, Vembayam - 695615",
+      "mapQuery": "Vilayil Veedu, Koppam, Kuthirakulam P O, Vembayam 695615",
+      "sources": [],
+      "note": "Address and contact number provided by the owner."
     }
   ]
 }
