@@ -5,6 +5,7 @@ import { updateBlog } from './update-blog.mjs'
 import { updateAbout } from './update-about.mjs'
 import { updateTestimonials } from './update-testimonials.mjs'
 import { updateServices } from './update-services.mjs'
+import { updateWinners } from './update-winners.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const palette = {
@@ -60,5 +61,6 @@ export async function customizeTheme() {
   await updateAbout()
   await updateTestimonials()
   await updateServices()
+  await updateWinners()
 }
 if (import.meta.url === pathToFileURL(process.argv[1]).href) await customizeTheme()
