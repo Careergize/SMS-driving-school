@@ -2,7 +2,7 @@
   const courses = {
     lmv: { name: 'LMV — Car Driving', fee: 11000 },
     mcwg: { name: 'MCWG — Geared Motorcycle', fee: 8000 },
-    mcwog: { name: 'MCWOG — Scooter Training', fee: 6000 },
+    mcwog: { name: 'MCWOG — Scooter Training', fee: 7000 },
   };
   const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
   const branches = JSON.parse(document.getElementById('sms-branch-data')?.textContent || '[]');

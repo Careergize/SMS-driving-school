@@ -12,7 +12,7 @@ export async function updateAbout() {
   html = html.slice(0, start) + content + html.slice(end)
   html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>Our Story & Team | SMS Motor Driving School</title>')
     .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="Our Story & Team | SMS Motor Driving School" />')
-    .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="/dricub-assets/about/unnikrishnan-nair.png" />')
+    .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="/dricub-assets/about/unnikrishnan-nair-founder.jpeg" />')
     .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="Meet founder Unnikrishnan Nair and discover the SMS journey: a mechanical career beginning in 1985, a driving school founded in Trivandrum in 1997, and a commitment to driver training and road awareness." />')
   if (!html.includes('/dricub-assets/about/story.css')) html = html.replace('</head>', '<link rel="stylesheet" href="/dricub-assets/about/story.css"></head>')
   await writeFile(path, html)

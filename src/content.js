@@ -9,7 +9,7 @@ export const courses = [
 export const fees = [
   { label: 'LMV', description: 'Light motor vehicle training', amount: 11000, image: '/fee-lmv.jpg' },
   { label: 'MCWG', description: 'Motorcycle with gear training', amount: 8000, image: '/fee-mcwg.jpg' },
-  { label: 'MCWOG', description: 'Motorcycle without gear training', amount: 6000, image: '/fee-mcwog.jpg' },
+  { label: 'MCWOG', description: 'Motorcycle without gear training', amount: 7000, image: '/fee-mcwog.jpg' },
   { label: 'LL Fee & Registration', description: "Learner's licence fee and registration", amount: 2000, image: '/fee-registration.jpg' },
 ]
 
