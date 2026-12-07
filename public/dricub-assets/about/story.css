@@ -1,0 +1,46 @@
+.sms-story { --story-ink:#172b30; --story-red:#b31c2e; color:var(--story-ink); background:#fff; font-family:'Lexend',Arial,sans-serif; }
+.sms-story *, .sms-story *::before, .sms-story *::after { box-sizing:border-box; }
+.sms-story-wrap { width:min(1180px,calc(100% - 64px)); margin-inline:auto; }
+.sms-story h1,.sms-story h2,.sms-story h3 { color:var(--story-ink); font-family:inherit; letter-spacing:-.045em; }
+.sms-story h1 { font-size:clamp(42px,5.5vw,76px); line-height:1.08; margin:18px 0 28px; max-width:1050px; }
+.sms-story h2 { font-size:clamp(30px,3.5vw,48px); line-height:1.18; margin:16px 0 28px; }
+.sms-story h3 { font-size:23px; line-height:1.3; margin:20px 0 14px; }
+.sms-story p { font-size:16px; line-height:1.85; color:#536366; margin:0 0 20px; }
+.sms-story .sms-story-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--story-red); margin:0; }
+.sms-story-intro { padding:90px 0 58px; background:#f5f4f0; }
+.sms-story .sms-story-lead { max-width:790px; font-size:19px; }
+.sms-story-milestones { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; border-top:1px solid #172b3026; margin-top:46px; padding-top:30px; }
+.sms-story-milestones span { display:flex; flex-direction:column; gap:10px; font-size:13px; color:#536366; }
+.sms-story-milestones strong { font-size:42px; line-height:1.1; font-weight:500; color:var(--story-red); letter-spacing:-.05em; }
+.sms-story-founder { display:grid; grid-template-columns:1.1fr 1fr; gap:64px; align-items:center; padding-block:90px; }
+.sms-story-founder figure { margin:0; }
+.sms-story-founder img { display:block; width:100%; height:auto; border-radius:4px; }
+.sms-story-founder figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:15px; padding-top:18px; font-weight:600; }
+.sms-story-founder figcaption span { color:#647274; font-size:12px; font-weight:400; }
+.sms-story-journey { padding:78px 0; background:var(--story-ink); }
+.sms-story-journey h2,.sms-story-journey h3 { color:#fff; }
+.sms-story-journey .sms-story-label { color:#ff9aa4; }
+.sms-story-timeline { display:grid; grid-template-columns:repeat(3,1fr); gap:38px; margin-top:48px; }
+.sms-story-timeline article { border-top:1px solid #ffffff40; padding-top:26px; }
+.sms-story-year { color:#ff9aa4; font-size:22px; }
+.sms-story-timeline p { color:#c6d0d0; font-size:15px; }
+.sms-story-impact { padding-block:90px; }
+.sms-story-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:40px; }
+.sms-story-cards article { padding:32px; background:#f5f4f0; border-radius:4px; }
+.sms-story-cards article>span { color:var(--story-red); font-size:12px; }
+.sms-story-cards p { font-size:15px; margin-bottom:0; }
+.sms-story-team { background:#f5f4f0; padding:78px 0; }
+.sms-story-team-intro { max-width:660px; }
+.sms-story-team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:36px; }
+.sms-story-photo-space { aspect-ratio:4/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#e8e7e1; border:1px dashed #172b3033; border-radius:4px; }
+.sms-story-photo-space span { font-size:48px; font-weight:700; letter-spacing:-.05em; color:#172b3026; }
+.sms-story-photo-space small { font-size:12px; color:#647274; }
+.sms-story-team-slot h3 { font-size:21px; }
+.sms-story-team-slot p { font-size:14px; }
+.sms-story-cta { padding-block:66px; display:flex; align-items:center; justify-content:space-between; gap:32px; }
+.sms-story-cta h2 { font-size:clamp(28px,3vw,40px); margin-bottom:0; }
+.sms-story-cta a { display:inline-flex; align-items:center; gap:32px; background:var(--story-red); color:#fff; border-radius:3px; padding:18px 26px; font-size:14px; text-decoration:none; white-space:nowrap; }
+.sms-story-cta a:hover { background:#8e1423; }
+.sms-story a:focus-visible { outline:3px solid var(--story-ink); outline-offset:5px; }
+@media(max-width:900px) { .sms-story-founder { grid-template-columns:1fr; gap:36px; } .sms-story-founder figure { max-width:700px; } .sms-story-cards { gap:16px; } .sms-story-cards article { padding:24px; } }
+@media(max-width:640px) { .sms-story-wrap { width:calc(100% - 40px); } .sms-story-intro { padding:56px 0 38px; } .sms-story .sms-story-lead { font-size:17px; } .sms-story-milestones { gap:16px; } .sms-story-milestones strong { font-size:32px; } .sms-story-milestones span { font-size:11px; line-height:1.6; } .sms-story-founder,.sms-story-impact { padding-block:56px; } .sms-story-journey,.sms-story-team { padding-block:56px; } .sms-story-timeline,.sms-story-cards,.sms-story-team-grid { grid-template-columns:1fr; gap:24px; } .sms-story-team-slot { max-width:440px; } .sms-story-cta { flex-direction:column; align-items:flex-start; padding-block:48px; } }

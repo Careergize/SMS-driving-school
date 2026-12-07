@@ -28,7 +28,7 @@
 .button.secondary:hover { background: #fff9df; border-color: #a77c00; }
 .button svg, .hero-link svg, .text-link svg { display: none; }
 .nav-cta { padding: 14px 18px; white-space: nowrap; }
-.hero { background-image: linear-gradient(90deg, #151515bc, #15151540 65%, #15151512), url('/lesson.png'); background-position: center, center 48%; }
+.hero { background-image: linear-gradient(90deg, #151515bc, #15151540 65%, #15151512), url('/hero-car.jpeg'); background-position: center, center 48%; }
 .hero-inner { min-height: clamp(510px, 43vw, 650px); padding-block: 80px 95px; }
 .hero-copy { max-width: 800px; }
 .hero .eyebrow { color: #fff; text-transform: none; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 600; letter-spacing: 0; }
@@ -133,7 +133,7 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
   .topbar .wrap { gap: 12px; }
   .topbar .wrap > div { gap: 10px; }
   .topbar .wrap > div > span:first-child { font-size: .75rem; }
-  .hero { background-image: linear-gradient(90deg, #151515d9, #15151570), url('/lesson.png'); background-position: center, 62% center; }
+  .hero { background-image: linear-gradient(90deg, #151515d9, #15151570), url('/hero-car.jpeg'); background-position: center, 62% center; }
   .hero-inner { min-height: 535px; padding-block: 55px 85px; }
   .hero h1 { font-size: clamp(2.5rem, 10vw, 3.5rem); }
   .hero p { font-size: 1rem; }

@@ -8,10 +8,13 @@ export async function updateAbout() {
   const start = html.indexOf('</header>') + '</header>'.length
   const end = html.indexOf('<footer', start)
   if (start < '</header>'.length || end < start) throw new Error('About page layout boundaries missing')
-  const content = '\n<main id="page-main" class="page-main"><section aria-labelledby="about-title" style="min-height:50vh;display:flex;align-items:center;justify-content:center;padding:80px 24px;text-align:center;background:#fff"><div><p style="color:#b31c2e;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase">About us</p><h1 id="about-title" style="font-size:clamp(40px,7vw,72px);line-height:1.1;margin:16px 0 32px">Coming soon</h1><a class="btn" href="/">Back to home</a></div></section></main>\n'
+  const content = await readFile(resolve(import.meta.dirname, '../theme/sections/about-story.html'), 'utf8')
   html = html.slice(0, start) + content + html.slice(end)
-  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>About — Coming Soon | SMS Motor Driving School</title>')
-    .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="About — Coming Soon | SMS Motor Driving School" />')
+  html = html.replace(/<title>[\s\S]*?<\/title>/, '<title>Our Story & Team | SMS Motor Driving School</title>')
+    .replace(/<meta property="og:title"[^>]*>/, '<meta property="og:title" content="Our Story & Team | SMS Motor Driving School" />')
+    .replace(/<meta property="og:image"[^>]*>/, '<meta property="og:image" content="/dricub-assets/about/unnikrishnan-nair.png" />')
+    .replace(/<meta property="og:description"[^>]*>/, '<meta property="og:description" content="Meet founder Unnikrishnan Nair and discover the SMS journey: a mechanical career beginning in 1985, a driving school founded in Trivandrum in 1997, and a commitment to driver training and road awareness." />')
+  if (!html.includes('/dricub-assets/about/story.css')) html = html.replace('</head>', '<link rel="stylesheet" href="/dricub-assets/about/story.css"></head>')
   await writeFile(path, html)
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await updateAbout()

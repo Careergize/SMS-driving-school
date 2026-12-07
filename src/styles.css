@@ -36,7 +36,7 @@ button { cursor: pointer; }
 .button.small { padding: 9px 12px; font-size: .81rem; }
 .button.secondary { color: #ac1229; background: transparent; border-color: #edd0d5; }
 .button.secondary:hover { background: #fff0f2; border-color: #bd1830; }
-.hero { color: white; background: linear-gradient(90deg, #101015cc 0%, #10101575 36%, #10101503 75%), #201b1c url('/lesson.png') center 48% / cover no-repeat; }
+.hero { color: white; background: linear-gradient(90deg, #101015cc 0%, #10101575 36%, #10101503 75%), #201b1c url('/hero-car.jpeg') center 48% / cover no-repeat; }
 .hero-inner { min-height: clamp(520px, 43vw, 690px); display: flex; flex-direction: column; justify-content: center; position: relative; padding-block: 65px 105px; }
 .hero-copy { max-width: 690px; }
 .eyebrow { color: #af132b; font-size: .72rem; letter-spacing: .17em; font-weight: 850; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; }
@@ -228,7 +228,7 @@ dialog::backdrop { background: #15131bc2; }
   .wrap { width: calc(100% - 32px); }
   .topbar { font-size: .67rem; }
   .nav-cta { display: none; }
-  .hero { background-position: center, 62% center; background-image: linear-gradient(90deg, #101015e8, #10101561), url('/lesson.png'); }
+  .hero { background-position: center, 62% center; background-image: linear-gradient(90deg, #101015e8, #10101561), url('/hero-car.jpeg'); }
   .hero-inner { min-height: 525px; }
   .hero h1 { font-size: clamp(2.65rem, 10vw, 3.8rem); }
   .hero p { font-size: .94rem; }

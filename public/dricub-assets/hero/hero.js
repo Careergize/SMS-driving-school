@@ -25,6 +25,7 @@
   const scenes = courses.map((course, index) => {
     const scene = document.createElement('div')
     scene.className = 'sms-hero-scene' + (index === 0 ? ' is-current' : '')
+    if (course.id !== 'two-wheeler') scene.classList.add('sms-hero-car-photo')
     scene.style.setProperty('--bg', course.color)
     scene.style.setProperty('--sheet', `url('/dricub-assets/hero/${course.id}.png')`)
     scene.innerHTML = `<div class="sms-hero-frame"><div class="sms-hero-layer"><span class="sms-hero-word" ${course.word.length > 6 ? 'data-long' : ''} style="--word-size:${course.size}">${course.word}</span></div><div class="sms-hero-layer"><span class="sms-hero-ground"></span></div><div class="sms-hero-layer">${sprite(0, 390, 35, 850)}</div><div class="sms-hero-layer">${sprite(2, 150, 180, 150, -12)}${sprite(1, 1140, 195, 170, 14)}${sprite(3, 1130, 565, 160, -12)}</div><div class="sms-hero-layer">${sprite(1, -100, 610, 360, -18, 'sms-hero-corner')}${sprite(2, 1260, -70, 300, 18, 'sms-hero-corner')}</div></div>`
