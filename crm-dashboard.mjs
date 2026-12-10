@@ -213,7 +213,7 @@ function dashboardShell(content, tab, query, username) {
   const bookings = `/dashboard?tab=bookings${query ? `&amp;${query}` : ''}`
   const active = name => tab === name ? ' aria-current="page"' : ''
   return `<div class="crm-shell">
-    <aside class="crm-side">
+    <aside class="crm-side" id="crm-navigation">
       <a class="crm-brand" href="/dashboard"><img src="/sms-logo.jpg" alt=""><span>SMS CRM<small>Driving School</small></span></a>
       <span class="crm-nav-label">WORKSPACE</span>
       <nav aria-label="Dashboard sections">
@@ -237,6 +237,12 @@ function dashboardShell(content, tab, query, username) {
       ${content}
       <footer class="crm-footer">SMS Motor Driving School · Local CRM</footer>
     </main>
+    <nav class="crm-mobile-tabs" aria-label="Quick navigation">
+      <a href="${overview}"${active('overview')}><span aria-hidden="true">⌂</span>Home</a>
+      <a href="${bookings}"${active('bookings')}><span aria-hidden="true">▤</span>Lessons</a>
+      <a href="/dashboard?tab=students${query ? `&amp;${query}` : ''}"${active('students')}><span aria-hidden="true">♧</span>Students</a>
+      <a href="#crm-navigation"><span aria-hidden="true">☰</span>More</a>
+    </nav>
   </div>`
 }
 

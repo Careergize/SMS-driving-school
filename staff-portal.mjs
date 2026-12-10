@@ -90,11 +90,24 @@ const loginStyles = `
   .login-form button { width: 100%; margin-top: 1.35rem; border-radius: .7rem; background: var(--login-accent); color: #fff; }
   .login-form button:hover { background: #a3152b; }
   @media (max-width: 680px) {
-    .login { grid-template-columns: 1fr; }
-    .login-intro { min-height: 12rem; }
-    .login-intro img { height: 100%; width: 52%; left: auto; }
-    .login-intro::after { background: linear-gradient(90deg, var(--login-accent) 55%, rgb(189 24 48 / 65%) 80%, transparent); }
-    .login-intro h2, .login-intro p { max-width: 70%; }
+    body { display: block; background: #f4f6fa; }
+    .login { grid-template-columns: minmax(0, 1fr); width: 100%; min-height: 100svh; margin: 0; padding: 0 0 env(safe-area-inset-bottom); border-radius: 0; background: transparent; box-shadow: none; align-content: start; }
+    .login-intro { min-height: 11rem; padding: calc(2rem + env(safe-area-inset-top)) 1.5rem 2.5rem; border-radius: 0 0 2rem 2rem; }
+    .login-intro img { height: 100%; width: 45%; left: auto; opacity: .5; }
+    .login-intro::after { background: linear-gradient(90deg, var(--login-accent) 45%, rgb(189 24 48 / 80%) 75%, rgb(189 24 48 / 30%)); }
+    .login-intro h2 { max-width: 85%; font-size: 1.9rem; }
+    .login-intro p { max-width: 78%; font-size: .85rem; }
+    .login-form { position: relative; width: min( calc(100% - 2rem), 27rem); margin: -1.4rem auto 1.5rem; padding: 1.75rem 1.25rem; border: 1px solid #e6e9ef; border-radius: 1.5rem; background: #fff; box-shadow: 0 .5rem 2rem #202b4210; }
+    .login-brand { font-size: .8rem; }
+    .login-brand img { width: 2.5rem; height: 2.5rem; border-radius: .65rem; }
+    .login-form h1 { font-size: 1.9rem; margin-top: 1.3rem; }
+    .login-subtitle { color: #70798b; font-size: .85rem; }
+    .login-form label { font-size: .75rem; color: #50596c; margin-top: 1.2rem; }
+    .login-form input { min-height: 54px; font-size: 16px; border-color: #e3e7ef; border-radius: .85rem; background: #f8f9fc; }
+    .login-form button { min-height: 54px; border-radius: .85rem; box-shadow: 0 .35rem .8rem #bd183025; }
+    .login-register { padding: .75rem; margin-bottom: .6rem; border: 1px solid #edf0f5; border-radius: .8rem; font-size: .8rem; }
+    .login-register a, .login-home a { display: inline-block; padding-block: .4rem; }
+    .login-home { margin-top: .75rem; font-size: .8rem; }
   }
 `
 
