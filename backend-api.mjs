@@ -11,7 +11,7 @@ export const backendOrigin = new URL(process.env.SMS_BACKEND_URL || 'https://api
 export function isAllowedOrigin(request) {
   const expected = process.env.SMS_PUBLIC_ORIGIN
     ? new URL(process.env.SMS_PUBLIC_ORIGIN).origin
-    : `http://${request.headers.host}`
+    : `${process.env.VERCEL ? 'https' : 'http'}://${request.headers.host}`
   return !request.headers.origin || request.headers.origin === expected
 }
 

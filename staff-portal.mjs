@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { sealSession, openSession } from './staff-session.mjs'
 import { backendApi, backendFetch, escapeHtml, isAllowedOrigin } from './backend-api.mjs'
 import { dashboardStyles, renderDashboard } from './crm-dashboard.mjs'
 import { renderStudentLessons } from './crm-calendar.mjs'
@@ -140,7 +141,7 @@ function redirect(response, location, cookie) {
 }
 
 function cookie(token, age) {
-  return `${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}`
+  return `${sessionCookie}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${process.env.VERCEL || process.env.SMS_PUBLIC_ORIGIN?.startsWith('https:') ? '; Secure' : ''}`
 }
 
 function studentAccessWhatsApp({ phone, access_code }) {
@@ -332,8 +333,9 @@ export async function handlePortal(pathname, request, response) {
   for (const [key, session] of sessions) {
     if (session.expiry <= now) sessions.delete(key)
   }
-  const token = request.headers.cookie?.match(/(?:^|;\s*)sms_staff=([a-f0-9]{64})(?:;|$)/)?.[1]
-  const session = sessions.get(token)
+  const token = request.headers.cookie?.match(/(?:^|;\s*)sms_staff=([A-Za-z0-9_-]+)(?:;|$)/)?.[1]
+  const session = sessions.get(token) ?? openSession(token, now)
+  if (session && !sessions.has(token)) sessions.set(token, session)
   if (licenceDocument || licenceExport || feeProofId) {
     if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
     else if (!session) redirect(response, '/login')
@@ -715,8 +717,9 @@ export async function handlePortal(pathname, request, response) {
         data: { username: fields.get('username'), password: fields.get('password') },
       })
       sessions.delete(token)
-      const newToken = randomBytes(32).toString('hex')
-      sessions.set(newToken, { expiry: now + sessionLifetime * 1000, apiToken: account.token, username: account.username })
+      const newSession = { expiry: now + sessionLifetime * 1000, apiToken: account.token, username: account.username }
+      const newToken = sealSession(newSession)
+      sessions.set(newToken, newSession)
       redirect(response, '/dashboard', cookie(newToken, sessionLifetime))
     } catch (error) {
       if ([400, 401, 403].includes(error.status)) {

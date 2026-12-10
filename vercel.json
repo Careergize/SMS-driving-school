@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/portal.mjs": {
+      "includeFiles": "crm-dashboard.css",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    { "source": "/:route(login|student-login|dashboard|logout)", "destination": "/api/portal?__sms_route=:route" },
+    { "source": "/vehicle-bills/:path*", "destination": "/api/portal?__sms_route=vehicle-bills/:path*" },
+    { "source": "/assistant-reports/:path*", "destination": "/api/portal?__sms_route=assistant-reports/:path*" },
+    { "source": "/licence-documents/:path*", "destination": "/api/portal?__sms_route=licence-documents/:path*" },
+    { "source": "/fee-proofs/:path*", "destination": "/api/portal?__sms_route=fee-proofs/:path*" },
+    { "source": "/:route(licence-export\\.xlsx|licence-export\\.pdf)", "destination": "/api/portal?__sms_route=:route" },
+    { "source": "/api/:route(catalog|enquiries|google-reviews)/", "destination": "/api/portal?__sms_route=api/:route/" }
+  ]
+}
