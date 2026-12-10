@@ -10,6 +10,8 @@ export default async function handler(request, response) {
   if (route) url.pathname = '/' + route.replace(/^\/+/, '')
   request.url = url.pathname + url.search
   if (await handlePublicApi(request, response)) return
-  if (await handlePortal(url.pathname.replace(/\/$/, ''), request, response)) return
+  const pathname = /^\/(login|student-login|dashboard|logout)\/$/.test(url.pathname)
+    ? url.pathname.slice(0, -1) : url.pathname
+  if (await handlePortal(pathname, request, response)) return
   response.writeHead(404).end('Not found')
 }

@@ -170,8 +170,8 @@ async function sendLicenceDownload(response, path, token) {
 }
 
 export async function handlePortal(pathname, request, response) {
-  const billId = pathname.match(/^\/vehicle-bills\/([1-9][0-9]{0,17})\/$/)?.[1]
-  const reportId = pathname.match(/^\/assistant-reports\/([a-f0-9]{32})\/$/)?.[1]
+  const billId = pathname.match(/^\/vehicle-bills\/([1-9][0-9]{0,17})\/?$/)?.[1]
+  const reportId = pathname.match(/^\/assistant-reports\/([a-f0-9]{32})\/?$/)?.[1]
   const licenceDocument = pathname.match(/^\/licence-documents\/([1-9]\d{0,17})\/(ll|dl|supporting|student)$/)
   const licenceExport = pathname.match(/^\/licence-export\.(xlsx|pdf)$/)
   const feeProofId = pathname.match(/^\/fee-proofs\/([1-9]\d{0,17})$/)?.[1]

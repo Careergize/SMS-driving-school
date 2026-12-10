@@ -31,6 +31,26 @@ Use `npm run dev:site` for public-site editing with live reload. Both frontend s
 Copy `.env.example` to `.env.local` to set contact details. An explicit `VITE_SMS_ENQUIRY_URL` takes precedence over local enquiry delivery. Standalone static builds use the bundled catalogue and the configured enquiry endpoint, WhatsApp, email, or downloadable draft.
 ## Serve the staff portal in production
 
+### Vercel
+
+Set the Vercel project **Root Directory** to `sms-driving-school` if importing the parent repository (or leave it empty if this frontend is the repository root). The included `vercel.json` builds `dist` for public assets and deploys `api/portal.mjs` for login, dashboard, student portal, protected downloads and public API requests. A static-only upload of `dist` cannot serve those routes. These rewrites must be deployed with the function.
+
+In Vercel **Settings → Environment Variables**, add these for Production and redeploy:
+
+```text
+SMS_BACKEND_URL=https://api.smsdrivingschools.com
+SMS_PUBLIC_ORIGIN=https://www.smsdrivingschools.com
+SMS_SESSION_SECRET=<a private random value of at least 32 characters>
+```
+
+Generate the secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it private and stable across instances. Staff authentication uses an encrypted, HttpOnly cookie with an eight-hour expiry; the backend token remains encrypted in that cookie and is revoked through the Django logout endpoint. Changing the secret invalidates existing encrypted sessions. Canonicalize the non-www domain to www in Vercel if using the origin above. For preview deployments, omit `SMS_PUBLIC_ORIGIN` so the function validates against that deployment's HTTPS hostname.
+
+Ask Maya conversation history and its generated reports still use instance memory and may disappear when Vercel starts another instance. Use a persistent Node server for reliable assistant history, or add a shared conversation store. Staff sign-in does not depend on that cache.
+
+Run `node --test portal-deployment.test.mjs` to verify rewritten login rendering, credential forwarding, origin checks and logout from a fresh function instance without real staff credentials.
+
+### Persistent Node server
+
 The static `dist` upload serves the public website. Staff sign-in and dashboard requests require the Node server and a running Django backend.
 
 On the server, build the frontend and run `npm run dev` under a process manager from the frontend directory. Set `SMS_BACKEND_URL` to override the live API, and `SMS_PUBLIC_ORIGIN` to your frontend's HTTPS origin. Keep Node on a private interface behind the HTTPS web server.
