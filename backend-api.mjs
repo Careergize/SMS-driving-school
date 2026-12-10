@@ -1,4 +1,19 @@
-export const backendOrigin = new URL(process.env.SMS_BACKEND_URL || 'http://127.0.0.1:8011').origin
+import { loadEnvFile } from 'node:process'
+import { fileURLToPath } from 'node:url'
+
+try { loadEnvFile(fileURLToPath(new URL('./.env.local', import.meta.url))) }
+catch (error) { if (error.code !== 'ENOENT') throw error }
+
+export const backendOrigin = new URL(process.env.SMS_BACKEND_URL || 'https://api.smsdrivingschools.com').origin
+
+// Use an explicit public origin behind an HTTPS reverse proxy; never trust
+// client-supplied forwarding headers for form origin validation.
+export function isAllowedOrigin(request) {
+  const expected = process.env.SMS_PUBLIC_ORIGIN
+    ? new URL(process.env.SMS_PUBLIC_ORIGIN).origin
+    : `http://${request.headers.host}`
+  return !request.headers.origin || request.headers.origin === expected
+}
 
 export class BackendError extends Error {
   constructor(status, details) {

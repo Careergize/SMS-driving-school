@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { backendApi, backendFetch, escapeHtml } from './backend-api.mjs'
+import { backendApi, backendFetch, escapeHtml, isAllowedOrigin } from './backend-api.mjs'
 import { dashboardStyles, renderDashboard } from './crm-dashboard.mjs'
 import { renderStudentLessons } from './crm-calendar.mjs'
 import { answerQuestion, renderAssistantConversation, renderAssistantWidget } from './crm-assistant.mjs'
@@ -220,7 +220,7 @@ export async function handlePortal(pathname, request, response) {
     }
     if (request.method === 'POST') {
       const origin = request.headers.origin
-      if (origin && origin !== `http://${request.headers.host}`) {
+      if (!isAllowedOrigin(request)) {
         response.writeHead(403).end()
         return true
       }
@@ -416,7 +416,7 @@ export async function handlePortal(pathname, request, response) {
     else sendPage(response, 200, signIn())
   } else if (request.method === 'POST') {
     const origin = request.headers.origin
-    if (origin && origin !== `http://${request.headers.host}`) {
+    if (!isAllowedOrigin(request)) {
       response.writeHead(403).end()
       return true
     }

@@ -1,4 +1,4 @@
-import { backendFetch } from './backend-api.mjs'
+import { backendFetch, isAllowedOrigin } from './backend-api.mjs'
 import { handleGoogleReviews } from './google-reviews.mjs'
 
 export async function handlePublicApi(request, response) {
@@ -12,7 +12,7 @@ export async function handlePublicApi(request, response) {
     response.writeHead(405, { Allow: method }).end()
     return true
   }
-  if (method === 'POST' && request.headers.origin && request.headers.origin !== `http://${request.headers.host}`) {
+  if (method === 'POST' && !isAllowedOrigin(request)) {
     response.writeHead(403).end()
     return true
   }
@@ -43,7 +43,7 @@ export async function handlePublicApi(request, response) {
     }).end(payload)
   } catch {
     response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' })
-      .end(JSON.stringify({ detail: 'The local Django server is unavailable.' }))
+      .end(JSON.stringify({ detail: 'The school API is currently unavailable. Please try again later.' }))
   }
   return true
 }

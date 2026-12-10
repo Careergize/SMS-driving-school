@@ -4,6 +4,14 @@ React and Tailwind CSS website.
 
 The public pages now use the DriCub demo templates in `theme/pages`, with their images, fonts, styles and scripts bundled under `public/dricub-assets`. The SMS logo and the supplied road-training image are local assets. The Vite build copies these pages into `dist`; the existing student registration and staff portal remain available. Public theme forms submit to the existing SMS enquiry API.
 
+## Connect to the live API
+
+The UI server connects to `https://api.smsdrivingschools.com` by default. Copy `.env.example` to `.env.local`, run `npm ci`, `npm run build`, then `npm run dev`. Open `http://127.0.0.1:4173` and use `/login` for staff sign-in with your backend staff account. Tokens stay on the Node server. Public enquiries and catalogue requests also go through Node.
+
+When deploying behind HTTPS, set `SMS_PUBLIC_ORIGIN` in `.env.local` to your frontend's exact origin (for example `https://smsdrivingschools.com`). This allows same-origin sign-in and form submissions behind the reverse proxy. Restart Node after changing environment settings. Shell environment variables take precedence over `.env.local`.
+
+The API hostname must resolve and have a valid HTTPS certificate. A working Django admin alone does not verify the `/api/auth/login/` and `/api/catalog/` endpoints; deploy this repository's Django API routes as well.
+
 ## Run with Django locally
 
 Follow the [backend setup](../Backend/README.md) to migrate, seed the demo data, and create a staff account. Run Django at `http://127.0.0.1:8011`.
@@ -18,19 +26,19 @@ npm run dev
 
 Open [the website](http://127.0.0.1:4173) or [the staff portal](http://127.0.0.1:4173/login). Sign in with the Django staff account. Website enquiries appear under **Enquiries** in the portal. The dashboard, directory, and calendar read from Django. The calendar opens on the report snapshot week so the seeded lessons are visible.
 
-Use `npm run dev:site` for public-site editing with live reload. Both local frontend servers use the Django catalogue and enquiry endpoints. Set `SMS_BACKEND_URL` in the frontend terminal before startup if Django listens on a different origin.
+Use `npm run dev:site` for public-site editing with live reload. Both frontend servers use the configured Django catalogue and enquiry endpoints. To use local Django instead of the live API, set `SMS_BACKEND_URL=http://127.0.0.1:8011` in `.env.local` or the frontend terminal before startup.
 
 Copy `.env.example` to `.env.local` to set contact details. An explicit `VITE_SMS_ENQUIRY_URL` takes precedence over local enquiry delivery. Standalone static builds use the bundled catalogue and the configured enquiry endpoint, WhatsApp, email, or downloadable draft.
 ## Serve the staff portal in production
 
 The static `dist` upload serves the public website. Staff sign-in and dashboard requests require the Node server and a running Django backend.
 
-On the server, build the frontend and run `npm run dev` under a process manager from the frontend directory. Set `SMS_BACKEND_URL` if Django uses a different origin from `http://127.0.0.1:8011`. Keep Node and Django on private interfaces behind the HTTPS web server.
+On the server, build the frontend and run `npm run dev` under a process manager from the frontend directory. Set `SMS_BACKEND_URL` to override the live API, and `SMS_PUBLIC_ORIGIN` to your frontend's HTTPS origin. Keep Node on a private interface behind the HTTPS web server.
 
 Keep the public site's static configuration and forward these paths to Node. For Nginx, with Node on its default port, add this inside the existing HTTPS server block:
 
 ```nginx
-location ~ ^/(login$|student-login$|dashboard$|logout$|vehicle-bills/|assistant-reports/|licence-documents/|licence-export\.(xlsx|pdf)$) {
+location ~ ^/(api/|login$|student-login$|dashboard$|logout$|vehicle-bills/|assistant-reports/|licence-documents/|licence-export\.(xlsx|pdf)$) {
     proxy_pass http://127.0.0.1:4173;
     proxy_set_header Host 127.0.0.1:4173;
 }
