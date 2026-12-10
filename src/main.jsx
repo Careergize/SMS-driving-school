@@ -221,7 +221,13 @@ function App({ showBlog, showAbout, showRegistration }) {
     setDropdown('')
   }
 
-  if (showRegistration) return <main id="main" className="registration-app"><section className="section contact registration-page">
+  if (showRegistration) return <main id="main" className="registration-app">
+    <header className="registration-mobile-header">
+      <a href="/login" aria-label="Back to sign in"><ArrowLeft size={21}/></a>
+      <a className="registration-mobile-brand" href="/"><img src="/sms-logo.jpg" alt=""/><span>SMS <small>Driving School</small></span></a>
+      <span className="registration-secure"><ShieldCheck size={20}/><span className="sr-only">Student registration</span></span>
+    </header>
+    <section className="section contact registration-page">
         <div className="wrap grid gap-9 lg:grid-cols-[1fr_1.25fr]">
           <div>
             <h1>Student registration</h1>
@@ -234,7 +240,13 @@ function App({ showBlog, showAbout, showRegistration }) {
           </div>
           <EnquiryForm selected={selected} setSelected={setSelected} offerings={courses} registration/>
         </div>
-      </section></main>
+      </section>
+      <nav className="registration-mobile-nav" aria-label="Registration navigation">
+        <a href="/"><CarFront size={21}/>Home</a>
+        <a href="/register" aria-current="page"><IdCard size={21}/>Register</a>
+        <a href="/student-login"><GraduationCap size={21}/>Student login</a>
+      </nav>
+    </main>
 
   return <>
     <a className="skip" href="#main">Skip to content</a>

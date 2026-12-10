@@ -9,6 +9,7 @@ export async function registrationPage(appHtml) {
   const styles = [...appHtml.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map(match => match[0]).join('')
   const modules = [...appHtml.matchAll(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g)].map(match => match[0]).join('')
   html = html.replace('<head>', '<head>' + styles)
+    .replace(/<body\b([^>]*)>/, '<body$1 data-registration-page>')
     .replace('</head>', '<meta name="sms-local-api" content="enabled"></head>')
     .replace(/<title>[\s\S]*?<\/title>/, '<title>Student registration | SMS Motor Driving School</title>')
     .replace('</body>', modules + '</body>')

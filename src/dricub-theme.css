@@ -151,3 +151,39 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
 .registration-quick-links h2 { font-size: 1.2rem; margin: 0 0 16px; }
 .registration-group-invite { padding: 24px; margin-bottom: 24px; background: #f0faf3; border: 1px solid #badfc6; border-radius: 8px; }
 .registration-group-invite h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.registration-mobile-header, .registration-mobile-nav { display: none; }
+
+@media (max-width: 767px) {
+  body[data-registration-page] { background: #f5f6fa; }
+  body[data-registration-page] > header,
+  body[data-registration-page] > footer,
+  body[data-registration-page] .sms-contact-dock,
+  body[data-registration-page] .sms-back-to-top { display: none !important; }
+  .registration-app { min-height: 100dvh; padding-bottom: calc(92px + env(safe-area-inset-bottom)); color: #202636; background: #f5f6fa; }
+  .registration-mobile-header { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 30; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; background: #ffffffed; border-bottom: 1px solid #e8eaf0; backdrop-filter: blur(16px); }
+  .registration-mobile-header > a:first-child { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e8eaf0; border-radius: 14px; color: #202636; }
+  .registration-mobile-brand { display: flex; align-items: center; gap: 9px; color: #202636; font-weight: 800; line-height: 1.2; }
+  .registration-mobile-brand img { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; }
+  .registration-mobile-brand small { display: block; margin-top: 3px; color: #747b8a; font-size: 10px; font-weight: 500; }
+  .registration-secure { display: grid; place-items: center; width: 44px; height: 44px; color: #bd1830; }
+  .registration-page.section { padding: 26px 0 12px; background: transparent; }
+  .registration-page > .wrap { width: calc(100% - 32px); max-width: 520px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .registration-page h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.2; letter-spacing: -.8px; font-weight: 800; }
+  .registration-page > .wrap > div > p { color: #747b8a; font-size: 14px; line-height: 1.65; margin-bottom: 0; }
+  .registration-page > .wrap > div > a { display: none; }
+  .registration-quick-links { margin-top: 18px; padding: 14px 16px; border: 1px solid #ebdce1; border-radius: 16px; background: #fff5f6; }
+  .registration-quick-links h2 { display: none; }
+  .registration-quick-links .button { display: flex; justify-content: center; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: #a9152b; font-size: 12px; }
+  .registration-page .enquiry { min-width: 0; padding: 22px 18px; border: 1px solid #e8eaf0; border-radius: 24px; background: #fff; box-shadow: 0 8px 30px #242d4210; }
+  .registration-page .enquiry > .grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .registration-page .enquiry label { min-width: 0; gap: 8px; font-size: 12px; font-weight: 700; color: #50596c; }
+  .registration-page .enquiry input, .registration-page .enquiry select, .registration-page .enquiry textarea { display: block; box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid #e5e8ef; border-radius: 13px; background-color: #f8f9fc; color: #202636; font-size: 16px; line-height: 1.5; }
+  .registration-page .enquiry select { padding-right: 36px; }
+  .registration-page .enquiry :is(input, select, textarea):focus-visible { outline: 3px solid #bd183025; border-color: #bd1830; outline-offset: 1px; }
+  .registration-page .enquiry > .flex { display: grid; gap: 10px; }
+  .registration-page .enquiry .button { width: 100%; min-height: 52px; border-radius: 14px; padding: 13px 12px; justify-content: center; font-size: 12px; letter-spacing: .2px; }
+  .registration-page .enquiry .button.secondary { background: #fff; border: 1px solid #ebdce1; color: #a9152b; }
+  .registration-mobile-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: fixed; inset: auto 0 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #ffffffef; border-top: 1px solid #e8eaf0; backdrop-filter: blur(16px); }
+  .registration-mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 48px; border-radius: 14px; color: #747b8a; font-size: 10px; font-weight: 600; }
+  .registration-mobile-nav a[aria-current] { background: #fff0f3; color: #bd1830; }
+}
