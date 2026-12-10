@@ -21,7 +21,7 @@ function parseCatalog(entries) {
   }
   const programmes = entriesOf('programme', courses)
   return {
-    courses: programmes,
+    courses: programmes.length ? programmes : courses,
     services: entriesOf('service', services),
     extras: entriesOf('extra', extras),
     faqs: entries.filter(entry => entry.kind === 'faq').map(({ name, summary }) => [name, summary]),
