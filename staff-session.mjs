@@ -1,13 +1,24 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto'
 
+export class SessionConfigurationError extends Error {
+  constructor(message) {
+    super(message)
+    this.code = 'SMS_SESSION_CONFIGURATION'
+  }
+}
+
 function sessionKey() {
   const secret = process.env.SMS_SESSION_SECRET
   if (!secret) {
-    if (process.env.VERCEL) throw new Error('Set SMS_SESSION_SECRET before enabling staff sign-in on Vercel.')
+    if (process.env.VERCEL) throw new SessionConfigurationError('Set SMS_SESSION_SECRET before enabling staff sign-in on Vercel.')
     return null
   }
-  if (secret.length < 32) throw new Error('SMS_SESSION_SECRET must contain at least 32 characters.')
+  if (secret.length < 32) throw new SessionConfigurationError('SMS_SESSION_SECRET must contain at least 32 characters.')
   return createHash('sha256').update(secret).digest()
+}
+
+export function validateSessionConfiguration() {
+  sessionKey()
 }
 
 export function sealSession(session) {

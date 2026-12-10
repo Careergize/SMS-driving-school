@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { sealSession, openSession } from './staff-session.mjs'
+import { sealSession, openSession, validateSessionConfiguration } from './staff-session.mjs'
 import { backendApi, backendFetch, escapeHtml, isAllowedOrigin } from './backend-api.mjs'
 import { dashboardStyles, renderDashboard } from './crm-dashboard.mjs'
 import { renderStudentLessons } from './crm-calendar.mjs'
@@ -711,6 +711,7 @@ export async function handlePortal(pathname, request, response) {
     }
 
     try {
+      validateSessionConfiguration()
       const account = await backendApi('/api/auth/login/', {
         method: 'POST',
         timeout: 30_000,
@@ -727,7 +728,15 @@ export async function handlePortal(pathname, request, response) {
       } else if (error.status === 429) {
         sendPage(response, 429, signIn('Too many sign-in attempts. Try again in a minute.'))
       } else {
-        sendPage(response, 503, signIn('Check that the Django server is running and try again.'))
+        // Log only diagnostic codes; never credentials, tokens or API bodies.
+        const code = error.code || error.cause?.code || error.name
+        console.error('Staff sign-in failed', { code, status: error.status })
+        const message = error.code === 'SMS_SESSION_CONFIGURATION'
+          ? 'Staff sign-in is not configured. Ask the site administrator to configure the session secret and redeploy.'
+          : error.status === 404
+            ? 'The staff sign-in service could not be found. Please contact the school.'
+            : 'The staff sign-in service is temporarily unavailable. Please try again later.'
+        sendPage(response, 503, signIn(message))
       }
     }
   } else {

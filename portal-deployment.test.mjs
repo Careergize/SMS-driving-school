@@ -63,6 +63,27 @@ test('deployed route renders login, submits credentials and signs out on a fresh
     assert.equal(calls[1].options.headers.Authorization, 'Token backend-token')
     assert.ok(calls[1].url.endsWith('/api/auth/logout/'))
     assert.match(logout.headers.get('set-cookie'), /Max-Age=0/)
+    delete process.env.SMS_SESSION_SECRET
+    const previousVercel = process.env.VERCEL
+    const previousError = console.error
+    const logs = []
+    process.env.VERCEL = '1'
+    console.error = (...args) => logs.push(args)
+    try {
+      const unconfigured = await realFetch(base + '/api/portal?__sms_route=login', {
+        method: 'POST', headers: { Origin: process.env.SMS_PUBLIC_ORIGIN },
+        body: 'username=staff&password=private-test-password',
+      })
+      assert.equal(unconfigured.status, 503)
+      assert.match(await unconfigured.text(), /configure the session secret and redeploy/)
+      assert.equal(calls.length, 2, 'configuration failure must not attempt Django authentication')
+      assert.equal(logs[0][1].code, 'SMS_SESSION_CONFIGURATION')
+      assert.ok(!JSON.stringify(logs).includes('private-test-password'))
+    } finally {
+      console.error = previousError
+      if (previousVercel === undefined) delete process.env.VERCEL
+      else process.env.VERCEL = previousVercel
+    }
   } finally {
     globalThis.fetch = realFetch
     await new Promise(resolve => server.close(resolve))
