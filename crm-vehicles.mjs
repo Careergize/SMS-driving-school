@@ -394,7 +394,7 @@ function renderFilters(options, context, selected) {
   const dropdown = (name, title, current, items) => `<div><label for="vehicle-filter-${name}">${title}</label>
     <select id="vehicle-filter-${name}" name="${name}"><option value="">All ${title.toLowerCase()}</option>
     ${items.map(([id, label]) => `<option value="${escapeHtml(id)}"${String(id) === current ? ' selected' : ''}>${label}</option>`).join('')}</select></div>`
-  return `<form class="crm-filters" method="get" action="/dashboard">
+  return `<form class="crm-filters vehicle-filters" method="get" action="/dashboard">
     <input type="hidden" name="tab" value="vehicles"><input type="hidden" name="section" value="${section}">
     ${options.history ? '<input type="hidden" name="history" value="1">' : ''}
     ${options.full ? '<input type="hidden" name="full" value="1">' : ''}

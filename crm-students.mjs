@@ -32,6 +32,7 @@ export function studentAction(filters) {
 function renderDetails(student) {
   const fields = [
     ['Student ID', escapeHtml(student.code)],
+    ['Date of birth', student.birth_date ? date.format(new Date(student.birth_date)) : 'Not recorded'],
     ['Parivahan application number', valueOr(student.parivahan_application_number)],
     ['Joined', date.format(new Date(student.enrolled_on))],
     ['Branch', [student.branch_name, student.branch_area].filter(Boolean).map(escapeHtml).join(' · ')],
@@ -51,13 +52,21 @@ function renderDetails(student) {
     <strong>${lessonTime.format(new Date(lesson.starts_at))}</strong>
     <span>${escapeHtml(lesson.instructor_name)} · ${lesson.duration_minutes} min · ${attendanceLabels[lesson.attendance]}${lesson.vehicle_registration ? ' · ' + escapeHtml(lesson.vehicle_registration) : ''}</span>
   </li>`).join('')
-  return `<dl class="student-details">${fields.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <section><h3>Fee payment screenshots</h3>
+  const groups = [
+    ['Student profile', fields.slice(0, 4)],
+    ['Training &amp; branch', fields.slice(4, 9)],
+    ['Contact details', fields.slice(9, 12)],
+    ['Fees &amp; payment', fields.slice(12)],
+  ]
+  return `<div class="student-detail-view">
+    <div class="student-profile-summary"><span class="student-profile-avatar" aria-hidden="true">${escapeHtml(student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase())}</span><div><h3>${escapeHtml(student.name)}</h3><p>${escapeHtml(student.code)}</p></div><span class="student-training-badge">${studentStatuses[student.status] || escapeHtml(student.status)}</span></div>
+    ${groups.map(([heading, items]) => `<section class="student-detail-section"><h3>${heading}</h3><dl class="student-details">${items.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl></section>`).join('')}
+    <section class="student-detail-section student-payment-proofs"><h3>Fee payment screenshots</h3>
       ${student.payment_proofs?.length ? `<p>Verify each payment before updating Amount paid in Edit student. Submitted screenshots do not change the balance automatically.</p><ul>${student.payment_proofs.map(proof => `<li>${money(proof.amount)} · ${displayProofDate(proof.created_at)}${proof.reference ? ' · Reference: ' + escapeHtml(proof.reference) : ''} · <a href="/fee-proofs/${proof.id}" target="_blank" rel="noopener noreferrer">Download payment screenshot</a></li>`).join('')}</ul>` : '<p>No payment screenshots submitted.</p>'}
     </section>
-    <section class="student-lessons"><h3>Class details</h3>
+    <section class="student-detail-section student-lessons"><h3>Class details</h3>
       ${lessons ? `<ul>${lessons}</ul>` : '<p>No classes have been scheduled.</p>'}
-    </section>`
+    </section></div>`
 }
 
 function displayProofDate(value) {
@@ -74,26 +83,34 @@ function renderEdit(student, branches, instructors, url, creating = false) {
   if (student.branch && !branches.some(branch => branch.id === student.branch)) {
     branchOptions.push([student.branch, valueOr(student.branch_name, 'Current branch')])
   }
-  return `<form method="post" action="${url}" class="student-edit">
-    <div class="student-edit-fields">
+  return `<form method="post" action="${url}" class="student-edit student-profile-edit">
+    <p class="student-edit-intro">Keep student, training and payment details up to date.</p>
+    <fieldset class="student-edit-section"><legend>Student details</legend><div class="student-edit-fields">
       ${creating ? input('Student ID', 'code', 'maxlength="32"') : ''}
       ${input('Student name', 'name', 'required maxlength="120"')}
       ${input('Parivahan application number', 'parivahan_application_number', 'maxlength="40"')}
       ${input('Joining date', 'enrolled_on', 'type="date" required')}
+    </div></fieldset>
+    <fieldset class="student-edit-section"><legend>Training &amp; branch</legend><div class="student-edit-fields">
       ${select('Branch', 'branch', [['', 'Choose a branch'], ...branchOptions], true)}
       ${select('Course and vehicle type', 'course', [['', 'Choose a course'], ...Object.entries(courseLabels)], true)}
       ${select('Training status', 'status', Object.entries(studentStatuses))}
       ${select('Assigned instructor', 'instructor', [['', 'Unassigned'], ...instructorOptions])}
+    </div></fieldset>
+    <fieldset class="student-edit-section"><legend>Contact details</legend><div class="student-edit-fields">
       ${input('Student phone', 'phone', 'type="tel" maxlength="32"')}
       ${input('Guardian / contact person', 'guardian_name', 'maxlength="120"')}
       ${input('Guardian / contact number', 'guardian_phone', 'type="tel" maxlength="32"')}
-      ${select('Payment status when amounts are unknown', 'payment', Object.entries(paymentLabels))}
+    </div></fieldset>
+    <fieldset class="student-edit-section"><legend>Fees &amp; payment</legend><div class="student-edit-fields">
       ${input('Total fee (₹)', 'total_fee', 'type="number" min="0" max="99999999.99" step="0.01"')}
       ${input('Amount paid (₹)', 'amount_paid', 'type="number" min="0" max="99999999.99" step="0.01"')}
+      ${select('Payment status', 'payment', Object.entries(paymentLabels))}
     </div>
     <p class="student-form-note">Enter both payment amounts or leave both blank. When amounts are entered, the balance and payment status update automatically.</p>
+    </fieldset>
     ${creating ? '<p class="student-form-note">Leave Student ID blank to generate one automatically.</p>' : ''}
-    <button type="submit">${creating ? 'Add student' : 'Save changes'}</button>
+    <div class="student-edit-footer"><span>Review the details before saving.</span><button type="submit">${creating ? 'Add student' : 'Save changes'}</button></div>
   </form>`
 }
 

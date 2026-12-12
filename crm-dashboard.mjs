@@ -15,11 +15,6 @@ const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'IN
 const compactRupees = value => value >= 100000 ? `₹${(value / 100000).toFixed(1)}L` : `₹${Math.round(value / 1000)}k`
 const pct = (value, total) => total ? Math.round(value / total * 100) : 0
 
-const instructorFields = [
-  'Instructor ID', 'Name', 'Mobile Number', 'Email', 'Address', 'Branch',
-  'Experience', 'Driving Licence Number', 'Licence Validity', 'Joining Date', 'Employment Status',
-]
-
 function branchSelect(branches, selected) {
   return `<label for="branch">Branch</label><select id="branch" name="branch"><option value="">All branches</option>${branches.map(branch => `<option value="${branch.id}"${selected === branch ? ' selected' : ''}>${branch.label}</option>`).join('')}</select>`
 }
@@ -81,16 +76,15 @@ function renderInstructors(branches, selected, filters, instructors) {
   const list = escapeHtml(instructorListUrl(filters))
   const rows = instructors.map(instructor => {
     const location = branches.find(item => item.id === instructor.branch)
-    const fields = [
-      escapeHtml(instructor.name), escapeHtml(instructor.mobile), escapeHtml(instructor.email),
-      escapeHtml(instructor.address), location?.label ?? escapeHtml(instructor.branch), `${instructor.experience_years} years`,
-      escapeHtml(instructor.licence_number), displayDate(instructor.licence_valid_until),
-      displayDate(instructor.joined_on), instructorStatuses[instructor.status],
-    ]
-    const actions = [['edit', 'Edit'], ['delete', 'Delete']].map(([action, label]) =>
+    const actions = [['view', 'View'], ['edit', 'Edit'], ['delete', 'Delete']].map(([action, label]) =>
       `<a class="student-action" href="${list}&amp;instructor=${instructor.id}&amp;action=${action}" aria-label="${label} ${escapeHtml(instructor.name)}">${label}</a>`).join('')
-    return `<tr><th scope="row">${escapeHtml(instructor.code)}</th>${fields.map(value => `<td>${value}</td>`).join('')}
-      <td><div class="student-row-actions">${actions}</div></td></tr>`
+    return `<article class="instructor-card">
+      <div class="instructor-card-heading"><span class="instructor-avatar" aria-hidden="true">${escapeHtml(instructor.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase())}</span>
+        <div><h3>${escapeHtml(instructor.name)}</h3><p>${escapeHtml(instructor.code)}</p></div>
+        <span class="instructor-status instructor-status-${escapeHtml(instructor.status)}">${instructorStatuses[instructor.status]}</span></div>
+      <p class="instructor-card-branch">${location?.label ?? escapeHtml(instructor.branch)}</p>
+      <p class="instructor-card-mobile">${escapeHtml(instructor.mobile)}</p>
+      <div class="instructor-card-actions">${actions}</div></article>`
   })
 
   return `<section class="crm-intro" aria-labelledby="instructors-title">
@@ -103,9 +97,8 @@ function renderInstructors(branches, selected, filters, instructors) {
     </form>
     <div class="crm-section-title"><h2>Instructor directory</h2><span>${count(rows.length)} instructors</span>
       <a class="student-action" href="${list}&amp;action=add">Add instructor</a></div>
-    <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable instructor directory">
-      <table aria-label="Instructor records"><thead><tr>${instructorFields.map(field => `<th scope="col">${field}</th>`).join('')}<th scope="col">Actions</th></tr></thead>
-      <tbody>${rows.join('') || `<tr><td colspan="${instructorFields.length + 1}">No instructors for this selection.</td></tr>`}</tbody></table>
+    <section class="instructor-card-grid" aria-label="Instructor directory">
+      ${rows.join('') || '<p class="crm-card">No instructors for this selection.</p>'}
     </section>`
 }
 
@@ -119,7 +112,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
   const completedTab = filters.get('enquiry-view') === 'completed'
   const selectedBranch = filters.get('enquiry-branch') || ''
   const search = (filters.get('enquiry-search') || '').trim()
-  const studentByCode = new Map(students.map(student => [student.code, student]))
+  const studentByCode = new Map(students.map(student => [student.registration ? `registration-${student.registration}` : student.code, student]))
   const visible = other.filter(enquiry => {
     if ((enquiry.status === 'closed') !== completedTab) return false
     if (!completedTab) return true
@@ -190,8 +183,9 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
 function renderStudentKeys(students, enquiries, branches, filters, issue) {
   const branch = filters.get('branch') || ''
   const search = (filters.get('search') || '').trim()
-  const approved = new Set(enquiries.filter(item => item.status === 'closed').map(item => `registration-${item.id}`))
-  const visible = students.filter(student => approved.has(student.code)
+  const approved = new Set(enquiries.filter(item => item.status === 'closed').map(item => String(item.id)))
+  const registrationId = student => student.registration ?? (/^registration-\d+$/.test(student.code) ? student.code.slice('registration-'.length) : null)
+  const visible = students.filter(student => approved.has(String(registrationId(student)))
     && (!branch || student.branch === branch)
     && (!search || [student.name, student.code, student.phone].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))))
   return `<header class="crm-intro"><h1>Student keys</h1><p>Issue student login codes for approved registrations. Show the code to share privately, or send it via WhatsApp.</p></header>
@@ -203,7 +197,7 @@ function renderStudentKeys(students, enquiries, branches, filters, issue) {
     </form>
     <div class="enquiry-grid">${visible.map(student => `<article class="crm-card enquiry-card">
       <h2>${escapeHtml(student.name)}</h2><p>${escapeHtml(student.code)} · ${escapeHtml(branches.find(item => item.code === student.branch)?.name || student.branch)}</p>
-      <p>${escapeHtml(student.phone)}</p><form class="student-key-actions" method="post" action="/dashboard?tab=student-keys&amp;issue-access=${student.code.slice('registration-'.length)}">
+      <p>${escapeHtml(student.phone)}</p><form class="student-key-actions" method="post" action="/dashboard?tab=student-keys&amp;issue-access=${encodeURIComponent(registrationId(student))}">
         <button type="submit" name="delivery" value="show">Issue &amp; show code</button>
         <button class="enquiry-whatsapp" type="submit" name="delivery" value="whatsapp">Issue code via WhatsApp</button>
       </form></article>`).join('') || '<p class="crm-card enquiry-empty">No approved students match your filters.</p>'}</div>`
