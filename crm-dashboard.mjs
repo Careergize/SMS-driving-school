@@ -7,6 +7,7 @@ import { renderVehicles } from './crm-vehicles.mjs'
 import { renderBranches } from './crm-branches.mjs'
 import { instructorListUrl, instructorStatuses, renderInstructorDialog } from './crm-instructors.mjs'
 import { courseLabels, renderStudentDialog, studentListUrl, studentStatuses } from './crm-students.mjs'
+import { canAccessDashboard, roleDashboardMarkup } from './staff-roles.mjs'
 
 export const dashboardStyles = readFileSync(new URL('./crm-dashboard.css', import.meta.url), 'utf8')
 
@@ -24,12 +25,12 @@ const monthLabel = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'num
 const shortMonth = new Intl.DateTimeFormat('en-IN', { month: 'short', timeZone: 'UTC' })
 const displayDate = value => dateLabel.format(new Date(value))
 
-function renderStudents(branches, selected, filters, students) {
+function renderStudents(branches, selected, filters, students, finance = true) {
   const search = (filters.get('student-search') || '').trim()
   students = students.filter(student => !search || String(student.name || '').toLocaleLowerCase().includes(search.toLocaleLowerCase()))
   const paymentFilter = filters.get('payment')
   const list = escapeHtml(studentListUrl(filters))
-  const activePayment = ['paid', 'unpaid'].includes(paymentFilter) ? paymentFilter : ''
+  const activePayment = finance && ['paid', 'unpaid'].includes(paymentFilter) ? paymentFilter : ''
   const paidCount = students.filter(student => student.payment === 'paid').length
   const paymentTabs = [['', 'All Students', students.length, 'ST'], ['paid', 'Paid', paidCount, 'PD'], ['unpaid', 'Unpaid', students.length - paidCount, 'UP']]
   const visibleStudents = activePayment ? students.filter(student => student.payment === activePayment) : students
@@ -38,7 +39,7 @@ function renderStudents(branches, selected, filters, students) {
     const actions = [['view', 'View'], ['edit', 'Edit'], ['delete', 'Delete']]
     return `<tr><th scope="row">${escapeHtml(code)}</th><td>${escapeHtml(name)}</td>
       <td>${location?.label ?? escapeHtml(branch)}</td><td>${courseLabels[course]}</td><td>${studentStatuses[status]}</td>
-      <td>${payment === 'paid' ? 'Paid' : 'Unpaid'}</td>
+      ${finance ? `<td>${payment === 'paid' ? 'Paid' : 'Unpaid'}</td>` : ''}
       <td><div class="student-row-actions">${actions.map(([action, label]) =>
         `<a class="student-action" href="${list}&amp;student=${id}&amp;action=${action}" aria-label="${label} ${escapeHtml(name)}">${label}</a>`).join('')}</div></td></tr>`
   })
@@ -57,16 +58,16 @@ function renderStudents(branches, selected, filters, students) {
     </form>
     <div class="crm-section-title"><h2>Student directory</h2><span>${count(rows.length)} students</span>
       <a class="student-action" href="${list}&amp;action=add">Add student</a></div>
-    <nav class="crm-summary-cards" aria-label="Filter students by payment">
+    ${finance ? `<nav class="crm-summary-cards" aria-label="Filter students by payment">
       ${paymentTabs.map(([payment, label, total, code]) => `<a class="crm-card crm-kpi crm-summary-card"
         href="/dashboard?tab=students${selected ? `&amp;branch=${selected.id}` : ''}${payment ? `&amp;payment=${payment}` : ''}${search ? `&amp;student-search=${escapeHtml(encodeURIComponent(search))}` : ''}"${payment === activePayment ? ' aria-current="true"' : ''}>
         <div><span>${label}</span><i class="attendance-${payment === 'paid' ? 'present' : payment === 'unpaid' ? 'absent' : 'scheduled'}" aria-hidden="true">${code}</i></div>
         <strong>${count(total)}</strong>
       </a>`).join('')}
-    </nav>
+    </nav>` : ''}
     <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable student directory">
       <table aria-label="Student records">
-        <thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Branch</th><th scope="col">Course</th><th scope="col">Status</th><th scope="col">Payment</th><th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Branch</th><th scope="col">Course</th><th scope="col">Status</th>${finance ? '<th scope="col">Payment</th>' : ''}<th scope="col">Actions</th></tr></thead>
         <tbody>${rows.join('') || '<tr><td colspan="7">No students match the selected filters.</td></tr>'}</tbody>
       </table>
     </section>`
@@ -251,6 +252,36 @@ function chart(rows, series) {
 }
 
 export async function renderDashboard(filters, api, username, issue) {
+  const { role } = await api('/api/auth/me/')
+  if (!canAccessDashboard(role, filters)) throw Object.assign(new Error('Access restricted'), { status: 403 })
+  const roleApi = (path, options) => role !== 'manager' && path.startsWith('/api/dashboard/')
+    ? Promise.resolve({ snapshot: { date: null } }) : api(path, options)
+  roleApi.role = role
+  let html
+  if (role === 'reception' && (!filters.get('tab') || filters.get('tab') === 'overview')) {
+    const [students, instructors, branches, enquiries] = await Promise.all(['/api/students/', '/api/instructors/', '/api/branches/', '/api/enquiries/'].map(path => api(path)))
+    const cards = [
+      ['Students', students.length, 'students', 'Student enrolments', 'View students', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>'],
+      ['Instructors', instructors.length, 'instructors', 'Your training team', 'View instructors', '<circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M9 16l3 3 3-3"/>'],
+      ['Branches', branches.length, 'branches', 'School locations', 'View branches', '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'],
+      ['Pending enquiries', enquiries.filter(item => item.status !== 'closed').length, 'enquiries', 'New and processing enquiries', 'Review enquiries', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'],
+    ]
+    html = dashboardShell(`<section class="crm-intro reception-intro"><span class="reception-eyebrow">DAILY OPERATIONS</span><h1>Reception dashboard</h1><p>Everything you need to keep the school day moving.</p></section>
+      <section class="reception-cards" aria-label="Reception overview">${cards.map(([label, total, tab, note, action, icon]) => `<a class="reception-card reception-card-${tab}" href="/dashboard?tab=${tab}">
+        <div class="reception-card-top"><span class="reception-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span><span class="reception-card-label">${label}</span></div>
+        <strong class="reception-card-count">${count(total)}</strong><p>${note}</p>
+        <div class="reception-card-link"><span>${action}</span><span aria-hidden="true">↗</span></div>
+      </a>`).join('')}</section>`, 'overview', '', username)
+  } else html = await renderDashboardContent(filters, roleApi, username, issue)
+  if (role === 'reception') {
+    html = html.replace(/<fieldset class="student-edit-section"><legend>Fees &amp; payment<\/legend>[\s\S]*?<\/fieldset>/g, '')
+      .replace(/<section class="student-detail-section(?: student-payment-proofs)?"><h3>(?:Fees &amp; payment|Fee payment screenshots)<\/h3>[\s\S]*?<\/section>/g, '')
+      .replace(/<div><dt>Payment status<\/dt>[\s\S]*?<\/div>/g, '')
+  }
+  return roleDashboardMarkup(html, role)
+}
+
+async function renderDashboardContent(filters, api, username, issue) {
   const tab = filters.get('tab')
   if (tab === 'branches') {
     return dashboardShell(await renderBranches(filters, api, issue), tab, '', username)
@@ -293,7 +324,7 @@ export async function renderDashboard(filters, api, username, issue) {
     ])
     const registrations = (await api('/api/enquiries/')).filter(pendingRegistration)
     const pending = renderEnquiries(registrations, branches.map(({ id, label }) => ({ code: id, name: label })), tab, issue)
-    return dashboardShell(renderStudents(branches, selected, filters, students) + pending + dialog, tab, query, username)
+    return dashboardShell(renderStudents(branches, selected, filters, students, api.role === 'manager') + pending + dialog, tab, query, username)
   }
   if (tab === 'instructors') {
     const [instructors, dialog] = await Promise.all([

@@ -11,6 +11,7 @@ test('branch dashboard creates authenticated records and preserves rejected inpu
   const branches = []
   const writes = []
   globalThis.fetch = async (url, options) => {
+    if (String(url).endsWith('/api/auth/me/')) return Response.json({ username: 'admin', role: 'manager' })
     assert.ok(String(url).includes('/api/branches/'))
     assert.equal(options.headers.Authorization, 'Token branch-token')
     if (options.method === 'PATCH') {

@@ -9,6 +9,7 @@ import { readVehicleFields, vehicleAction, vehicleListUrl, vehiclePayload } from
 import { instructorAction, instructorListUrl, readInstructorFields } from './crm-instructors.mjs'
 import { readStudentFields, studentAction, studentListUrl } from './crm-students.mjs'
 import { branchAction, branchListUrl, readBranchFields } from './crm-branches.mjs'
+import { canAccessDashboard } from './staff-roles.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -350,6 +351,25 @@ export async function handlePortal(pathname, request, response) {
   const token = request.headers.cookie?.match(/(?:^|;\s*)sms_staff=([A-Za-z0-9_-]+)(?:;|$)/)?.[1]
   const session = sessions.get(token) ?? openSession(token, now)
   if (session && !sessions.has(token)) sessions.set(token, session)
+  if (session && pathname === '/dashboard') {
+    try {
+      const profile = await backendApi('/api/auth/me/', { token: session.apiToken })
+      session.role = profile.role
+      const accessFilters = new URL(request.url, 'http://localhost').searchParams
+      if (session.role === 'instructor' && !accessFilters.get('tab') && request.method === 'GET') {
+        redirect(response, '/dashboard?tab=bookings')
+        return true
+      }
+      if (!canAccessDashboard(session.role, accessFilters, request.method)) {
+        sendPage(response, 403, page('Access restricted', '<main class="panel"><h1>Access restricted</h1><p>Your staff role does not have access to this page or action.</p><a href="/dashboard">Return to your dashboard</a></main>'))
+        return true
+      }
+    } catch (error) {
+      if ([401, 403].includes(error.status)) redirect(response, '/login', cookie('', 0))
+      else sendPage(response, 503, page('Access unavailable', '<main class="panel"><h1>Could not verify staff access</h1><p>Please reload the page.</p></main>'))
+      return true
+    }
+  }
   if (licenceDocument || licenceExport || feeProofId) {
     if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
     else if (!session) redirect(response, '/login')
@@ -417,7 +437,7 @@ export async function handlePortal(pathname, request, response) {
       }
       const api = path => backendApi(path, { token: session.apiToken })
       const content = await renderDashboard(filters, api, escapeHtml(session.username))
-      sendPage(response, 200, page('CRM Dashboard', content + renderAssistantWidget(filters, session.conversation), true))
+      sendPage(response, 200, page('CRM Dashboard', content + (session.role === 'manager' ? renderAssistantWidget(filters, session.conversation) : ''), true))
     } catch (error) {
       if ([401, 403].includes(error.status)) {
         sessions.delete(token)
@@ -725,7 +745,7 @@ export async function handlePortal(pathname, request, response) {
             : attendance ? 'Attendance could not be saved.' : 'The record could not be changed.'
         try {
           const content = await renderDashboard(filters, api, escapeHtml(session.username), { message, values })
-          sendPage(response, error.status ?? 503, page(section, content + renderAssistantWidget(filters, session.conversation), true))
+          sendPage(response, error.status ?? 503, page(section, content + (session.role === 'manager' ? renderAssistantWidget(filters, session.conversation) : ''), true))
         } catch {
           sendPage(response, 503, page(`${section} unavailable`,
             `<main class="panel"><h1>${section} unavailable</h1><p>Check the Django server and try again.</p></main>`))
@@ -742,7 +762,7 @@ export async function handlePortal(pathname, request, response) {
         data: { username: fields.get('username'), password: fields.get('password') },
       })
       sessions.delete(token)
-      const newSession = { expiry: now + sessionLifetime * 1000, apiToken: account.token, username: account.username }
+      const newSession = { expiry: now + sessionLifetime * 1000, apiToken: account.token, username: account.username, role: account.role }
       const newToken = sealSession(newSession)
       sessions.set(newToken, newSession)
       redirect(response, '/dashboard', cookie(newToken, sessionLifetime))

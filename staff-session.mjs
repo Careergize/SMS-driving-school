@@ -27,7 +27,7 @@ export function sealSession(session) {
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
   const body = Buffer.concat([cipher.update(JSON.stringify({
-    apiToken: session.apiToken, username: session.username, expiry: session.expiry,
+    apiToken: session.apiToken, username: session.username, expiry: session.expiry, role: session.role,
   }), 'utf8'), cipher.final()])
   return Buffer.concat([iv, cipher.getAuthTag(), body]).toString('base64url')
 }

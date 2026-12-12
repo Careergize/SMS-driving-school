@@ -1,0 +1,32 @@
+export const staffRoles = { manager: 'Manager', reception: 'Reception', instructor: 'Instructor' }
+
+export function canAccessDashboard(role, filters, method = 'GET') {
+  if (!Object.hasOwn(staffRoles, role)) return false
+  if (role === 'manager') return true
+  const tab = filters.get('tab') || 'overview'
+  if (filters.has('assistant') || ['reports', 'operations', 'finance', 'assistant'].includes(tab)) return false
+  if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
+  if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance'].includes(tab)
+  if (!['bookings', 'vehicles', 'attendance'].includes(tab)) return false
+  if (method === 'POST') return tab === 'attendance' || (tab === 'bookings' && filters.get('action') === 'mark-attendance')
+  return !filters.has('action')
+}
+
+export function roleDashboardMarkup(html, role) {
+  html = html.replace('<b>Staff</b>', `<b>${staffRoles[role]}</b>`)
+  html = html.replace(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g, (nav, attributes, content) => {
+    if (!/Dashboard sections|Quick navigation|Vehicles sections/.test(attributes)) return nav
+    const links = content.replace(/<a\b[^>]*href="([^"]*)"[^>]*>[\s\S]*?<\/a>/g, (link, href) => {
+      if (href === '#crm-navigation') return link
+      const url = new URL(href.replaceAll('&amp;', '&'), 'http://localhost')
+      if (role !== 'manager' && ['#analytics', '#branches', '#operations'].includes(url.hash)) return ''
+      return canAccessDashboard(role, url.searchParams) ? link : ''
+    })
+    return `<nav${attributes}>${links}</nav>`
+  })
+  if (role === 'instructor') {
+    html = html.replace(/<details class="crm-card lesson-scheduler"[\s\S]*?<\/details>/g, '')
+    html = html.replace(/<a\b[^>]*href="[^"]*(?:&amp;|\?)action=(?:add|edit|delete)[^"]*"[^>]*>[\s\S]*?<\/a>/g, '')
+  }
+  return html
+}
