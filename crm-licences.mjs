@@ -132,14 +132,14 @@ export async function renderLicenceAdmin(filters, api, issue) {
         const details = items => `<dl class="instructor-card-details licence-card-details">${items.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`
         const detailUrl = `${base}&amp;student=${row.id}`
         return `<article class="instructor-card licence-student-card" aria-labelledby="licence-student-${row.id}">
-          <header class="instructor-card-heading"><span class="instructor-avatar" aria-hidden="true">${text(initials)}</span><div><h3 id="licence-student-${row.id}">${text(row.name)}</h3><p>${text(row.code)}</p></div></header>
+          <div class="instructor-card-heading"><span class="instructor-avatar" aria-hidden="true">${text(initials)}</span><div><h3 id="licence-student-${row.id}">${text(row.name)}</h3><p>${text(row.code)}</p></div></div>
           <p class="instructor-card-branch">${text(row.branch)} · ${text(courses[row.course])}</p>
           <p class="licence-card-contact">${text(row.phone)}<span>Admitted ${date(row.enrolled_on)}</span></p>
           <div class="licence-card-statuses" aria-label="Current licence status">${row.statuses.map(key => `<span class="licence-card-status${key === 'dl-issued' || key === 'll-completed' ? ' licence-card-status-complete' : key === 'dl-test-failed' ? ' licence-card-status-failed' : ''}">${text(statuses[key])}</span>`).join('') || '<span class="licence-card-status">Not started</span>'}</div>
           <section class="licence-card-section"><h4>RTO &amp; coordinator</h4>${details([['RTO office', text(row.record.office)], ['Coordinator', text(row.record.coordinator)]])}</section>
           <section class="licence-card-section"><h4>Learner’s licence</h4>${details([['Application', text(row.record.ll_application)], ['LL number', text(row.record.ll_number)], ['Applied on', date(row.record.ll_application_date)], ['Test date', date(row.record.ll_test_date)]])}</section>
           <section class="licence-card-section"><h4>Driving licence</h4>${details([['Application', text(row.record.dl_application)], ['DL number', text(row.record.dl_number)], ['Test date', date(row.record.dl_test_date)], ['Test result', text(results[row.record.dl_result])]])}</section>
-          <footer class="instructor-card-actions licence-card-footer"><small>Updated ${date(row.record.updated_at)}</small><a class="student-action" href="${detailUrl}" aria-label="View licence details for ${escapeHtml(row.name)}">View Details <span aria-hidden="true">&#8594;</span></a></footer>
+          <div class="instructor-card-actions licence-card-footer"><small>Updated ${date(row.record.updated_at)}</small><a class="student-action" href="${detailUrl}" aria-label="View licence details for ${escapeHtml(row.name)}">View Details <span aria-hidden="true">&#8594;</span></a></div>
         </article>`
       }).join('') || '<div class="crm-card licence-empty"><h2>No matching students</h2><p>Try changing the filters to find a student’s licence record.</p><a href="/dashboard?tab=licences">Clear filters</a></div>'}
     </section>`}`
