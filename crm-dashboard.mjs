@@ -4,6 +4,7 @@ import { renderLicenceAdmin } from './crm-licences.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { renderAttendance } from './crm-attendance.mjs'
 import { renderVehicles } from './crm-vehicles.mjs'
+import { renderBranches } from './crm-branches.mjs'
 import { instructorListUrl, instructorStatuses, renderInstructorDialog } from './crm-instructors.mjs'
 import { courseLabels, renderStudentDialog, studentListUrl, studentStatuses } from './crm-students.mjs'
 
@@ -126,7 +127,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
     if (selectedBranch && student?.branch !== selectedBranch) return false
     return !search || [enquiry.name, enquiry.phone, enquiry.email, student?.name, student?.code].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))
   })
-  const branchOptions = branches.map(({ code, name }) =>
+  const branchOptions = branches.filter(branch => branch.is_active !== false).map(({ code, name }) =>
     `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`).join('')
   const statuses = { new: 'New', contacted: 'Processing', closed: 'Enquiry done' }
 
@@ -227,6 +228,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=enquiries"${active('enquiries')}><span aria-hidden="true">✉</span> Enquiries</a>
         <a href="/dashboard?tab=student-keys"${active('student-keys')}><span aria-hidden="true">⚿</span> Student keys</a>
         <a href="${overview}#analytics"><span aria-hidden="true">▥</span> Reports</a>
+        <a href="/dashboard?tab=branches"${active('branches')}><span aria-hidden="true">◇</span> Branches</a>
         <a href="${overview}#branches"><span aria-hidden="true">◇</span> Branch comparison</a>
         <a href="${overview}#operations"><span aria-hidden="true">⚙</span> Operations</a>
       </nav>
@@ -256,6 +258,9 @@ function chart(rows, series) {
 
 export async function renderDashboard(filters, api, username, issue) {
   const tab = filters.get('tab')
+  if (tab === 'branches') {
+    return dashboardShell(await renderBranches(filters, api, issue), tab, '', username)
+  }
   if (tab === 'student-keys') {
     const [students, enquiries, branches] = await Promise.all([api('/api/students/'), api('/api/enquiries/'), api('/api/branches/')])
     return dashboardShell(renderStudentKeys(students, enquiries, branches, filters, issue), tab, '', username)

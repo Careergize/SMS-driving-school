@@ -1,13 +1,51 @@
-;(() => {
+;(async () => {
   const courses = {
     lmv: { name: 'LMV — Car Driving', fee: 11000 },
     mcwg: { name: 'MCWG — Geared Motorcycle', fee: 8000 },
     mcwog: { name: 'MCWOG — Scooter Training', fee: 7000 },
   };
   const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value);
-  const branches = JSON.parse(document.getElementById('sms-branch-data')?.textContent || '[]');
+  let branches = JSON.parse(document.getElementById('sms-branch-data')?.textContent || '[]');
+  try {
+    const response = await fetch('/api/branches/public/', { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error('Branches unavailable');
+    const records = await response.json();
+    if (!Array.isArray(records)) throw new Error('Invalid branches');
+    branches = records.map(record => ({
+      id: record.code, name: record.name, address: record.address,
+      phone: (record.phone || '').replace(/\D/g, ''), displayPhone: record.phone,
+      whatsapp: (record.whatsapp || record.phone || '').replace(/\D/g, ''),
+      mapQuery: record.map_query, contactVia: record.contact_via,
+    }));
+    document.querySelectorAll('.sms-branch-select').forEach(select => {
+      select.replaceChildren(...branches.map(branch => new Option(branch.name, branch.id)));
+    });
+    const grid = document.querySelector('.sms-branch-card')?.parentElement;
+    if (grid) {
+      grid.replaceChildren(...branches.map(branch => {
+        const card = document.createElement('article');
+        card.className = 'sms-branch-card';
+        card.id = 'branch-' + branch.id;
+        const title = document.createElement('h3'); title.textContent = branch.name;
+        const address = document.createElement('address');
+        address.textContent = branch.address || 'Contact the school for this branch address.';
+        card.append(title, address);
+        const link = (label, href) => {
+          const anchor = document.createElement('a');
+          anchor.className = 'sms-text-link'; anchor.textContent = label; anchor.href = href;
+          card.append(anchor);
+        };
+        if (branch.phone) link(branch.displayPhone + (branch.contactVia ? ' · ' + branch.contactVia : ''), 'tel:+' + branch.phone);
+        if (branch.mapQuery) link('View on Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(branch.mapQuery));
+        if (branch.whatsapp) link('WhatsApp enquiry', 'https://wa.me/' + branch.whatsapp);
+        return card;
+      }));
+    }
+  } catch {
+    // Keep bundled contact details available when the API is offline.
+  }
   const branchFor = id => branches.find(branch => branch.id === id) || branches[0];
-  const whatsapp = (message, branchId) => 'https://wa.me/' + (branchFor(branchId)?.phone || '919846024345') + '?text=' + encodeURIComponent(message);
+  const whatsapp = (message, branchId) => 'https://wa.me/' + (branchFor(branchId)?.whatsapp || branchFor(branchId)?.phone || '919846024345') + '?text=' + encodeURIComponent(message);
   const finder = document.getElementById('sms-course-finder');
   if (finder) {
     function updateEstimate() {
@@ -71,15 +109,27 @@
   const locationBranch = document.getElementById('sms-location-branch');
   function updateLocation() {
     const branch = branchFor(locationBranch?.value);
-    if (!branch) return;
+    if (!branch) {
+      const name = document.getElementById('sms-location-name');
+      if (name) name.textContent = 'No branches currently available';
+      const address = document.getElementById('sms-location-address');
+      if (address) address.textContent = 'Please contact the school for enquiries.';
+      for (const id of ['sms-location-phone', 'sms-location-map']) {
+        const element = document.getElementById(id);
+        if (element) element.hidden = true;
+      }
+      return;
+    }
     document.getElementById('sms-location-name').textContent = branch.name;
-    document.getElementById('sms-location-address').textContent = branch.address || 'Contact the Vanchiyoor main office for the Manacaud branch address and direct number before visiting.';
+    document.getElementById('sms-location-address').textContent = branch.address || 'Contact the school to confirm this branch address before visiting.';
     const phone = document.getElementById('sms-location-phone');
     phone.href = 'tel:+' + branch.phone;
-    phone.textContent = branch.displayPhone + (branch.contactVia ? ' · Main office' : '');
+    phone.hidden = !branch.phone;
+    phone.textContent = branch.displayPhone + (branch.contactVia ? ' · ' + branch.contactVia : '');
     const map = document.getElementById('sms-location-map');
     map.href = branch.mapQuery ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(branch.mapQuery) : 'tel:+' + branch.phone;
     map.textContent = branch.mapQuery ? 'View on Google Maps' : 'Ask for branch details';
+    map.hidden = !branch.mapQuery && !branch.phone;
     if (branch.mapQuery) { map.target = '_blank'; map.rel = 'noopener noreferrer'; }
     else { map.removeAttribute('target'); }
   }

@@ -97,3 +97,9 @@ Run the isolated API checks with `node --test google-reviews.test.mjs`. Their re
 Open **Ask Maya** at the lower right of any dashboard page. The staff assistant reads the current Django records for attendance, pending and paid fees, driving lessons, fuel, and other dashboard reports. Include a branch, date in `YYYY-MM-DD`, or month such as `November 2026` to narrow the request. Each reply offers a PDF of its report. The portal keeps up to 20 replies for the current sign-in session.
 
 For general questions and additional phrasing, run a local Ollama model and set `SMS_ASSISTANT_MODEL` to its installed model name before starting the preview. Only the question is passed to the local model. Dashboard records are queried separately through the staff APIs.
+
+## Branch contact details
+
+The Branches dashboard supports adding and editing addresses, phone and WhatsApp numbers, Google Maps search locations, contact-via notes, and active status. Branch codes stay fixed. Apply backend migrations with `python manage.py migrate` before deploying this UI. The contact import fills missing values for matching branch names and adds missing website locations without changing existing branch codes or related records. Review legacy locations in the dashboard and mark unused branches inactive.
+
+The website loads active branches from `/api/branches/public/` through the Node proxy. Bundled website contacts remain the offline fallback. Manacaud still requires a confirmed address.

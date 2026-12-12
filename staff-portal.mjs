@@ -8,6 +8,7 @@ import { attendanceFilters, attendanceUrl } from './crm-attendance.mjs'
 import { readVehicleFields, vehicleAction, vehicleListUrl, vehiclePayload } from './crm-vehicles.mjs'
 import { instructorAction, instructorListUrl, readInstructorFields } from './crm-instructors.mjs'
 import { readStudentFields, studentAction, studentListUrl } from './crm-students.mjs'
+import { branchAction, branchListUrl, readBranchFields } from './crm-branches.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -465,9 +466,10 @@ export async function handlePortal(pathname, request, response) {
       && /^[1-9]\d{0,17}$/.test(filters.get('lesson') ?? '')
     const assistant = pathname === '/dashboard' && filters.get('assistant') === 'ask'
     const isInstructor = tab === 'instructors'
+    const isBranch = tab === 'branches'
     const vehicle = pathname === '/dashboard' && tab === 'vehicles' ? vehicleAction(filters) : null
-    const recordAction = isInstructor ? instructorAction : studentAction
-    const target = pathname === '/dashboard' && ['students', 'instructors'].includes(tab) && recordAction(filters)
+    const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
+    const target = pathname === '/dashboard' && ['students', 'instructors', 'branches'].includes(tab) && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
     if (pathname === '/dashboard' && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || attendance?.period === 'month')) {
       response.writeHead(405, { Allow: 'GET' }).end()
@@ -622,7 +624,11 @@ export async function handlePortal(pathname, request, response) {
           redirect(response, '/dashboard?tab=students')
         }
       } catch (error) {
-        const approval = error.details?.message?.[0] || error.details?.detail || 'Could not approve the registration. Check the branch and course and try again.'
+        const details = Object.entries(error.details ?? {}).flatMap(([field, messages]) =>
+          (Array.isArray(messages) ? messages : [messages])
+            .filter(message => typeof message === 'string')
+            .map(message => ['branch', 'course'].includes(field) ? `${field === 'branch' ? 'Branch' : 'Course'}: ${message}` : message))
+        const approval = details.join(' ') || 'Could not approve the registration. Please try again.'
         try {
           const content = await renderDashboard(filters, api, session.username, { approval })
           sendPage(response, error.status || 503, page('Dashboard', content, true))
@@ -668,10 +674,10 @@ export async function handlePortal(pathname, request, response) {
 
     if (target || attendance || vehicle) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
-      const readFields = isInstructor ? readInstructorFields : readStudentFields
+      const readFields = isBranch ? readBranchFields : isInstructor ? readInstructorFields : readStudentFields
       const values = vehicle ? readVehicleFields(vehicle.section, fields)
         : ['add', 'edit'].includes(target?.action) ? readFields(fields) : undefined
-      const section = vehicle ? 'Vehicles' : attendance ? 'Attendance' : isInstructor ? 'Instructors' : 'Students'
+      const section = vehicle ? 'Vehicles' : attendance ? 'Attendance' : isBranch ? 'Branches' : isInstructor ? 'Instructors' : 'Students'
       try {
         if (vehicle) {
           const path = vehicle.action === 'add' ? vehicle.collection : `${vehicle.collection}${vehicle.id}/`
@@ -692,6 +698,11 @@ export async function handlePortal(pathname, request, response) {
         const collection = `/api/${tab}/`
         const path = `${collection}${target.id}/`
         if (target.action === 'add') {
+          if (isBranch) {
+            await api(collection, { method: 'POST', data: values })
+            redirect(response, branchListUrl() + '&saved=1')
+            return true
+          }
           const prefix = isInstructor ? 'INS' : 'STU'
           const code = values.code?.trim() || `${prefix}-${randomBytes(6).toString('hex').toUpperCase()}`
           await api(collection, { method: 'POST', data: { ...values, code } })
@@ -701,7 +712,7 @@ export async function handlePortal(pathname, request, response) {
           if (!isInstructor) delete values.code
           await api(path, { method: 'PATCH', data: values })
         }
-        redirect(response, (isInstructor ? instructorListUrl : studentListUrl)(filters))
+        redirect(response, (isBranch ? branchListUrl : isInstructor ? instructorListUrl : studentListUrl)(filters))
       } catch (error) {
         if ([401, 403].includes(error.status)) {
           sessions.delete(token)

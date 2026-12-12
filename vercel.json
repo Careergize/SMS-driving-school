@@ -16,6 +16,7 @@
     { "source": "/licence-documents/:path*", "destination": "/api/portal?__sms_route=licence-documents/:path*" },
     { "source": "/fee-proofs/:path*", "destination": "/api/portal?__sms_route=fee-proofs/:path*" },
     { "source": "/:route(licence-export\\.xlsx|licence-export\\.pdf)", "destination": "/api/portal?__sms_route=:route" },
+    { "source": "/api/branches/public/", "destination": "/api/portal?__sms_route=api/branches/public/" },
     { "source": "/api/:route(catalog|enquiries|google-reviews)/", "destination": "/api/portal?__sms_route=api/:route/" }
   ]
 }
