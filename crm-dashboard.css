@@ -581,3 +581,24 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .lesson-delete p { font-size: .75rem; line-height: 1.5; color: var(--muted); }
 .lesson-delete button { min-height: 40px; margin: 0; padding: .55rem .8rem; background: #b42338; font-size: .78rem; }
 .lesson-delete button:hover { background: #8c182a; }
+
+/* Licence directory follows the instructor card layout. */
+.licence-card-grid { align-items: stretch; margin-bottom: 1.5rem; }
+.licence-student-card { padding: 1.1rem; }
+.licence-card-contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .65rem; margin: 0 0 .8rem; color: #334155; font-size: .78rem; }
+.licence-card-contact span { color: var(--muted); font-size: .72rem; }
+.licence-card-statuses { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.licence-card-status { padding: .25rem .55rem; border-radius: .4rem; background: #edf3fd; color: #285797; font-size: .7rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.licence-card-status-complete { background: #e5f5eb; color: #20613d; }
+.licence-card-status-failed { background: #fff0f1; color: #b42338; }
+.licence-card-section { padding: .8rem 0; border-top: 1px solid #edf0f5; }
+.licence-card-section h4 { margin: 0 0 .7rem; color: #08244e; font-size: .78rem; }
+.licence-card-details { gap: .75rem; margin: 0; }
+.licence-card-details dt { font-size: .68rem; }
+.licence-card-details dd { font-size: .78rem; }
+.licence-card-footer { align-items: center; justify-content: space-between; gap: .5rem; }
+.licence-card-footer small { color: var(--muted); font-size: .66rem; }
+.licence-card-footer a { display: inline-flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.licence-empty { grid-column: 1 / -1; padding: 2rem; text-align: center; }
+.licence-empty h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.licence-empty p { color: var(--muted); font-size: .85rem; }
