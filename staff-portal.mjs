@@ -482,7 +482,7 @@ export async function handlePortal(pathname, request, response) {
     const requestedRegistration = filters.get(accessAction)
     const approvalId = pathname === '/dashboard' && (accessAction === 'issue-access' ? tab === 'student-keys' : ['students', 'enquiries'].includes(tab)) && /^\d+$/.test(requestedRegistration ?? '') ? requestedRegistration : null
     const scheduleLesson = pathname === '/dashboard' && tab === 'bookings' && filters.get('action') === 'schedule'
-    const markLesson = pathname === '/dashboard' && tab === 'bookings' && ['mark-attendance', 'update-lesson'].includes(filters.get('action'))
+    const markLesson = pathname === '/dashboard' && tab === 'bookings' && ['mark-attendance', 'update-lesson', 'delete-lesson'].includes(filters.get('action'))
       && /^[1-9]\d{0,17}$/.test(filters.get('lesson') ?? '')
     const assistant = pathname === '/dashboard' && filters.get('assistant') === 'ask'
     const isInstructor = tab === 'instructors'
@@ -548,16 +548,18 @@ export async function handlePortal(pathname, request, response) {
     }
     if (markLesson) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const deleting = filters.get('action') === 'delete-lesson'
       const editing = filters.get('action') === 'update-lesson'
       const lesson = filters.get('lesson')
       filters.delete('lesson')
       filters.delete('action')
       filters.delete('attendance')
       try {
-        await api(`/api/lessons/${lesson}/`, { method: 'PATCH', data: editing ? { route: fields.get('route'), learner_count: fields.get('learner_count'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : { attendance: fields.get('attendance') } })
+        if (editing && !fields.getAll('students').length) throw new Error('Select at least one student for the lesson.')
+        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : { attendance: fields.get('attendance') } })
         redirect(response, `/dashboard?${filters}#lessons`)
       } catch (error) {
-        const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || 'Could not save lesson changes. Check the details and try again.'
+        const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || (error.status ? 'Could not save lesson changes. Check the details and try again.' : error.message)
         try {
           const content = await renderDashboard(filters, api, session.username, { attendanceMark })
           sendPage(response, error.status || 503, page('Dashboard', content, true))

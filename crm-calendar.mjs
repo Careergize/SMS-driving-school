@@ -11,8 +11,13 @@ const dayMs = 24 * 60 * 60 * 1000
 const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 export const lessonDate = (base, week, day) => new Date(base.getTime() + (week * 7 + day) * dayMs)
 
-function lessonRow(lesson, base, week, calendarUrl) {
+function lessonRow(lesson, base, week, calendarUrl, students) {
   const date = lessonDate(base, week, lesson.day)
+  const selectedIds = new Set(lesson.studentIds.map(String))
+  const choices = students.filter(student => String(student.branch) === String(lesson.branch.id))
+  for (const [index, id] of lesson.studentIds.entries()) {
+    if (!choices.some(student => String(student.id) === String(id))) choices.push({id, name: lesson.studentNames[index] ?? 'Current student', code: ''})
+  }
   const params = new URLSearchParams({ tab: 'vehicles', section: 'reservations', branch: lesson.branch.id, date: date.toISOString().slice(0, 10) })
   if (!lesson.vehicle) {
     params.set('action', 'add')
@@ -30,14 +35,15 @@ function lessonRow(lesson, base, week, calendarUrl) {
     </form>` : ''}
     <details class="lesson-editor"><summary><span class="lesson-editor-toggle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3Z"/><path d="m14 5 5 5"/></svg>Edit lesson</span><svg class="lesson-editor-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <form class="lesson-editor-form" method="post" action="${calendarUrl}&amp;action=update-lesson&amp;lesson=${lesson.id}">
-        <div class="lesson-editor-heading"><strong>Lesson details</strong><p>Update the route, group size and schedule.</p></div>
+        <div class="lesson-editor-heading"><strong>Lesson details</strong><p>Add or replace students, update the route and reschedule.</p></div>
         <div class="lesson-editor-route"><label for="route-${lesson.id}">Driving route <span>Optional</span></label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}" placeholder="e.g. School to town centre"></div>
-        <div><label for="count-${lesson.id}">Learners in the car</label><input id="count-${lesson.id}" name="learner_count" type="number" min="1" max="32767" step="1" value="${lesson.learnerCount}" required></div>
+        <fieldset class="lesson-student-picker lesson-editor-students"><legend>Students in this lesson</legend><p>Select the names to include. Uncheck a name to remove or replace that student. The learner count updates when you save.</p><div class="lesson-student-options">${choices.map(student => `<label class="lesson-student-option"><input type="checkbox" name="students" value="${student.id}"${selectedIds.has(String(student.id)) ? ' checked' : ''}><span><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.code)}</small></span></label>`).join('')}</div></fieldset>
         <div><label for="date-${lesson.id}">Lesson date</label><input id="date-${lesson.id}" name="date" type="date" value="${date.toISOString().slice(0, 10)}" required></div>
         <div><label for="hour-${lesson.id}">Start time (IST)</label><select id="hour-${lesson.id}" name="hour">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${hour === lesson.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
         <div class="lesson-editor-actions"><span>All times are in IST</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
       </form>
-    </details></li>`
+    </details>
+    ${lesson.attendance === 'scheduled' ? `<details class="lesson-delete"><summary>Delete scheduled lesson</summary><p>This removes the lesson for every selected student and releases its vehicle reservation.</p><form method="post" action="${calendarUrl}&amp;action=delete-lesson&amp;lesson=${lesson.id}"><button type="submit">Delete this lesson</button></form></details>` : ''}</li>`
 }
 
 const attendanceLabels = { present: 'Present', late: 'Late', absent: 'Absent', scheduled: 'Scheduled' }
@@ -270,6 +276,8 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
     return {
       branch: branches.find(branch => branch.id === record.branch),
       id: record.id,
+      studentIds: record.students?.length ? record.students : [record.student],
+      studentNames: record.student_names ?? [record.student_name],
       vehicle: record.vehicle_registration,
       route: record.route ?? '',
       learnerCount: record.learner_count ?? 1,
@@ -282,6 +290,7 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       canMark: new Date(record.starts_at) <= new Date(),
     }
   })
+  const editableStudents = students
   // Only offer names and vehicles from the branch chosen for this booking.
   students = selected ? students.filter(person => String(person.branch) === String(selected.id)) : []
   instructors = selected ? instructors.filter(person => String(person.branch) === String(selected.id)) : []
@@ -331,7 +340,7 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       <section class="crm-card booking-card" id="lessons" aria-labelledby="lessons-title">
         <h2 id="lessons-title">Lesson list</h2>
         ${issue?.attendanceMark ? `<p class="error" role="alert">${escapeHtml(issue.attendanceMark)}</p>` : ''}
-        ${lessons.length ? `<ul class="lesson-list">${lessons.map(lesson => lessonRow(lesson, base, week, url(selected, week))).join('')}</ul>` : '<p>No lessons match the selected filters.</p>'}
+        ${lessons.length ? `<ul class="lesson-list">${lessons.map(lesson => lessonRow(lesson, base, week, url(selected, week), editableStudents)).join('')}</ul>` : '<p>No lessons match the selected filters.</p>'}
       </section>
     </div>`
 }
