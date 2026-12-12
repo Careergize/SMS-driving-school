@@ -491,7 +491,7 @@ export async function handlePortal(pathname, request, response) {
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
     const target = pathname === '/dashboard' && ['students', 'instructors', 'branches'].includes(tab) && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || attendance?.period === 'month')) {
+    if (pathname === '/dashboard' && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
@@ -710,7 +710,7 @@ export async function handlePortal(pathname, request, response) {
         if (attendance) {
           await api('/api/attendance/', {
             method: 'POST',
-            data: { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
+            data: filters.get('action') === 'training-plan' ? { action: 'training-plan', person: fields.get('person'), planned_classes: fields.get('planned_classes') || null } : { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
           })
           redirect(response, attendanceUrl(attendance, filters.get('branch')))
           return true

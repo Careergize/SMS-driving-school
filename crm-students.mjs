@@ -94,6 +94,7 @@ function renderEdit(student, branches, instructors, url, creating = false) {
     <fieldset class="student-edit-section"><legend>Training &amp; branch</legend><div class="student-edit-fields">
       ${select('Branch', 'branch', [['', 'Choose a branch'], ...branchOptions], true)}
       ${select('Course and vehicle type', 'course', [['', 'Choose a course'], ...Object.entries(courseLabels)], true)}
+      ${input('Total classes planned', 'planned_classes', 'type="number" min="1" max="32767" placeholder="Not set"')}
       ${select('Training status', 'status', Object.entries(studentStatuses))}
       ${select('Assigned instructor', 'instructor', [['', 'Unassigned'], ...instructorOptions])}
     </div></fieldset>
@@ -151,10 +152,10 @@ export async function renderStudentDialog(filters, api, branches, selected, issu
 
 export function readStudentFields(fields) {
   const data = {}
-  for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'payment', 'total_fee', 'amount_paid']) {
+  for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'payment', 'total_fee', 'amount_paid']) {
     if (fields.has(key)) data[key] = fields.get(key)
   }
-  for (const key of ['instructor', 'total_fee', 'amount_paid']) {
+  for (const key of ['instructor', 'total_fee', 'amount_paid', 'planned_classes']) {
     if (data[key] === '') data[key] = null
   }
   return data

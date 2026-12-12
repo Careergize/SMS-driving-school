@@ -76,6 +76,24 @@ function renderRows(data, filters, branchNames, url) {
   }).join('') || empty
 }
 
+function renderTraining(rows, url) {
+  return `<section class="attendance-training" aria-labelledby="training-totals-title">
+    <div class="crm-section-title"><h2 id="training-totals-title">Student training progress</h2><span>Full course totals</span></div>
+    <p class="attendance-training-note">Completed classes are lessons marked Present or Late. Daily attendance marks are tracked separately. These totals include the full course, across all dates.</p>
+    <div class="instructor-card-grid">${rows.map(row => {
+      const plan = row.training
+      if (!plan) return ''
+      const display = value => value == null ? 'Not set' : count(value)
+      return `<article class="instructor-card attendance-training-card"><div class="instructor-card-heading"><div><h3>${escapeHtml(row.name)}</h3><p>${escapeHtml(row.code)}</p></div></div>
+        <dl class="training-class-totals"><div><dt>Planned</dt><dd>${display(plan.planned)}</dd></div><div><dt>Completed</dt><dd>${display(plan.completed)}</dd></div><div><dt>Remaining</dt><dd>${display(plan.remaining)}</dd></div></dl>
+        ${plan.progress != null ? `<label class="training-progress-label" for="training-progress-${row.id}">Course progress <strong>${plan.progress}%</strong></label><progress id="training-progress-${row.id}" value="${plan.progress}" max="100">${plan.progress}%</progress>` : '<p class="attendance-training-note">Set planned classes to track the remaining balance.</p>'}
+        <div class="training-class-notes"><span>${count(plan.upcoming)} upcoming / in progress</span><span>${count(plan.absent)} absent classes</span><span>${count(plan.awaiting_mark)} awaiting attendance</span></div>
+        <details class="training-plan-editor"><summary>Edit planned classes</summary><form method="post" action="${url}&amp;action=training-plan"><input type="hidden" name="person" value="${row.id}"><label for="planned-${row.id}">Total classes planned</label><div><input id="planned-${row.id}" type="number" name="planned_classes" min="1" max="32767" step="1" value="${plan.planned ?? ''}" placeholder="Not set"><button type="submit">Save plan</button></div><small>Leave blank if the training plan is not decided yet.</small></form></details>
+      </article>`
+    }).join('') || '<p class="crm-card">No students match this branch and date selection.</p>'}</div>
+  </section>`
+}
+
 export async function renderAttendance(filters, api, branches, selected, issue) {
   const options = attendanceFilters(filters)
   const { kind, period, date, status: filter } = options
@@ -137,6 +155,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
         <strong>${count(total)}</strong>
       </a>`).join('')}
     </section>
+    ${kind === 'students' ? renderTraining(data.rows, url()) : ''}
     ${monthly ? '<p class="attendance-summary">P = Present · A = Absent · – = No mark</p>' : ''}
     <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable attendance records">
       <table class="${monthly ? 'attendance-month' : ''}" aria-label="${kind === 'students' ? 'Student' : 'Instructor'} attendance">
