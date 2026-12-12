@@ -569,21 +569,18 @@ export async function handlePortal(pathname, request, response) {
     }
     if (scheduleLesson) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
-      const values = Object.fromEntries(fields)
-      const { student, instructor, vehicle, date, hour, route, learner_count } = values
+      const values = { ...Object.fromEntries(fields), students: fields.getAll('students') }
+      const { students, instructor, vehicle, date, hour, route, branch_id } = values
       try {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour ?? '')) {
           throw new Error('Choose a valid lesson date and start time.')
         }
         const starts_at = `${date}T${hour.padStart(2, '0')}:00:00+05:30`
-        if (vehicle) {
-          await api('/api/vehicles/reservations/', {
-            method: 'POST',
-            data: { vehicle, new_student: student, instructor, starts_at, route, learner_count, purpose: 'lesson' },
-          })
-        } else {
-          await api('/api/lessons/', { method: 'POST', data: { student, instructor, starts_at, route, learner_count } })
-        }
+        if (!students.length) throw new Error('Select at least one student for this lesson.')
+        if (!branch_id || branch_id !== filters.get('branch')) throw new Error('Choose a branch before scheduling.')
+        await api('/api/lessons/', { method: 'POST', data: {
+          students, instructor, starts_at, route, branch_id, ...(vehicle ? { vehicle } : {}),
+        } })
         const next = new URLSearchParams({ tab: 'bookings', date })
         if (filters.has('branch')) next.set('branch', filters.get('branch'))
         redirect(response, `/dashboard?${next}#lessons`)

@@ -28,13 +28,14 @@ function lessonRow(lesson, base, week, calendarUrl) {
       <select id="mark-lesson-${lesson.id}" name="attendance">${Object.entries(attendanceLabels).map(([value, label]) => `<option value="${value}"${value === lesson.attendance ? ' selected' : ''}>${label}</option>`).join('')}</select>
       <button type="submit">Save</button>
     </form>` : ''}
-    <details class="lesson-editor"><summary>Edit lesson</summary>
-      <form class="crm-filters" method="post" action="${calendarUrl}&amp;action=update-lesson&amp;lesson=${lesson.id}">
-        <div><label for="route-${lesson.id}">Route</label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}"></div>
+    <details class="lesson-editor"><summary><span class="lesson-editor-toggle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3Z"/><path d="m14 5 5 5"/></svg>Edit lesson</span><svg class="lesson-editor-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <form class="lesson-editor-form" method="post" action="${calendarUrl}&amp;action=update-lesson&amp;lesson=${lesson.id}">
+        <div class="lesson-editor-heading"><strong>Lesson details</strong><p>Update the route, group size and schedule.</p></div>
+        <div class="lesson-editor-route"><label for="route-${lesson.id}">Driving route <span>Optional</span></label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}" placeholder="e.g. School to town centre"></div>
         <div><label for="count-${lesson.id}">Learners in the car</label><input id="count-${lesson.id}" name="learner_count" type="number" min="1" max="32767" step="1" value="${lesson.learnerCount}" required></div>
         <div><label for="date-${lesson.id}">Lesson date</label><input id="date-${lesson.id}" name="date" type="date" value="${date.toISOString().slice(0, 10)}" required></div>
         <div><label for="hour-${lesson.id}">Start time (IST)</label><select id="hour-${lesson.id}" name="hour">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${hour === lesson.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
-        <button type="submit">Save lesson</button>
+        <div class="lesson-editor-actions"><span>All times are in IST</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
       </form>
     </details></li>`
 }
@@ -281,6 +282,11 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       canMark: new Date(record.starts_at) <= new Date(),
     }
   })
+  // Only offer names and vehicles from the branch chosen for this booking.
+  students = selected ? students.filter(person => String(person.branch) === String(selected.id)) : []
+  instructors = selected ? instructors.filter(person => String(person.branch) === String(selected.id)) : []
+  vehicles = selected ? vehicles.filter(vehicle => String(vehicle.branch) === String(selected.id)) : []
+  const selectedStudents = issue?.values?.students ?? []
   const branchLabel = selected?.label ?? 'All branches'
 
   return `<section class="booking-heading">
@@ -289,22 +295,27 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       <nav aria-label="Switch branch">${[undefined, ...branches].map(branch => `<a href="${url(branch, week)}"${branch === selected ? ' aria-current="true"' : ''}>${branch?.label ?? 'All branches'}</a>`).join('')}</nav>
     </details>
   </section>
-    <details class="crm-card lesson-scheduler"${issue?.lesson ? ' open' : ''}>
+    <details class="crm-card lesson-scheduler"${issue?.lesson || selected ? ' open' : ''}>
       <summary>Schedule a lesson</summary>
       ${issue?.lesson ? `<p class="error" role="alert">${escapeHtml(issue.lesson)}</p>` : ''}
-      ${students.length && instructors.length ? `<form class="crm-filters" method="post" action="${url(selected, week)}&amp;action=schedule">
-        <div><label for="lesson-student">Student</label><select id="lesson-student" name="student" required><option value="">Choose student</option>${students.map(student => `<option value="${student.id}"${String(student.id) === issue?.values?.student ? ' selected' : ''}>${escapeHtml(student.name)} · ${escapeHtml(student.code)}</option>`).join('')}</select></div>
+      <form class="lesson-branch-picker" method="get" action="/dashboard">
+        <input type="hidden" name="tab" value="bookings"><input type="hidden" name="week" value="${week}">
+        <div><label for="schedule-branch">1. Choose branch</label><select id="schedule-branch" name="branch" required><option value="">Select a branch</option>${branches.map(branch => `<option value="${escapeHtml(branch.id)}"${branch === selected ? ' selected' : ''}>${escapeHtml(branch.label ?? branch.name)}</option>`).join('')}</select></div>
+        <button type="submit">Load students</button>
+      </form>
+      ${selected && students.length && instructors.length ? `<form class="crm-filters" method="post" action="${url(selected, week)}&amp;action=schedule">
+        <input type="hidden" name="branch_id" value="${escapeHtml(selected?.id ?? '')}">
+        <fieldset class="lesson-student-picker"><legend>2. Select students</legend><p>Choose everyone joining this lesson. The learner count is set from your selection.</p><div class="lesson-student-options">${students.map(student => `<label class="lesson-student-option"><input type="checkbox" name="students" value="${student.id}"${selectedStudents.includes(String(student.id)) ? ' checked' : ''}><span><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.code)}</small></span></label>`).join('')}</div></fieldset>
         <div><label for="lesson-instructor">Instructor</label><select id="lesson-instructor" name="instructor" required><option value="">Choose instructor</option>${instructors.map(instructor => `<option value="${instructor.id}"${String(instructor.id) === issue?.values?.instructor ? ' selected' : ''}>${escapeHtml(instructor.name)} · ${escapeHtml(instructor.code)}</option>`).join('')}</select></div>
         <div><label for="lesson-vehicle">Vehicle (optional)</label><select id="lesson-vehicle" name="vehicle">
           <option value="">Assign later</option>
           ${vehicles.map(vehicle => `<option value="${vehicle.id}"${String(vehicle.id) === issue?.values?.vehicle ? ' selected' : ''}>${escapeHtml(vehicle.registration)} · ${escapeHtml(vehicle.name)} · ${escapeHtml(vehicle.branch_name)}</option>`).join('')}
         </select></div>
         <div><label for="lesson-route">Route (optional)</label><input id="lesson-route" name="route" maxlength="240" value="${escapeHtml(issue?.values?.route ?? '')}" placeholder="e.g. School to Town centre"></div>
-        <div><label for="lesson-count">Learners in the car</label><input type="number" id="lesson-count" name="learner_count" min="1" max="32767" step="1" value="${escapeHtml(issue?.values?.learner_count ?? '1')}" required></div>
         <div><label for="lesson-day">Lesson date</label><input type="date" id="lesson-day" name="date" min="${today}" value="${escapeHtml(formDate < today ? today : formDate)}" required></div>
         <div><label for="lesson-hour">Start time (IST)</label><select id="lesson-hour" name="hour" required><option value="">Choose time</option>${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${String(hour) === issue?.values?.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
         <button type="submit">Schedule lesson</button>
-      </form>` : '<p>Add a student and an active instructor in the selected branch to schedule a lesson.</p>'}
+      </form>` : selected ? '<p>Add a student and an active instructor in this branch to schedule a lesson.</p>' : '<p class="lesson-branch-hint">Choose a branch and load its students to continue.</p>'}
     </details>
     <div class="booking-toolbar"><div>
         <a href="${url(selected, 0)}">Snapshot week</a>
