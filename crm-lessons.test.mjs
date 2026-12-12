@@ -33,3 +33,13 @@ test('editing offers existing and new students, and scheduled lessons expose del
   const completed = renderDrivingLessons(branches,undefined,new Date('2026-12-07T00:00:00Z'),0,'6','',records,students,instructors,[],'2026-12-13')
   assert.doesNotMatch(completed,/action=delete-lesson/)
 })
+
+test('each group student has a separate attendance submission', () => {
+  const marks = [1,2,3,4].map((student,index)=>({student,name:`Learner ${student}`,attendance:['present','absent','late','scheduled'][index]}))
+  const record = {id:15,branch:'one',student:1,students:[1,2,3,4],student_names:marks.map(m=>m.name),student_name:'Four learners',student_attendance:marks,instructor_name:'Teacher',starts_at:'2020-01-01T09:00:00+05:30',duration_minutes:60,attendance:'scheduled',learner_count:4}
+  const html = renderDrivingLessons(branches,undefined,new Date('2019-12-30T00:00:00Z'),0,'6','',[record],students,instructors,[],'2020-01-01')
+  for (const person of [1,2,3,4]) assert.match(html,new RegExp(`name="attendance_student" value="${person}"`))
+  assert.equal((html.match(/action=mark-attendance/g)??[]).length,4)
+  assert.match(html,/3\/4 marked/)
+  assert.doesNotMatch(html,/Delete this lesson/)
+})

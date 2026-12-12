@@ -556,7 +556,7 @@ export async function handlePortal(pathname, request, response) {
       filters.delete('attendance')
       try {
         if (editing && !fields.getAll('students').length) throw new Error('Select at least one student for the lesson.')
-        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : { attendance: fields.get('attendance') } })
+        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
         redirect(response, `/dashboard?${filters}#lessons`)
       } catch (error) {
         const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || (error.status ? 'Could not save lesson changes. Check the details and try again.' : error.message)
