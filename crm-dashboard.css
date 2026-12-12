@@ -522,3 +522,8 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
   body:has(.crm-mobile-tabs) .assistant-widget { bottom: calc(88px + env(safe-area-inset-bottom)); }
   body:has(.crm-mobile-tabs) .assistant-panel { height: min(34rem, calc(100dvh - 12rem)); }
 }
+
+.lesson-list > li:has(.lesson-editor) { flex-wrap: wrap; }
+.lesson-editor { flex-basis: 100%; min-width: 0; }
+.lesson-editor summary { cursor: pointer; padding: .5rem 0; }
+.lesson-editor .crm-filters { padding-top: .75rem; }

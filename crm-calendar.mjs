@@ -20,14 +20,23 @@ function lessonRow(lesson, base, week, calendarUrl) {
     params.set('lesson', lesson.id)
   }
   return `<li><div class="lesson-date"><span>${dateLabel.formatToParts(date).find(part => part.type === 'month').value}</span><strong>${date.getUTCDate()}</strong><small>${formatHour(lesson.hour)}</small></div>
-    <div class="lesson-info"><strong>${lesson.name}</strong><span>${lesson.duration} min · Driving lesson</span><small>${lesson.instructor} · ${lesson.branch.name}</small>
+    <div class="lesson-info"><strong>${lesson.name}</strong><span>${lesson.duration} min · Driving lesson · ${lesson.learnerCount} learner(s)</span><small>Route: ${escapeHtml(lesson.route || 'Not set')}</small><small>${lesson.instructor} · ${lesson.branch.name}</small>
       <a href="/dashboard?${escapeHtml(params.toString())}">${lesson.vehicle ? escapeHtml(lesson.vehicle) : 'Reserve vehicle'}</a></div>
     <span class="lesson-status attendance-${lesson.attendance}">${attendanceLabels[lesson.attendance]}</span>
     ${lesson.canMark ? `<form class="lesson-mark" method="post" action="${calendarUrl}&amp;action=mark-attendance&amp;lesson=${lesson.id}">
       <label for="mark-lesson-${lesson.id}">Attendance</label>
       <select id="mark-lesson-${lesson.id}" name="attendance">${Object.entries(attendanceLabels).map(([value, label]) => `<option value="${value}"${value === lesson.attendance ? ' selected' : ''}>${label}</option>`).join('')}</select>
       <button type="submit">Save</button>
-    </form>` : ''}</li>`
+    </form>` : ''}
+    <details class="lesson-editor"><summary>Edit lesson</summary>
+      <form class="crm-filters" method="post" action="${calendarUrl}&amp;action=update-lesson&amp;lesson=${lesson.id}">
+        <div><label for="route-${lesson.id}">Route</label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}"></div>
+        <div><label for="count-${lesson.id}">Learners in the car</label><input id="count-${lesson.id}" name="learner_count" type="number" min="1" max="32767" step="1" value="${lesson.learnerCount}" required></div>
+        <div><label for="date-${lesson.id}">Lesson date</label><input id="date-${lesson.id}" name="date" type="date" value="${date.toISOString().slice(0, 10)}" required></div>
+        <div><label for="hour-${lesson.id}">Start time (IST)</label><select id="hour-${lesson.id}" name="hour">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${hour === lesson.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
+        <button type="submit">Save lesson</button>
+      </form>
+    </details></li>`
 }
 
 const attendanceLabels = { present: 'Present', late: 'Late', absent: 'Absent', scheduled: 'Scheduled' }
@@ -243,7 +252,7 @@ function lessonCalendar(lessons, base, week) {
       <tbody>${hours.map(hour => `<tr><th scope="row">${formatHour(hour)}</th>${weekdays.map((_, day) => {
         const entries = slots.get(day * 24 + hour) ?? []
         const today = week === 0 && day === 0 ? ' class="booking-today"' : ''
-        return `<td${today}>${entries.map(lesson => `<div class="booking-event attendance-${lesson.attendance}" title="${lesson.name} · ${lesson.branch.name} · ${formatHour(hour)}"><strong>${lesson.name}</strong><small>${formatHour(hour)} · ${lesson.duration} min</small><small>${attendanceLabels[lesson.attendance]}</small></div>`).join('')}</td>`
+        return `<td${today}>${entries.map(lesson => `<div class="booking-event attendance-${lesson.attendance}" title="${lesson.name} · ${lesson.branch.name} · ${formatHour(hour)}"><strong>${lesson.name}</strong><small>${formatHour(hour)} · ${lesson.duration} min</small><small>${escapeHtml(lesson.route || 'Route not set')} · ${lesson.learnerCount} learner(s)</small><small>${attendanceLabels[lesson.attendance]}</small></div>`).join('')}</td>`
       }).join('')}</tr>`).join('')}</tbody>
     </table>
   </div>`
@@ -261,6 +270,8 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       branch: branches.find(branch => branch.id === record.branch),
       id: record.id,
       vehicle: record.vehicle_registration,
+      route: record.route ?? '',
+      learnerCount: record.learner_count ?? 1,
       day: (date - lessonDate(base, week, 0).getTime()) / dayMs,
       hour: Number(parts.hour),
       name: escapeHtml(record.student_name),
@@ -288,6 +299,8 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
           <option value="">Assign later</option>
           ${vehicles.map(vehicle => `<option value="${vehicle.id}"${String(vehicle.id) === issue?.values?.vehicle ? ' selected' : ''}>${escapeHtml(vehicle.registration)} · ${escapeHtml(vehicle.name)} · ${escapeHtml(vehicle.branch_name)}</option>`).join('')}
         </select></div>
+        <div><label for="lesson-route">Route (optional)</label><input id="lesson-route" name="route" maxlength="240" value="${escapeHtml(issue?.values?.route ?? '')}" placeholder="e.g. School to Town centre"></div>
+        <div><label for="lesson-count">Learners in the car</label><input type="number" id="lesson-count" name="learner_count" min="1" max="32767" step="1" value="${escapeHtml(issue?.values?.learner_count ?? '1')}" required></div>
         <div><label for="lesson-day">Lesson date</label><input type="date" id="lesson-day" name="date" min="${today}" value="${escapeHtml(formDate < today ? today : formDate)}" required></div>
         <div><label for="lesson-hour">Start time (IST)</label><select id="lesson-hour" name="hour" required><option value="">Choose time</option>${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${String(hour) === issue?.values?.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
         <button type="submit">Schedule lesson</button>

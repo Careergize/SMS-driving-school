@@ -8,7 +8,7 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
   if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance'].includes(tab)
   if (!['bookings', 'vehicles', 'attendance'].includes(tab)) return false
-  if (method === 'POST') return tab === 'attendance' || (tab === 'bookings' && filters.get('action') === 'mark-attendance')
+  if (method === 'POST') return tab === 'attendance' || (tab === 'bookings' && ['mark-attendance', 'update-lesson'].includes(filters.get('action')))
   return !filters.has('action')
 }
 
