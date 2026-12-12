@@ -102,7 +102,7 @@ export async function renderLicenceAdmin(filters, api, issue) {
     <section class="crm-card licence-panel">
       <h2>Student RTO register</h2>
       ${filterError ? `<p class="error" role="alert">${escapeHtml(filterError)}</p>` : ''}
-      <form class="licence-fields" method="get" action="/dashboard">
+      <form class="licence-fields licence-register-filters" method="get" action="/dashboard">
         <input type="hidden" name="tab" value="licences">
         ${select('Branch', 'branch', Object.fromEntries(branches.map(branch => [branch.code, branch.name])), current('branch'), 'All branches')}
         ${select('Course', 'course', courses, current('course'), 'All courses')}
