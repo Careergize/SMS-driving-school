@@ -104,9 +104,9 @@ export async function renderLicenceAdmin(filters, api, issue) {
       ${filterError ? `<p class="error" role="alert">${escapeHtml(filterError)}</p>` : ''}
       <form class="licence-fields" method="get" action="/dashboard">
         <input type="hidden" name="tab" value="licences">
-        ${field('Student name, ID or mobile', 'q', current('q'))}
         ${select('Branch', 'branch', Object.fromEntries(branches.map(branch => [branch.code, branch.name])), current('branch'), 'All branches')}
         ${select('Course', 'course', courses, current('course'), 'All courses')}
+        ${field('Student name, ID or mobile', 'q', current('q'))}
         ${select('Licence status', 'status', statuses, current('status'), 'All statuses')}
         <details class="licence-advanced"${['office', 'coordinator', 'll_result', 'dl_result', 'application_from', 'application_to', 'test_from', 'test_to'].some(current) ? ' open' : ''}>
           <summary>Advanced filters</summary><div class="licence-fields">
