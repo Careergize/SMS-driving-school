@@ -644,3 +644,24 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-key-birth-date { flex-basis: 100%; display: grid; gap: .35rem; font-size: .8rem; margin: .5rem 0; }
 .student-key-birth-date input { min-height: 42px; width: 100%; }
 .student-key-birth-date small { color: var(--muted); font-size: .7rem; font-weight: 400; }
+
+.student-lesson-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
+.student-lesson-card { display: flex; flex-direction: column; gap: .8rem; min-width: 0; padding: 1.1rem; border: 1px solid #dfe6f0; border-radius: .8rem; background: #fff; box-shadow: 0 3px 14px rgb(8 36 78 / 4%); }
+.student-lesson-card .lesson-info { gap: .35rem; font-size: .85rem; }
+.student-lesson-card .lesson-info > strong { font-size: 1rem; color: #08244e; }
+.student-lesson-card .lesson-info small { font-size: .78rem; }
+.student-lesson-card > .lesson-status { align-self: start; }
+.student-lesson-route { margin: 0; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.student-availability { margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--line); }
+.availability-badge { display: inline-block; padding: .25rem .5rem; border-radius: .4rem; font-size: .68rem; line-height: 1.5; font-weight: 600; background: #edf1f7; color: #586477; }
+.availability-available { background: #e5f5eb; color: #20613d; }
+.availability-unavailable { background: #fff1df; color: #88540c; }
+.student-availability p { margin: .65rem 0; color: var(--muted); font-size: .8rem; }
+.student-availability-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.student-availability-actions button { min-height: 42px; flex: 1; padding: .6rem .8rem; background: #155ed0; font-size: .8rem; }
+.student-availability-actions button[value=unavailable] { border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+.student-availability-actions button:disabled { opacity: .55; cursor: default; }
+.student-availability > small { display: block; margin-top: .65rem; color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.lesson-student-identity { display: grid; gap: .35rem; }
+.lesson-student-identity .availability-badge { justify-self: start; }
+.lesson-previous-students { grid-column: 1 / -1; margin: .5rem 0; color: var(--muted); font-size: .7rem; }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { renderDrivingLessons } from './crm-calendar.mjs'
+import { renderDrivingLessons, renderStudentLessons } from './crm-calendar.mjs'
 import { roleDashboardMarkup } from './staff-roles.mjs'
 const branches = [{id:'one',name:'First branch',label:'First branch'},{id:'two',name:'Second branch',label:'Second branch'}]
 const students = [{id:1,name:'First learner',code:'S1',branch:'one'}, {id:2,name:'Second learner',code:'S2',branch:'one'}, {id:3,name:'Other branch learner',code:'S3',branch:'two'}]
@@ -42,4 +42,22 @@ test('each group student has a separate attendance submission', () => {
   assert.equal((html.match(/action=mark-attendance/g)??[]).length,4)
   assert.match(html,/3\/4 marked/)
   assert.doesNotMatch(html,/Delete this lesson/)
+})
+
+test('student lesson cards offer availability only for eligible lessons', () => {
+  const profile={name:'Sample learner',phone:'',branch:'School',course:'Manual'}
+  const attendance={today:'2026-12-13',history:[],attended:0,late:0,absent:0,percentage:null}
+  const summary={total:1,completed:0,remaining:1,payment_proofs:[]}
+  const licence={record:{ll_result:'pending',dl_result:'pending',practice_status:'not-started'},documents:{},statuses:[]}
+  const lesson={id:51,date:'2026-12-14',starts_at:'2026-12-14T09:00:00+05:30',ends_at:'2026-12-14T10:00:00+05:30',branch:'School',instructor:'Teacher',route:'Town loop',attendance:'scheduled',availability:'pending',can_set_availability:true}
+  const render=()=>renderStudentLessons(profile,{upcoming:[lesson],history:[]},summary,'',false,attendance,[],licence,'')
+  let html=render()
+  assert.match(html,/student-lesson-card/)
+  assert.match(html,/name="action" value="lesson-availability"/)
+  assert.match(html,/name="lesson" value="51"/)
+  assert.match(html,/value="available"/)
+  assert.match(html,/value="unavailable"/)
+  lesson.can_set_availability=false
+  html=render()
+  assert.doesNotMatch(html,/name="action" value="lesson-availability"/)
 })

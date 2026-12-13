@@ -206,6 +206,7 @@ export async function handlePortal(pathname, request, response) {
     const studentQuery = new URL(request.url, 'http://localhost').searchParams
     const showStudentPortal = async (profileError = '', saved = false) => {
       const { lessons, lesson_history: history = [], summary, attendance, instructors, licence, ...profile } = await backendApi(portalPath, { token: studentSession })
+      summary.availability_message = { saved: 'Your availability was saved. Your instructor can see your response.', failed: 'Could not update availability. The lesson may have changed or started. Refresh and try again.' }[studentQuery.get('availability')] || ''
       summary.proof_message = { saved: 'Payment screenshot submitted. Awaiting staff verification; your balance has not changed.', invalid: 'Enter the amount paid and choose a PNG or JPEG screenshot up to 5 MB.', failed: 'Screenshot could not be uploaded. Please try again.' }[studentQuery.get('proof')] || ''
       const uploadMessage = { saved: 'Document uploaded.', invalid: 'Choose a PDF, PNG or JPEG file up to 5 MB.', failed: 'Upload failed. Try again.' }[studentQuery.get('upload')] ?? ''
       sendPage(response, status, page('Student Dashboard', renderStudentLessons(profile, { upcoming: lessons, history }, summary, profileError, saved, attendance, instructors, licence, uploadMessage), true))
@@ -274,6 +275,19 @@ export async function handlePortal(pathname, request, response) {
         return true
       }
       const fields = new URLSearchParams(Buffer.concat(chunks).toString('utf8'))
+      if (fields.get('action') === 'lesson-availability') {
+        if (!studentSession) { redirect(response, '/student-login'); return true }
+        try {
+          await backendApi(portalPath + '?action=availability', {token: studentSession, method: 'POST', data: {
+            lesson: fields.get('lesson'), starts_at: fields.get('starts_at'), availability: fields.get('availability'),
+          }})
+          redirect(response, '/student-login?availability=saved#lessons')
+        } catch (failure) {
+          if (failure.status === 401) redirect(response, '/student-login', studentCookie('', 0))
+          else redirect(response, '/student-login?availability=failed#lessons')
+        }
+        return true
+      }
       if (fields.get('action') === 'sign-out') {
         redirect(response, '/student-login', studentCookie('', 0))
         return true

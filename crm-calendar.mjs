@@ -28,15 +28,16 @@ function lessonRow(lesson, base, week, calendarUrl, students) {
     <div class="lesson-info"><strong>${lesson.name}</strong><span>${lesson.duration} min · Driving lesson · ${lesson.learnerCount} learner(s)</span><small>Route: ${escapeHtml(lesson.route || 'Not set')}</small><small>${lesson.instructor} · ${lesson.branch.name}</small>
       <a href="/dashboard?${escapeHtml(params.toString())}">${lesson.vehicle ? escapeHtml(lesson.vehicle) : 'Reserve vehicle'}</a></div>
     <span class="lesson-status attendance-${lesson.attendance}">${lesson.studentMarks.filter(mark => mark.attendance !== 'scheduled').length}/${lesson.studentMarks.length} marked</span>
-    <div class="lesson-student-attendance"><strong>Student attendance</strong>${lesson.studentMarks.map(mark => `<div class="lesson-student-mark"><span>${escapeHtml(mark.name)}</span>${lesson.canMark ? `<form class="lesson-mark" method="post" action="${calendarUrl}&amp;action=mark-attendance&amp;lesson=${lesson.id}">
+    <div class="lesson-student-attendance"><strong>Student attendance</strong>${lesson.studentMarks.map(mark => `<div class="lesson-student-mark"><span class="lesson-student-identity">${escapeHtml(mark.name)}<small class="availability-badge availability-${mark.availability || 'pending'}">${availabilityLabels[mark.availability] || availabilityLabels.pending}</small></span>${lesson.canMark ? `<form class="lesson-mark" method="post" action="${calendarUrl}&amp;action=mark-attendance&amp;lesson=${lesson.id}">
       <input type="hidden" name="attendance_student" value="${mark.student}">
       <label class="sr-only" for="mark-lesson-${lesson.id}-${mark.student}">Attendance for ${escapeHtml(mark.name)}</label>
       <select id="mark-lesson-${lesson.id}-${mark.student}" name="attendance">${Object.entries(attendanceLabels).map(([value, label]) => `<option value="${value}"${value === mark.attendance ? ' selected' : ''}>${label}</option>`).join('')}</select><button type="submit">Save</button></form>` : `<span class="lesson-status attendance-${mark.attendance}">${attendanceLabels[mark.attendance]}</span>`}</div>`).join('')}${!lesson.canMark ? '<small>Mark each student once the lesson has started.</small>' : ''}</div>
+    ${lesson.previousStudents.length ? `<p class="lesson-previous-students">Previous students: ${lesson.previousStudents.map(person => `${escapeHtml(person.name)} (${attendanceLabels[person.attendance]})`).join(', ')}</p>` : ''}
     <details class="lesson-editor"><summary><span class="lesson-editor-toggle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3Z"/><path d="m14 5 5 5"/></svg>Edit lesson</span><svg class="lesson-editor-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <form class="lesson-editor-form" method="post" action="${calendarUrl}&amp;action=update-lesson&amp;lesson=${lesson.id}">
         <div class="lesson-editor-heading"><strong>Lesson details</strong><p>Add or replace students, update the route and reschedule.</p></div>
         <div class="lesson-editor-route"><label for="route-${lesson.id}">Driving route <span>Optional</span></label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}" placeholder="e.g. School to town centre"></div>
-        <fieldset class="lesson-student-picker lesson-editor-students"><legend>Students in this lesson</legend><p>Select the names to include. Uncheck a name to remove or replace that student. The learner count updates when you save.</p><div class="lesson-student-options">${choices.map(student => `<label class="lesson-student-option"><input type="checkbox" name="students" value="${student.id}"${selectedIds.has(String(student.id)) ? ' checked' : ''}><span><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.code)}</small></span></label>`).join('')}</div></fieldset>
+        <fieldset class="lesson-student-picker lesson-editor-students"><legend>Students in this lesson</legend><p>Select the names to include. Uncheck an unavailable or absent student and select their replacement. Attendance already recorded as Present or Late is protected.</p><div class="lesson-student-options">${choices.map(student => `<label class="lesson-student-option"><input type="checkbox" name="students" value="${student.id}"${selectedIds.has(String(student.id)) ? ' checked' : ''}><span><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.code)}</small></span></label>`).join('')}</div></fieldset>
         <div><label for="date-${lesson.id}">Lesson date</label><input id="date-${lesson.id}" name="date" type="date" value="${date.toISOString().slice(0, 10)}" required></div>
         <div><label for="hour-${lesson.id}">Start time (IST)</label><select id="hour-${lesson.id}" name="hour">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${hour === lesson.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
         <div class="lesson-editor-actions"><span>All times are in IST</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
@@ -44,6 +45,8 @@ function lessonRow(lesson, base, week, calendarUrl, students) {
     </details>
     ${lesson.attendance === 'scheduled' && lesson.studentMarks.every(mark => mark.attendance === 'scheduled') ? `<details class="lesson-delete"><summary>Delete scheduled lesson</summary><p>This removes the lesson for every selected student and releases its vehicle reservation.</p><form method="post" action="${calendarUrl}&amp;action=delete-lesson&amp;lesson=${lesson.id}"><button type="submit">Delete this lesson</button></form></details>` : ''}</li>`
 }
+
+const availabilityLabels = { pending: 'Availability not confirmed', available: 'Available', unavailable: 'Not available — needs another class' }
 
 const attendanceLabels = { present: 'Present', late: 'Late', absent: 'Absent', scheduled: 'Scheduled' }
 
@@ -101,7 +104,7 @@ const studentLessonTime = new Intl.DateTimeFormat('en-IN', { timeStyle: 'short',
 
 function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
   if (!lessons.length) return `<p>${emptyMessage}</p>`
-  return `<ul class="lesson-list student-lesson-list">${lessons.map(lesson => {
+  return `<div class="student-lesson-cards">${lessons.map(lesson => {
     const status = Object.hasOwn(attendanceLabels, lesson.attendance) ? lesson.attendance : 'scheduled'
     const label = lesson.in_progress ? 'In progress'
       : (lesson.attendance_pending ?? (isHistory && status === 'scheduled')) ? 'Attendance pending' : attendanceLabels[status]
@@ -109,7 +112,7 @@ function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
     const time = lesson.ends_at
       ? studentLessonTime.formatRange(start, new Date(lesson.ends_at))
       : studentLessonTime.format(start)
-    return `<li>
+    return `<article class="student-lesson-card">
       <div class="lesson-info">
         <strong>${studentLessonDay.format(start)}</strong>
         <span>${time} IST</span>
@@ -117,8 +120,11 @@ function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
         ${lesson.vehicle ? `<small>Vehicle: ${escapeHtml(lesson.vehicle)}</small>` : ''}
       </div>
       <span class="lesson-status attendance-${status}">${label}</span>
-    </li>`
-  }).join('')}</ul>`
+      ${lesson.route ? `<p class="student-lesson-route">Route: ${escapeHtml(lesson.route)}</p>` : ''}
+      <div class="student-availability"><span class="availability-badge availability-${lesson.availability || 'pending'}">${availabilityLabels[lesson.availability] || availabilityLabels.pending}</span>
+      ${lesson.can_set_availability ? `<p>Let your instructor know if you can attend.</p><form method="post" action="/student-login"><input type="hidden" name="action" value="lesson-availability"><input type="hidden" name="lesson" value="${lesson.id}"><input type="hidden" name="starts_at" value="${escapeHtml(lesson.starts_at)}"><div class="student-availability-actions"><button type="submit" name="availability" value="available"${lesson.availability === 'available' ? ' disabled' : ''}>I’m available</button><button type="submit" name="availability" value="unavailable"${lesson.availability === 'unavailable' ? ' disabled' : ''}>Not available</button></div></form>${lesson.availability === 'unavailable' ? '<small>Your instructor can arrange another class. Availability does not change your attendance or class balance.</small>' : ''}` : ''}</div>
+    </article>`
+  }).join('')}</div>`
 }
 
 export function renderStudentLessons(profile, { upcoming: lessons, history }, summary, profileError, saved, attendance, instructors, licence, uploadMessage) {
@@ -173,7 +179,7 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
         </div>
       </section>
       <section id="lessons" class="student-lessons" aria-labelledby="student-lessons-title">
-        <div class="crm-intro"><h1 id="student-lessons-title">Driving Lessons</h1><p>All times in IST</p></div>
+        <div class="crm-intro"><h1 id="student-lessons-title">Driving Lessons</h1><p>All times in IST</p></div>${summary.availability_message ? `<p class="crm-card" role="status">${escapeHtml(summary.availability_message)}</p>` : ''}
         <div class="crm-card booking-card student-lesson-group">
           <h2>Today’s lessons</h2>
           ${renderStudentLessonList(today, 'You have no driving lessons today.', true)}
@@ -277,6 +283,7 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       id: record.id,
       studentIds: record.students?.length ? record.students : [record.student],
       studentNames: record.student_names ?? [record.student_name],
+      previousStudents: record.previous_students ?? [],
       studentMarks: record.student_attendance ?? [{ student: record.student, name: record.student_name, attendance: record.attendance }],
       vehicle: record.vehicle_registration,
       route: record.route ?? '',
