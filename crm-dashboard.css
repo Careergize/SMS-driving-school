@@ -800,3 +800,30 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .fee-review-status { background:#fff3df; color:#8b621f; border-radius:99px; padding:.4rem .7rem; font-size:.72rem; }
 .fee-submissions-empty { margin-top:1.2rem; border:1px dashed #d5e0ee; padding:1.4rem; border-radius:10px; text-align:center; color:#64748b; font-size:.83rem; line-height:1.6; }
 @media(max-width:700px) { .fee-content-grid { grid-template-columns:1fr; } .fee-summary { grid-template-columns:1fr; } .fee-summary .crm-kpi { padding:1.1rem; } .fee-submissions li { align-items:flex-start; flex-direction:column; } .fee-submissions-heading { flex-wrap:wrap; } }
+
+/* Student instructor directory */
+.instructor-page-eyebrow { display:block; margin-bottom:.5rem; color:#64748b; font-size:.68rem; font-weight:700; letter-spacing:.12em; }
+.student-instructor-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:1.4rem; align-items:stretch; }
+.student-instructor-card { padding:0; overflow:hidden; border-radius:16px; display:flex; flex-direction:column; }
+.student-instructor-cover { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.5rem; background:linear-gradient(125deg,#e8f0fc,#f6f9fe); border-bottom:1px solid #e3ebf5; }
+.student-instructor-avatar { display:grid; place-items:center; width:64px; height:64px; flex-shrink:0; border-radius:18px; background:#173e70; color:#fff; font-size:1.3rem; font-weight:700; border:3px solid #fff; box-shadow:0 3px 10px #173e7014; }
+.student-instructor-badge { padding:.4rem .7rem; background:#fff; color:#526781; border:1px solid #dce5f2; border-radius:99px; font-size:.72rem; font-weight:600; }
+.student-instructor-badge.is-assigned { color:#24785b; background:#ecf8f1; border-color:#cce8d9; }
+.student-instructor-body { padding:1.5rem; flex:1; }
+.student-instructor-body h2 { color:#173e70; margin:0 0 1.25rem; font-size:1.3rem; overflow-wrap:anywhere; }
+.student-instructor-details { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin:0; }
+.student-instructor-details dt { color:#64748b; font-size:.75rem; margin-bottom:.35rem; }
+.student-instructor-details dd { margin:0; color:#263c57; font-size:.9rem; font-weight:600; overflow-wrap:anywhere; }
+.instructor-contact-row { grid-column:1/-1; padding-top:1rem; border-top:1px solid #e8edf4; }
+.student-instructor-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding:1.1rem 1.5rem; border-top:1px solid #e8edf4; }
+.instructor-call-button { display:inline-flex; align-items:center; justify-content:center; gap:.6rem; padding:.75rem 1rem; background:#173e70; color:#fff; border-radius:9px; font-size:.8rem; font-weight:700; text-decoration:none; min-height:44px; }
+.instructor-call-button:hover { background:#285b99; }
+.instructor-schedule-link { color:#285b99; font-size:.78rem; font-weight:600; text-decoration:none; }
+.instructor-call-button:focus-visible,.instructor-schedule-link:focus-visible { outline:3px solid #80b5f1; outline-offset:3px; }
+.instructor-contact-unavailable { color:#64748b; font-size:.78rem; }
+.student-instructor-empty { text-align:center; padding:3rem 1.5rem; }
+.student-instructor-empty .student-instructor-avatar { margin:0 auto 1.2rem; }
+.student-instructor-empty h2 { font-size:1.2rem; color:#173e70; }
+.student-instructor-empty p { color:#64748b; max-width:32rem; margin:1rem auto; line-height:1.7; font-size:.9rem; }
+.student-instructor-empty a { color:#285b99; font-weight:700; font-size:.85rem; }
+@media(max-width:480px) { .student-instructor-cover,.student-instructor-body,.student-instructor-footer { padding:1.1rem; } .student-instructor-footer { align-items:stretch; flex-direction:column; } .instructor-schedule-link { text-align:center; padding:.4rem; } }

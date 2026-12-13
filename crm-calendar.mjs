@@ -240,17 +240,20 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
       </section>
       ${renderStudentLicence(licence, uploadMessage)}
       <section id="student-instructors" class="student-instructors" aria-labelledby="student-instructors-title">
-        <div class="crm-intro"><h1 id="student-instructors-title">Instructor Details</h1></div>
-        ${instructors.length ? `<div class="enquiry-grid">
-          ${instructors.map(instructor => `<article class="crm-card enquiry-card">
-            <div><h2>${escapeHtml(instructor.name)}</h2><p>${instructor.assigned ? 'Assigned instructor' : instructor.upcoming ? 'Upcoming lesson instructor' : 'Past lesson instructor'}</p></div>
-            <dl class="enquiry-details">
-              <div><dt>Branch</dt><dd>${escapeHtml(instructor.branch)}</dd></div>
+        <div class="crm-intro"><span class="instructor-page-eyebrow">YOUR TRAINING TEAM</span><h1 id="student-instructors-title">Instructor Details</h1><p>Meet your instructors and find their contact details for lesson queries.</p></div>
+        ${instructors.length ? `<div class="student-instructor-grid">
+          ${instructors.map(instructor => `<article class="crm-card student-instructor-card">
+            <div class="student-instructor-cover"><span class="student-instructor-avatar" aria-hidden="true">${escapeHtml(instructor.name.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase())}</span><span class="student-instructor-badge ${instructor.assigned ? 'is-assigned' : ''}">${instructor.assigned ? 'Assigned to you' : instructor.upcoming ? 'Upcoming lessons' : 'Past lessons'}</span></div>
+            <div class="student-instructor-body"><span class="instructor-page-eyebrow">DRIVING INSTRUCTOR</span><h2>${escapeHtml(instructor.name)}</h2>
+            <dl class="student-instructor-details">
+              <div><dt>Branch</dt><dd>${escapeHtml(instructor.branch || 'Not recorded')}</dd></div>
               <div><dt>Experience</dt><dd>${Number.isInteger(instructor.experience_years) ? `${instructor.experience_years} ${instructor.experience_years === 1 ? 'year' : 'years'}` : 'Not recorded'}</dd></div>
-              <div><dt>Contact number</dt><dd>${instructor.mobile ? escapeHtml(instructor.mobile) : 'Not recorded'}</dd></div>
-            </dl>
+              <div class="instructor-contact-row"><dt>Contact number</dt><dd>${instructor.mobile ? escapeHtml(instructor.mobile) : 'Not recorded'}</dd></div>
+            </dl></div>
+            <div class="student-instructor-footer">${instructor.mobile && /^\+?[\d\s()-]+$/.test(instructor.mobile) ? `<a class="instructor-call-button" href="tel:${escapeHtml(instructor.mobile.replace(/[^+\d]/g,''))}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2.1Z"/></svg>Call instructor</a>` : '<span class="instructor-contact-unavailable">Contact the school for instructor details.</span>'}<a class="instructor-schedule-link" href="#lessons">View your lessons <span aria-hidden="true">&#8594;</span></a></div>
           </article>`).join('')}
-        </div>` : '<p class="crm-card">Instructor details will appear once an instructor is assigned or a lesson is booked.</p>'}
+        </div>` : '<div class="crm-card student-instructor-empty"><span class="student-instructor-avatar" aria-hidden="true">&#9675;</span><h2>Your instructor will appear here</h2><p>Once the school assigns an instructor or schedules your first lesson, you can view their details and contact them here.</p><a href="#lessons">View driving lessons &#8594;</a></div>'}
+
       </section>
       <section id="student-profile" class="student-profile${profileError ? ' student-profile-error' : ''}" aria-labelledby="student-profile-title">
         <div class="crm-intro profile-page-intro"><h1 id="student-profile-title">My Profile</h1><p>Keep your personal and contact details up to date.</p></div>
