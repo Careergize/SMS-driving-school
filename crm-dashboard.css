@@ -885,3 +885,5 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .fee-payment-guide p { font-size:.8rem; line-height:1.7; margin:.3rem 0; }
 @media(max-width:1000px) { .fee-content-grid { grid-template-columns:1fr; } }
 @media(max-width:550px) { .fee-payment-options { grid-template-columns:1fr; } }
+.fee-method button.fee-office-contact { background:#fff; cursor:pointer; min-height:44px; }
+.fee-method button.fee-office-contact:hover { background:#edf3fc; }

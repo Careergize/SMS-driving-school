@@ -263,6 +263,7 @@ export async function handlePortal(pathname, request, response) {
         let result = 'saved'
         try {
           const data = await new Response(Buffer.concat(chunks), { headers: { 'Content-Type': request.headers['content-type'] } }).formData()
+          if (feeUpload && data.get('payment_method') === 'office') data.set('reference', '[Office payment] ' + String(data.get('reference') ?? '').slice(0, 80))
           await backendApi(portalPath + (feeUpload ? '?action=fee-proof' : ''), { token: studentSession, method: 'POST', data })
         } catch (failure) {
           if (failure.status === 401) {

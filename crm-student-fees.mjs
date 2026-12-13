@@ -18,10 +18,10 @@ export function renderStudentFees(summary) {
       ${balance === null ? '<p>Your fee details have not been recorded yet. Contact the school to confirm your balance.</p>' : balance <= 0 ? '<p>No fee is currently outstanding.</p>' : '<p>Amount remaining<strong class="fee-balance-amount">' + escapeHtml(money.format(balance)) + '</strong></p>'}
       <div class="fee-payment-options">
         <article class="fee-method"><span class="fee-method-label">ONLINE PAYMENT</span><h3>Pay online</h3><p>Pay using the school’s UPI QR code, then upload your payment screenshot for verification.</p>${balance !== null && balance > 0 ? '<button type="button" class="student-fee-pay" data-fee-open>Pay online / upload proof</button>' : '<span class="fee-method-note">Online payment is available when a balance is due.</span>'}</article>
-        <article class="fee-method"><span class="fee-method-label">AT THE SCHOOL</span><h3>Pay at the office</h3><p>Visit your school branch and pay at the office. Ask staff for a receipt and keep it for your records.</p><a class="fee-office-contact" href="tel:+919846024345">Contact the office <span aria-hidden="true">&#8594;</span></a><small>Office staff will record your payment and update your balance.</small></article>
+        <article class="fee-method"><span class="fee-method-label">AT THE SCHOOL</span><h3>Pay at the office</h3><p>Visit your school branch and pay at the office. Ask staff for a receipt and keep it for your records.</p>${balance !== null && balance > 0 ? '<button type="button" class="fee-office-contact" data-fee-office-open>Pay at the office / upload receipt</button>' : '<span class="fee-method-note">Contact the office to confirm your payment details.</span>'}<small>Already paid at the office? Submit the amount and a receipt photo or screenshot for verification.</small></article>
       </div>
       <p>Your balance updates after staff record your office payment or verify your online payment.</p>
-    </div><aside class="crm-card fee-help"><span class="fee-help-icon" aria-hidden="true">?</span><h2>Two ways to pay</h2><div class="fee-payment-guide"><h3>Online</h3><p>Pay through UPI and submit a screenshot. The school verifies your payment before updating your balance.</p><h3>At the office</h3><p>Pay directly at your school branch. Staff record the payment; you do not need to upload an online payment screenshot.</p></div><div><strong>Need help with your fee?</strong><p>Contact the school for balance or payment queries.</p><a href="tel:+919846024345">Call +91 98460 24345</a></div></aside></div>
+    </div><aside class="crm-card fee-help"><span class="fee-help-icon" aria-hidden="true">?</span><h2>Two ways to pay</h2><div class="fee-payment-guide"><h3>Online</h3><p>Pay through UPI and submit a screenshot. The school verifies your payment before updating your balance.</p><h3>At the office</h3><p>Pay directly at your school branch. Enter the amount and upload your office receipt photo or screenshot. Staff verify it and update your balance.</p></div><div><strong>Need help with your fee?</strong><p>Contact the school for balance or payment queries.</p><a href="tel:+919846024345">Call +91 98460 24345</a></div></aside></div>
     ${balance !== null && balance > 0 ? `<dialog id="student-fee-dialog" class="student-fee-dialog" aria-labelledby="fee-dialog-title">
       <div class="student-fee-dialog-heading"><h2 id="fee-dialog-title">Pay online</h2><button type="button" data-fee-close aria-label="Close payment popup">Close</button></div>
       <p>Pending balance: <strong>${escapeHtml(money.format(balance))}</strong></p>
@@ -36,9 +36,20 @@ export function renderStudentFees(summary) {
         <label for="fee-screenshot">Payment screenshot</label><input id="fee-screenshot" name="document" type="file" accept="image/png,image/jpeg" required><p>PNG or JPEG, up to 5 MB.</p>
         <button type="submit">Upload payment screenshot</button><p>Uploading proof submits it for staff verification. It does not automatically mark your fee as paid.</p>
       </form>
+    </dialog>
+    <dialog id="student-office-fee-dialog" class="student-fee-dialog" aria-labelledby="office-fee-dialog-title">
+      <div class="student-fee-dialog-heading"><h2 id="office-fee-dialog-title">Office payment details</h2><button type="button" data-fee-close aria-label="Close office payment form">Close</button></div>
+      <p>Use this form after paying at the school office. Enter the amount you paid and upload a clear photo or screenshot of your receipt.</p>
+      <form method="post" action="/student-login?action=fee-proof#student-fees" enctype="multipart/form-data" class="student-proof-form">
+        <input type="hidden" name="payment_method" value="office">
+        <label for="office-fee-amount">Amount paid (₹)</label><input id="office-fee-amount" name="amount" type="number" min="0.01" step="0.01" max="99999999.99" required>
+        <label for="office-fee-reference">Receipt number (optional)</label><input id="office-fee-reference" name="reference" maxlength="80" autocomplete="off">
+        <label for="office-fee-screenshot">Receipt photo or screenshot</label><input id="office-fee-screenshot" name="document" type="file" accept="image/png,image/jpeg" required><p>PNG or JPEG, up to 5 MB.</p>
+        <button type="submit">Submit office payment proof</button><p>Staff will verify your office payment before updating your balance. Submit each payment only once.</p>
+      </form>
     </dialog><script type="module" src="/student-fees.mjs"></script>` : ''}
     <div class="crm-card fee-submissions"><div class="fee-submissions-heading"><div><h2>Payment submissions</h2><p>Screenshots sent to the school for verification.</p></div><span>${summary.payment_proofs?.length || 0} submitted</span></div>
-      ${summary.payment_proofs?.length ? `<ul>${summary.payment_proofs.map(proof => `<li><div><strong>${escapeHtml(money.format(proof.amount))}</strong><small>${escapeHtml(new Date(proof.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}))}</small></div><span class="fee-review-status">Submitted for staff review</span></li>`).join('')}</ul>` : '<div class="fee-submissions-empty">No payment screenshots submitted yet. Your submissions will appear here after you upload proof.</div>'}
+      ${summary.payment_proofs?.length ? `<ul>${summary.payment_proofs.map(proof => `<li><div><strong>${escapeHtml(money.format(proof.amount))}</strong><small>${proof.reference?.startsWith('[Office payment]') ? 'Office payment · ' : ''}${escapeHtml(new Date(proof.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}))}</small></div><span class="fee-review-status">Submitted for staff review</span></li>`).join('')}</ul>` : '<div class="fee-submissions-empty">No payment screenshots submitted yet. Your submissions will appear here after you upload proof.</div>'}
     </div>
   </section>`
 }

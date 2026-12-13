@@ -1,5 +1,6 @@
-const dialog = document.getElementById('student-fee-dialog')
-const trigger = document.querySelector('[data-fee-open]')
+for (const [dialogId, triggerSelector] of [['student-fee-dialog','[data-fee-open]'],['student-office-fee-dialog','[data-fee-office-open]']]) {
+const dialog = document.getElementById(dialogId)
+const trigger = document.querySelector(triggerSelector)
 if (dialog && trigger) {
   trigger.addEventListener('click', () => dialog.showModal())
   dialog.querySelector('[data-fee-close]').addEventListener('click', () => dialog.close())
@@ -12,4 +13,6 @@ if (dialog && trigger) {
     upload.setCustomValidity(file && (file.size > 5 * 1024 * 1024 || !['image/png', 'image/jpeg'].includes(file.type)) ? 'Choose a PNG or JPEG screenshot up to 5 MB.' : '')
   })
   form.addEventListener('submit', () => { form.querySelector('[type="submit"]').disabled = true })
+}
+
 }
