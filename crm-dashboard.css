@@ -870,3 +870,18 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 @media(max-width:600px) { .learner-test-card { padding:1.2rem; } .practice-welcome { padding:.5rem 0 1.3rem; } .practice-welcome h2 { font-size:1.35rem; } .practice-facts strong { font-size:1rem; } .practice-facts span { font-size:.67rem; } .learner-choices legend { font-size:1.05rem; } .learner-actions button { flex:1; } }
 .practice-emblem.practice-school-logo { width:100px; height:100px; background:#fff; border:1px solid #e3eaf3; border-radius:18px; overflow:hidden; padding:.4rem; }
 .practice-school-logo img { display:block; width:100%; height:100%; object-fit:contain; }
+
+.fee-content-grid { grid-template-columns:1.8fr 1fr; }
+.fee-payment-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1.2rem 0; }
+.fee-method { display:flex; flex-direction:column; padding:1.2rem; background:#fff; border:1px solid #dce6f2; border-radius:12px; }
+.fee-method-label { color:#64748b; font-size:.63rem; font-weight:700; letter-spacing:.1em; }
+.fee-method h3 { margin:.6rem 0 0; color:#173e70; font-size:1.05rem; }
+.fee-method p { flex:1; font-size:.8rem; line-height:1.7; }
+.fee-method small,.fee-method-note { display:block; color:#64748b; font-size:.72rem; line-height:1.6; margin-top:.8rem; }
+.fee-method .student-fee-pay { width:100%; font-size:.76rem; }
+.fee-office-contact { display:block; text-align:center; border:1px solid #becfe4; border-radius:9px; padding:.75rem .6rem; color:#173e70; text-decoration:none; font-size:.78rem; font-weight:700; }
+.fee-office-contact:hover { background:#edf3fc; }
+.fee-payment-guide h3 { font-size:.85rem; color:#173e70; margin:1.1rem 0 .3rem; }
+.fee-payment-guide p { font-size:.8rem; line-height:1.7; margin:.3rem 0; }
+@media(max-width:1000px) { .fee-content-grid { grid-template-columns:1fr; } }
+@media(max-width:550px) { .fee-payment-options { grid-template-columns:1fr; } }
