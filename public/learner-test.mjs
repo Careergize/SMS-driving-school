@@ -35,7 +35,7 @@ function setupTest(container) {
   function showResults() {
     const correct = answers.filter((answer, index) => answer === questions[index].answer).length
     const unanswered = answers.filter(answer => answer === null).length
-    const title = element('h2', `Score: ${correct} of ${questions.length}`)
+    const title = element('h2', `Score: ${correct} of ${questions.length}`, 'practice-result-title')
     title.tabIndex = -1
     const retry = element('button', 'Start another practice test')
     retry.type = 'button'
@@ -43,7 +43,7 @@ function setupTest(container) {
     const review = element('ol', undefined, 'learner-review')
     questions.forEach((question, index) => {
       const answer = answers[index]
-      const item = element('li')
+      const item = element('li', undefined, answer === question.answer ? 'practice-answer-correct' : 'practice-answer-review')
       item.append(element('strong', question.prompt))
       if (question.image) {
         const image = signImage(question)
@@ -109,13 +109,18 @@ function setupTest(container) {
       event.preventDefault()
       advance(Number(new FormData(form).get('answer')))
     })
-    container.replaceChildren(header, form)
+    const progress = element('progress', undefined, 'practice-progress')
+    progress.max = questions.length
+    progress.value = index
+    progress.setAttribute('aria-label', `${index} of ${questions.length} questions completed`)
+    container.replaceChildren(header, progress, form)
     heading.focus()
 
     deadline = Date.now() + questionSeconds * 1000
     function updateTimer() {
       const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
       const label = `${seconds}s left`
+      countdown.classList.toggle('practice-timer-urgent', seconds <= 10)
       if (countdown.textContent !== label) countdown.textContent = label
       if (seconds === 0) advance(null)
     }

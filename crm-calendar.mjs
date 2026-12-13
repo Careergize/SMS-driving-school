@@ -225,10 +225,12 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
       ${renderStudentAttendance(summary.total, attendance, format)}
       ${renderStudentFees(summary)}
       <section id="learner-test" class="student-learner-test" aria-labelledby="learner-test-title">
-        <div class="crm-intro"><h1 id="learner-test-title">SMS Learner’s Licence Practice Test</h1></div>
+        <div class="crm-intro"><span class="practice-eyebrow">LEARN • PRACTISE • IMPROVE</span><h1 id="learner-test-title">Learner’s Licence Practice</h1><p>Build confidence with road signs, traffic rules and safe driving questions.</p></div>
         <div class="crm-card learner-test-card" data-learner-test>
-          <p>Practice with 20 questions on traffic rules, road signs and safe driving. You have 60 seconds per question. Review your answers at the end.</p>
-          <button type="button" data-action="start" hidden>Start practice test</button>
+          <div class="practice-welcome"><span class="practice-emblem" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 2 8l10 5 10-5-10-5ZM6 10v6c3 3 9 3 12 0v-6M22 8v8"/></svg></span><span class="practice-eyebrow">YOUR NEXT STEP TO THE ROAD</span><h2>Ready to test your knowledge?</h2><p>A fresh mix of questions every time you practise. Read each question and choose the best answer.</p></div>
+          <div class="practice-facts"><div><strong>20</strong><span>Questions per test</span></div><div><strong>60 sec</strong><span>For each question</span></div><div><strong>Full review</strong><span>Learn from every answer</span></div></div>
+          <div class="practice-topics"><span>Traffic rules</span><span>Road signs</span><span>Safe driving</span></div>
+          <div class="practice-start"><button type="button" data-action="start" hidden>Start practice test <span aria-hidden="true">&#8594;</span></button><p>You can skip a question and review the correct answers at the end.</p></div>
           <noscript><p>Enable JavaScript to take the practice test.</p></noscript>
         </div>
         <script type="module" src="/learner-test.mjs"></script>

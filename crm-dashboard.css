@@ -827,3 +827,44 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-instructor-empty p { color:#64748b; max-width:32rem; margin:1rem auto; line-height:1.7; font-size:.9rem; }
 .student-instructor-empty a { color:#285b99; font-weight:700; font-size:.85rem; }
 @media(max-width:480px) { .student-instructor-cover,.student-instructor-body,.student-instructor-footer { padding:1.1rem; } .student-instructor-footer { align-items:stretch; flex-direction:column; } .instructor-schedule-link { text-align:center; padding:.4rem; } }
+
+/* Learner licence practice */
+.practice-eyebrow { display:block; color:#64748b; font-size:.68rem; font-weight:700; letter-spacing:.12em; margin-bottom:.6rem; }
+.learner-test-card { max-width:64rem; padding:2rem; border-radius:18px; }
+.practice-welcome { text-align:center; padding:1rem 1rem 1.5rem; }
+.practice-emblem { display:grid; place-items:center; width:72px; height:72px; background:#eaf2fd; color:#173e70; border-radius:22px; margin:0 auto 1.3rem; }
+.practice-welcome h2 { font-size:1.7rem; color:#173e70; margin:.6rem 0; }
+.practice-welcome p { color:#64748b; font-size:.9rem; line-height:1.8; max-width:36rem; margin:0 auto; }
+.practice-facts { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #dfe8f4; background:#f7faff; border-radius:12px; padding:1.4rem .5rem; }
+.practice-facts div { text-align:center; padding:0 .5rem; border-right:1px solid #dfe8f4; }
+.practice-facts div:last-child { border:0; }
+.practice-facts strong { display:block; font-size:1.25rem; color:#173e70; }
+.practice-facts span { display:block; margin-top:.4rem; color:#64748b; font-size:.75rem; }
+.practice-topics { display:flex; justify-content:center; flex-wrap:wrap; gap:.6rem; margin:1.5rem 0; }
+.practice-topics span { font-size:.74rem; border-radius:99px; padding:.4rem .75rem; background:#edf4f1; color:#34765e; }
+.practice-start { text-align:center; padding-top:.3rem; }
+.learner-test-card button { min-height:46px; border-radius:9px; background:#173e70; padding:.8rem 1.3rem; font-weight:700; }
+.learner-test-card button:hover { background:#285b99; }
+.practice-start button { display:inline-flex; gap:1rem; align-items:center; }
+.practice-start button[hidden] { display:none; }
+.practice-start p { color:#64748b; font-size:.77rem; line-height:1.6; margin:1rem 0 0; }
+.learner-test-header { align-items:center; padding-bottom:.75rem; }
+.learner-test-header h2 { color:#173e70; font-size:1.05rem; margin:0; }
+.learner-countdown { background:#edf3fc; color:#285b99; padding:.5rem .8rem; border-radius:99px; font-size:.85rem; }
+.practice-timer-urgent { color:#a3152b; background:#fff0f1; }
+.practice-progress { display:block; width:100%; height:7px; accent-color:#2b609c; margin:.4rem 0 2rem; border:0; border-radius:99px; overflow:hidden; }
+.practice-progress::-webkit-progress-bar { background:#e9eff7; }
+.practice-progress::-webkit-progress-value { background:#2b609c; }
+.learner-choices legend { font-size:1.25rem; line-height:1.6; color:#173e70; margin-bottom:1rem; }
+.learner-choices label { padding:1rem; border-radius:11px; margin:.75rem 0; border-color:#dce5f1; transition:background .15s,border-color .15s; line-height:1.5; }
+.learner-choices label:hover { background:#f5f8fd; border-color:#8fafd4; }
+.learner-choices label:has(input:checked) { background:#eaf2fd; border-color:#285b99; box-shadow:0 0 0 1px #285b99; }
+.learner-choices label:has(input:focus-visible) { outline:3px solid #80b5f1; outline-offset:2px; }
+.learner-actions { border-top:1px solid #e5ecf5; margin-top:1.5rem; padding-top:.5rem; }
+.learner-sign { background:#fff; padding:.6rem; border:1px solid #e5ecf5; border-radius:10px; margin:1rem 0; max-height:10rem; }
+.practice-result-title { color:#173e70; font-size:1.8rem; }
+.learner-review { padding-left:1.5rem; }
+.learner-review li { padding:1rem; margin:.8rem 0; background:#f8fafc; border-radius:10px; border:1px solid #e5ecf5; border-left:4px solid #d5a24c; line-height:1.6; }
+.learner-review .practice-answer-correct { border-left-color:#319775; background:#f4faf7; }
+.learner-review p { font-size:.85rem; color:#526781; }
+@media(max-width:600px) { .learner-test-card { padding:1.2rem; } .practice-welcome { padding:.5rem 0 1.3rem; } .practice-welcome h2 { font-size:1.35rem; } .practice-facts strong { font-size:1rem; } .practice-facts span { font-size:.67rem; } .learner-choices legend { font-size:1.05rem; } .learner-actions button { flex:1; } }
