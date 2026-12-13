@@ -202,8 +202,9 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
         ${renderStudentNotifications(profile, lessons, summary, licence, attendance.today)}
         <div class="crm-card student-summary">
           <h2>Driving lesson schedule</h2>
-          <p>${today.length ? `${today.length} ${today.length === 1 ? 'lesson' : 'lessons'} today · ` : ''}${lessons.length ? `${lessons[0].in_progress ? 'In progress since' : 'Next lesson'} ${format.format(new Date(lessons[0].starts_at))} IST` : 'No upcoming lessons.'}</p>
-          <a href="#lessons">View driving lessons</a>
+          <span class="schedule-today">${today.length} ${today.length === 1 ? 'lesson' : 'lessons'} today</span>
+          ${lessons.length ? `<div class="schedule-preview-body"><div class="schedule-date"><span>${new Intl.DateTimeFormat('en-IN',{month:'short',timeZone:'Asia/Kolkata'}).format(new Date(lessons[0].starts_at))}</span><strong>${new Intl.DateTimeFormat('en-IN',{day:'2-digit',timeZone:'Asia/Kolkata'}).format(new Date(lessons[0].starts_at))}</strong></div><div class="schedule-next"><span class="schedule-eyebrow">${lessons[0].in_progress ? 'IN PROGRESS' : 'NEXT LESSON'}</span><h3>${escapeHtml(format.format(new Date(lessons[0].starts_at)))} <small>IST</small></h3><dl><div><dt>Instructor</dt><dd>${escapeHtml(lessons[0].instructor || 'To be assigned')}</dd></div><div><dt>Route</dt><dd>${escapeHtml(lessons[0].route || 'To be confirmed')}</dd></div><div><dt>Availability</dt><dd>${lessons[0].availability === 'available' ? 'Confirmed' : lessons[0].availability === 'unavailable' ? 'Unavailable' : 'Awaiting your response'}</dd></div></dl></div></div>` : '<div class="schedule-empty"><strong>Your next lesson starts here</strong><p>Your instructor will add your upcoming driving lessons. Check back for your date, time and route.</p></div>'}
+          <div class="schedule-preview-footer"><span>View your schedule and let your instructor know if you can attend.</span><a href="#lessons">View driving lessons <span aria-hidden="true">&#8594;</span></a></div>
         </div>
       </section>
       <section id="lessons" class="student-lessons" aria-labelledby="student-lessons-title">
