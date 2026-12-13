@@ -504,7 +504,7 @@ export async function handlePortal(pathname, request, response) {
     const isBranch = tab === 'branches'
     const vehicle = pathname === '/dashboard' && tab === 'vehicles' ? vehicleAction(filters) : null
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
-    const target = pathname === '/dashboard' && ['students', 'instructors', 'branches'].includes(tab) && recordAction(filters)
+    const target = pathname === '/dashboard' && ['students', 'payments', 'instructors', 'branches'].includes(tab) && (tab !== 'payments' || filters.get('action') === 'edit') && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
     if (pathname === '/dashboard' && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
@@ -709,7 +709,7 @@ export async function handlePortal(pathname, request, response) {
 
     if (target || attendance || vehicle) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
-      const readFields = isBranch ? readBranchFields : isInstructor ? readInstructorFields : readStudentFields
+      const readFields = isBranch ? readBranchFields : isInstructor ? readInstructorFields : tab === 'payments' ? fields => Object.fromEntries(['total_fee','amount_paid'].filter(key => fields.has(key)).map(key => [key, fields.get(key) === '' ? null : fields.get(key)])) : readStudentFields
       const values = vehicle ? readVehicleFields(vehicle.section, fields)
         : ['add', 'edit'].includes(target?.action) ? readFields(fields) : undefined
       const section = vehicle ? 'Vehicles' : attendance ? 'Attendance' : isBranch ? 'Branches' : isInstructor ? 'Instructors' : 'Students'
@@ -730,7 +730,7 @@ export async function handlePortal(pathname, request, response) {
           redirect(response, attendanceUrl(attendance, filters.get('branch')))
           return true
         }
-        const collection = `/api/${tab}/`
+        const collection = `/api/${tab === 'payments' ? 'students' : tab}/`
         const path = `${collection}${target.id}/`
         if (target.action === 'add') {
           if (isBranch) {

@@ -1,3 +1,4 @@
+import { renderPayments } from './crm-payments.mjs'
 import { readFileSync } from 'node:fs'
 import { lessonDate, renderDrivingLessons } from './crm-calendar.mjs'
 import { renderLicenceAdmin } from './crm-licences.mjs'
@@ -219,6 +220,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=vehicles${query ? `&amp;${query}` : ''}"${active('vehicles')}><span aria-hidden="true">▰</span> Vehicles</a>
         <a href="/dashboard?tab=attendance${query ? `&amp;${query}` : ''}"${active('attendance')}><span aria-hidden="true">✓</span> Attendance</a>
         <a href="/dashboard?tab=students${query ? `&amp;${query}` : ''}"${active('students')}><span aria-hidden="true">♧</span> Students</a>
+        <a href="/dashboard?tab=payments"${active('payments')}><span aria-hidden="true">₹</span> Payments</a>
         <a href="/dashboard?tab=instructors${query ? `&amp;${query}` : ''}"${active('instructors')}><span aria-hidden="true">♙</span> Instructors</a>
         <a href="/dashboard?tab=enquiries"${active('enquiries')}><span aria-hidden="true">✉</span> Enquiries</a>
         <a href="/dashboard?tab=student-keys"${active('student-keys')}><span aria-hidden="true">⚿</span> Student keys</a>
@@ -317,6 +319,7 @@ async function renderDashboardContent(filters, api, username, issue) {
   const branchParams = new URLSearchParams(selected ? { branch: selected.id } : {})
   const query = [branchParams.toString(), period !== '6' && `period=${period}`, week && `week=${week}`].filter(Boolean).join('&amp;')
   branchParams.set('branch_active', 'true')
+  if (tab === 'payments') return dashboardShell(await renderPayments(filters, api, branches, selected, issue), tab, query, username)
   if (tab === 'students') {
     const [students, dialog] = await Promise.all([
       api(`/api/students/?${branchParams}`),
@@ -324,7 +327,7 @@ async function renderDashboardContent(filters, api, username, issue) {
     ])
     const registrations = (await api('/api/enquiries/')).filter(pendingRegistration)
     const pending = renderEnquiries(registrations, branches.map(({ id, label }) => ({ code: id, name: label })), tab, issue)
-    return dashboardShell(renderStudents(branches, selected, filters, students, api.role === 'manager') + pending + dialog, tab, query, username)
+    return dashboardShell(renderStudents(branches, selected, filters, students, false) + pending + dialog, tab, query, username)
   }
   if (tab === 'instructors') {
     const [instructors, dialog] = await Promise.all([
