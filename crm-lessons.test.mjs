@@ -61,3 +61,21 @@ test('student lesson cards offer availability only for eligible lessons', () => 
   html=render()
   assert.doesNotMatch(html,/name="action" value="lesson-availability"/)
 })
+
+test('student notifications reflect availability and clear resolved reminders', () => {
+  const profile={name:'Learner',phone:'',branch:'School',course:'Manual',emergency_contact_phone:'9999999999'}
+  const attendance={today:'2026-12-13',history:[],attended:0,late:0,absent:0,percentage:null}
+  const summary={total:1,completed:0,remaining:1,payment_proofs:[],pending_fees:0}
+  const licence={record:{ll_result:'pending',dl_result:'pending',practice_status:'not-started'},documents:{},statuses:[]}
+  const lesson={id:51,date:'2026-12-14',starts_at:'2026-12-14T09:00:00+05:30',ends_at:'2026-12-14T10:00:00+05:30',instructor:'<Teacher>',attendance:'scheduled',availability:'pending',can_set_availability:true}
+  const render=()=>renderStudentLessons(profile,{upcoming:[lesson],history:[]},summary,'',false,attendance,[],licence,'').match(/<section class="student-notifications[\s\S]*?<\/section>/)[0]
+  assert.match(render(),/Confirm your lesson availability/)
+  assert.match(render(),/&lt;Teacher&gt;/)
+  lesson.availability='unavailable'
+  assert.match(render(),/Another class needed/)
+  lesson.availability='available'
+  assert.match(render(),/Your availability is confirmed/)
+  assert.doesNotMatch(render(),/need attention|Fee balance pending|Add an emergency contact/)
+  lesson.can_set_availability=false
+  assert.match(render(),/No current lesson reminders/)
+})

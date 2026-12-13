@@ -127,6 +127,33 @@ function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
   }).join('')}</div>`
 }
 
+function renderStudentNotifications(profile, lessons, summary, licence, today) {
+  const notices = []
+  const upcoming = lessons.filter(lesson => lesson.can_set_availability).sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+  for (const lesson of upcoming.slice(0, 3)) {
+    const when = `${studentLessonDay.format(new Date(lesson.starts_at))}, ${studentLessonTime.format(new Date(lesson.starts_at))} IST`
+    if (lesson.availability === 'unavailable') notices.push({kind:'attention',title:'Another class needed',message:`You marked yourself unavailable for ${when}. Your instructor can arrange another class.`,link:'#lessons',action:'View lesson'})
+    else if (lesson.availability !== 'available') notices.push({kind:'attention',title:'Confirm your lesson availability',message:`Your lesson with ${lesson.instructor} is scheduled for ${when}. Let your instructor know if you can attend.`,link:'#lessons',action:'Confirm availability'})
+  }
+  if (upcoming.length && !notices.length) {
+    const next = upcoming[0]
+    notices.push({kind:'info',title:'Your next driving lesson',message:`${studentLessonDay.format(new Date(next.starts_at))}, ${studentLessonTime.format(new Date(next.starts_at))} IST with ${next.instructor}. Your availability is confirmed.`,link:'#lessons',action:'View schedule'})
+  }
+  const inProgress = lessons.find(lesson => lesson.in_progress)
+  if (inProgress) notices.unshift({kind:'info',title:'Driving lesson in progress',message:`Your lesson with ${inProgress.instructor} has started.`,link:'#lessons',action:'View lesson'})
+  if (summary.pending_fees != null && Number(summary.pending_fees) > 0) notices.push({kind:'attention',title:'Fee balance pending',message:`Your outstanding balance is ${new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(summary.pending_fees))}. View your fee details or submit payment proof.`,link:'#student-fees',action:'View fees'})
+  const record = licence?.record ?? {}
+  if (record.dl_test_date && record.dl_test_date >= today && record.dl_result === 'pending') notices.push({kind:'info',title:'Driving test scheduled',message:`Your driving test is recorded for ${studentLessonDay.format(new Date(record.dl_test_date))}. Check your Licence & RTO details.`,link:'#student-licence',action:'View test details'})
+  else if (record.ll_test_date && record.ll_test_date >= today && record.ll_result === 'pending') notices.push({kind:'info',title:'Learner’s licence test scheduled',message:`Your test is recorded for ${studentLessonDay.format(new Date(record.ll_test_date))}.`,link:'#student-licence',action:'View test details'})
+  if (!profile.emergency_contact_phone) notices.push({kind:'attention',title:'Add an emergency contact',message:'Keep a contact name and phone number in My Profile so the school knows whom to contact in an emergency.',link:'#student-profile',action:'Update profile'})
+  const visible = notices.slice(0, 6)
+  const attention = visible.filter(item => item.kind === 'attention').length
+  return `<section class="student-notifications crm-card" id="student-notifications" aria-labelledby="student-notifications-title">
+    <div class="student-notifications-heading"><div><span class="student-notification-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><h2 id="student-notifications-title">Notifications</h2><p>Your lesson updates and reminders</p></div></div>${attention ? `<span class="student-notification-count">${attention} need attention</span>` : ''}</div>
+    ${visible.length ? `<ul class="student-notification-list">${visible.map(item=>`<li class="student-notification-item notification-${item.kind}"><span class="student-notification-dot" aria-hidden="true"></span><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.message)}</p><a href="${item.link}">${escapeHtml(item.action)} <span aria-hidden="true">&#8594;</span></a></div></li>`).join('')}</ul>` : '<div class="student-notification-empty"><strong>You’re all caught up</strong><p>No current lesson reminders or actions to show. Check back after your school updates your schedule.</p></div>'}
+  </section>`
+}
+
 export function renderStudentLessons(profile, { upcoming: lessons, history }, summary, profileError, saved, attendance, instructors, licence, uploadMessage) {
   const { name, phone, email = '', address = '', birth_date, branch, course } = profile
   const birthDate = birth_date
@@ -172,6 +199,7 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
             <strong>${escapeHtml(value)}</strong><div>${label}</div><small>${detail}</small>
           </div>`).join('')}
         </div>
+        ${renderStudentNotifications(profile, lessons, summary, licence, attendance.today)}
         <div class="crm-card student-summary">
           <h2>Driving lesson schedule</h2>
           <p>${today.length ? `${today.length} ${today.length === 1 ? 'lesson' : 'lessons'} today · ` : ''}${lessons.length ? `${lessons[0].in_progress ? 'In progress since' : 'Next lesson'} ${format.format(new Date(lessons[0].starts_at))} IST` : 'No upcoming lessons.'}</p>

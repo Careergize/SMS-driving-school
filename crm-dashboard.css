@@ -716,3 +716,23 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .profile-contact-section > p { margin: 0 0 1rem; color: var(--muted); font-size: .75rem; line-height: 1.6; }
 .profile-birth-date input[readonly] { background: #f3f6fb; color: #42526b; }
 .profile-birth-date small { display: block; margin-top: .4rem; color: var(--muted); font-size: .7rem; }
+
+.student-notifications { margin: 1.3rem 0; padding: 1.2rem; border-radius: .85rem; scroll-margin-top: 1rem; }
+.student-notifications-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem; padding-bottom: 1rem; }
+.student-notifications-heading > div { display: flex; align-items: center; gap: .8rem; }
+.student-notification-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: .7rem; background: #eaf2ff; color: #155ed0; }
+.student-notifications-heading h2 { margin: 0; color: #08244e; font-size: 1.05rem; }
+.student-notifications-heading p { margin: .2rem 0 0; color: var(--muted); font-size: .75rem; }
+.student-notification-count { padding: .3rem .65rem; border-radius: 2rem; background: #fff2df; color: #88540c; font-size: .7rem; font-weight: 600; }
+.student-notification-list { display: grid; list-style: none; padding: 0; margin: 0; }
+.student-notification-item { display: flex; gap: .8rem; padding: 1rem .2rem; margin: 0; border-top: 1px solid var(--line); }
+.student-notification-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: .35rem; border-radius: 50%; background: #155ed0; }
+.notification-attention .student-notification-dot { background: #c78012; }
+.student-notification-item h3 { margin: 0; color: #24354e; font-size: .85rem; font-weight: 600; }
+.student-notification-item p { margin: .3rem 0 .55rem; color: var(--muted); font-size: .78rem; line-height: 1.65; }
+.student-notification-item a { display: inline-flex; align-items: center; gap: .5rem; color: #155ed0; font-size: .75rem; font-weight: 600; text-decoration: none; }
+.student-notification-item a:hover { text-decoration: underline; }
+.student-notification-empty { padding: 1.5rem .75rem; text-align: center; background: #f6f9fd; border-radius: .6rem; }
+.student-notification-empty strong { color: #334155; font-size: .9rem; }
+.student-notification-empty p { margin: .4rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
+@media (max-width: 600px) { .student-notifications { padding: 1rem; } .student-notifications-heading h2 { font-size: 1rem; } }
