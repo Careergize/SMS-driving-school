@@ -3,7 +3,18 @@ import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
 export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', refresher: 'Refresher' }
 export const studentStatuses = { 'in-training': 'In training', enrolled: 'Enrolled', completed: 'Completed' }
-const paymentLabels = { paid: 'Paid', unpaid: 'Unpaid / balance due' }
+const paymentLabels = { paid: 'Paid', partial: 'Balance pending', unpaid: 'Unpaid' }
+export function studentPaymentStatus(student) {
+  const total = Number(student.total_fee)
+  const paid = Number(student.amount_paid)
+  if (student.total_fee != null && student.amount_paid != null && Number.isFinite(total) && Number.isFinite(paid)) {
+    if (paid >= total) return 'paid'
+    if (paid > 0) return 'partial'
+    return 'unpaid'
+  }
+  return student.payment === 'paid' ? 'paid' : 'unpaid'
+}
+export const studentPaymentLabel = student => paymentLabels[studentPaymentStatus(student)]
 const attendanceLabels = { scheduled: 'Scheduled', present: 'Present', absent: 'Absent' }
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -46,7 +57,7 @@ function renderDetails(student) {
     ['Emergency contact', valueOr(student.emergency_contact_name)],
     ['Emergency phone', valueOr(student.emergency_contact_phone)],
     ['Relationship', valueOr(student.emergency_contact_relationship)],
-    ['Payment status', paymentLabels[student.payment]],
+    ['Payment status', studentPaymentLabel(student)],
     ['Total fee', money(student.total_fee)],
     ['Amount paid', money(student.amount_paid)],
     ['Pending amount', money(student.pending_amount)],
@@ -112,7 +123,7 @@ function renderEdit(student, branches, instructors, url, creating = false) {
     <fieldset class="student-edit-section"><legend>Fees &amp; payment</legend><div class="student-edit-fields">
       ${input('Total fee (₹)', 'total_fee', 'type="number" min="0" max="99999999.99" step="0.01"')}
       ${input('Amount paid (₹)', 'amount_paid', 'type="number" min="0" max="99999999.99" step="0.01"')}
-      ${select('Payment status', 'payment', Object.entries(paymentLabels))}
+      ${select('Payment status', 'payment', [['paid', 'Paid'], ['unpaid', 'Unpaid / balance due']])}
     </div>
     <p class="student-form-note">Enter both payment amounts or leave both blank. When amounts are entered, the balance and payment status update automatically.</p>
     </fieldset>

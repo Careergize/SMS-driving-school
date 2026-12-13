@@ -6,7 +6,7 @@ import { renderAttendance } from './crm-attendance.mjs'
 import { renderVehicles } from './crm-vehicles.mjs'
 import { renderBranches } from './crm-branches.mjs'
 import { instructorListUrl, instructorStatuses, renderInstructorDialog } from './crm-instructors.mjs'
-import { courseLabels, renderStudentDialog, studentListUrl, studentStatuses } from './crm-students.mjs'
+import { courseLabels, renderStudentDialog, studentListUrl, studentStatuses, studentPaymentStatus, studentPaymentLabel } from './crm-students.mjs'
 import { canAccessDashboard, roleDashboardMarkup } from './staff-roles.mjs'
 
 export const dashboardStyles = readFileSync(new URL('./crm-dashboard.css', import.meta.url), 'utf8')
@@ -30,16 +30,18 @@ function renderStudents(branches, selected, filters, students, finance = true) {
   students = students.filter(student => !search || String(student.name || '').toLocaleLowerCase().includes(search.toLocaleLowerCase()))
   const paymentFilter = filters.get('payment')
   const list = escapeHtml(studentListUrl(filters))
-  const activePayment = finance && ['paid', 'unpaid'].includes(paymentFilter) ? paymentFilter : ''
-  const paidCount = students.filter(student => student.payment === 'paid').length
-  const paymentTabs = [['', 'All Students', students.length, 'ST'], ['paid', 'Paid', paidCount, 'PD'], ['unpaid', 'Unpaid', students.length - paidCount, 'UP']]
-  const visibleStudents = activePayment ? students.filter(student => student.payment === activePayment) : students
-  const rows = visibleStudents.map(({ id, branch, code, name, course, status, payment }) => {
+  const activePayment = finance && ['paid', 'partial', 'unpaid'].includes(paymentFilter) ? paymentFilter : ''
+  const paidCount = students.filter(student => studentPaymentStatus(student) === 'paid').length
+  const partialCount = students.filter(student => studentPaymentStatus(student) === 'partial').length
+  const paymentTabs = [['', 'All Students', students.length, 'ST'], ['paid', 'Paid', paidCount, 'PD'], ['partial', 'Balance pending', partialCount, 'BP'], ['unpaid', 'Unpaid', students.length - paidCount - partialCount, 'UP']]
+  const visibleStudents = activePayment ? students.filter(student => studentPaymentStatus(student) === activePayment) : students
+  const rows = visibleStudents.map(student => {
+    const { id, branch, code, name, course, status } = student
     const location = branches.find(item => item.id === branch)
     const actions = [['view', 'View'], ['edit', 'Edit'], ['delete', 'Delete']]
     return `<tr><th scope="row">${escapeHtml(code)}</th><td>${escapeHtml(name)}</td>
       <td>${location?.label ?? escapeHtml(branch)}</td><td>${courseLabels[course]}</td><td>${studentStatuses[status]}</td>
-      ${finance ? `<td>${payment === 'paid' ? 'Paid' : 'Unpaid'}</td>` : ''}
+      ${finance ? `<td>${studentPaymentLabel(student)}</td>` : ''}
       <td><div class="student-row-actions">${actions.map(([action, label]) =>
         `<a class="student-action" href="${list}&amp;student=${id}&amp;action=${action}" aria-label="${label} ${escapeHtml(name)}">${label}</a>`).join('')}</div></td></tr>`
   })
