@@ -224,27 +224,28 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
         </div>` : '<p class="crm-card">Instructor details will appear once an instructor is assigned or a lesson is booked.</p>'}
       </section>
       <section id="student-profile" class="student-profile${profileError ? ' student-profile-error' : ''}" aria-labelledby="student-profile-title">
-        <div class="crm-intro"><h1 id="student-profile-title">My Profile</h1></div>
-        <form class="crm-card student-profile-form" method="post" action="/student-login#student-profile">
-          <input type="hidden" name="action" value="profile">
-          ${profileError ? `<p class="error" role="alert">${escapeHtml(profileError)}</p>` : ''}
-          ${saved ? '<p role="status">Your profile was updated.</p>' : ''}
-          <label for="profile-name">Full name</label>
-          <input id="profile-name" name="name" value="${escapeHtml(name)}" autocomplete="name" maxlength="120" required>
-          <label for="profile-phone">Contact number</label>
-          <input id="profile-phone" name="phone" type="tel" value="${escapeHtml(phone)}" autocomplete="tel" maxlength="32">
-          <label for="profile-email">Email address</label>
-          <input id="profile-email" name="email" type="email" value="${escapeHtml(email)}" autocomplete="email" maxlength="254">
-          <label for="profile-address">Home address</label>
-          <textarea id="profile-address" name="address" autocomplete="street-address" rows="3" maxlength="500">${escapeHtml(address)}</textarea>
-          <dl class="enquiry-details student-profile-details">
-            <div><dt>Date of birth</dt><dd>${escapeHtml(birthDate)}</dd></div>
-            <div><dt>Branch</dt><dd>${escapeHtml(branch ?? 'Not recorded')}</dd></div>
-            <div><dt>Course</dt><dd>${escapeHtml(course ?? 'Not recorded')}</dd></div>
-          </dl>
-          <p>Contact the driving school to correct your date of birth.</p>
-          <button type="submit">Save changes</button>
-        </form>
+        <div class="crm-intro profile-page-intro"><h1 id="student-profile-title">My Profile</h1><p>Keep your personal and contact details up to date.</p></div>
+        <div class="profile-identity-card"><span class="profile-identity-avatar" aria-hidden="true">${escapeHtml(name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase())}</span><div><span class="profile-identity-eyebrow">STUDENT PROFILE</span><h2>${escapeHtml(name)}</h2><p>${escapeHtml(branch ?? 'Branch not recorded')}</p></div><span class="profile-course-badge">${escapeHtml(course ?? 'Course not recorded')}</span></div>
+        ${profileError ? `<p class="error" role="alert">${escapeHtml(profileError)}</p>` : ''}
+        ${saved ? '<p class="profile-save-success" role="status"><span aria-hidden="true">&#10003;</span> Your profile was updated successfully.</p>' : ''}
+        <div class="profile-page-layout">
+          <form class="crm-card student-profile-form" method="post" action="/student-login#student-profile">
+            <input type="hidden" name="action" value="profile">
+            <div class="profile-panel-heading"><h2>Personal details</h2><p>These details help the school keep in touch with you.</p></div>
+            <div class="profile-input-grid">
+              <div class="profile-field-wide"><label for="profile-name">Full name <span>Required</span></label><input id="profile-name" name="name" value="${escapeHtml(name)}" autocomplete="name" maxlength="120" required></div>
+              <div><label for="profile-phone">Contact number</label><input id="profile-phone" name="phone" type="tel" value="${escapeHtml(phone)}" autocomplete="tel" maxlength="32" placeholder="Your phone number"></div>
+              <div><label for="profile-email">Email address</label><input id="profile-email" name="email" type="email" value="${escapeHtml(email)}" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
+              <div class="profile-field-wide"><label for="profile-address">Home address</label><textarea id="profile-address" name="address" autocomplete="street-address" rows="4" maxlength="500" placeholder="House name, street, area and PIN code">${escapeHtml(address)}</textarea></div>
+            </div>
+            <div class="profile-form-footer"><span>Your changes will be saved to your student record.</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
+          </form>
+          <aside class="crm-card profile-enrolment-card" aria-labelledby="profile-enrolment-title">
+            <div class="profile-panel-heading"><h2 id="profile-enrolment-title">Your enrolment</h2><p>Details maintained by your driving school.</p></div>
+            <dl class="profile-enrolment-details"><div><dt>Date of birth</dt><dd>${escapeHtml(birthDate)}</dd></div><div><dt>Branch</dt><dd>${escapeHtml(branch ?? 'Not recorded')}</dd></div><div><dt>Course</dt><dd>${escapeHtml(course ?? 'Not recorded')}</dd></div></dl>
+            <div class="profile-help-note"><strong>Need a correction?</strong><p>Contact your driving school to update your date of birth, branch or course.</p></div>
+          </aside>
+        </div>
       </section>
     </main>
   </div>`
