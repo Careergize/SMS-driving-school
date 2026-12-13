@@ -710,3 +710,9 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
   .profile-course-badge { margin-left: 0; }
   .profile-form-footer button { justify-content: center; width: 100%; }
 }
+
+.profile-contact-section { min-width: 0; margin: 1.5rem 0 0; padding: 1rem; border: 1px solid #e1e8f2; border-radius: .65rem; background: #fafcff; }
+.profile-contact-section legend { padding: 0 .4rem; color: #08244e; font-size: .88rem; font-weight: 700; }
+.profile-contact-section > p { margin: 0 0 1rem; color: var(--muted); font-size: .75rem; line-height: 1.6; }
+.profile-birth-date input[readonly] { background: #f3f6fb; color: #42526b; }
+.profile-birth-date small { display: block; margin-top: .4rem; color: var(--muted); font-size: .7rem; }

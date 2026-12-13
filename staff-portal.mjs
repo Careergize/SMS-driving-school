@@ -298,7 +298,7 @@ export async function handlePortal(pathname, request, response) {
           return true
         }
         try {
-          const data = Object.fromEntries(['name', 'phone', 'email', 'address'].filter(field => fields.has(field)).map(field => [field, fields.get(field)]))
+          const data = Object.fromEntries(['name', 'phone', 'email', 'address', 'guardian_name', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship'].filter(field => fields.has(field)).map(field => [field, fields.get(field)]))
           await backendApi(portalPath, { token: studentSession, method: 'PATCH', data })
           redirect(response, '/student-login?saved=1#student-profile')
         } catch (failure) {
@@ -306,7 +306,7 @@ export async function handlePortal(pathname, request, response) {
           else {
             status = failure.status === 400 ? 400 : 503
             try {
-              await showStudentPortal(status === 400 ? 'Check your name, contact number, email and address.' : 'Could not save your details. Try again shortly.')
+              await showStudentPortal(status === 400 ? 'Check your personal, contact and emergency contact details.' : 'Could not save your details. Try again shortly.')
             } catch {
               sendPage(response, 503, page('Student portal unavailable', '<main class="panel"><h1>Student portal unavailable</h1><a href="/student-login#student-profile">Back to My Profile</a></main>'))
             }

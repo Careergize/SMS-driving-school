@@ -43,6 +43,9 @@ function renderDetails(student) {
     ['Student phone', valueOr(student.phone)],
     ['Guardian / contact person', valueOr(student.guardian_name)],
     ['Guardian / contact number', valueOr(student.guardian_phone)],
+    ['Emergency contact', valueOr(student.emergency_contact_name)],
+    ['Emergency phone', valueOr(student.emergency_contact_phone)],
+    ['Relationship', valueOr(student.emergency_contact_relationship)],
     ['Payment status', paymentLabels[student.payment]],
     ['Total fee', money(student.total_fee)],
     ['Amount paid', money(student.amount_paid)],
@@ -102,6 +105,9 @@ function renderEdit(student, branches, instructors, url, creating = false) {
       ${input('Student phone', 'phone', 'type="tel" maxlength="32"')}
       ${input('Guardian / contact person', 'guardian_name', 'maxlength="120"')}
       ${input('Guardian / contact number', 'guardian_phone', 'type="tel" maxlength="32"')}
+      ${input('Emergency contact name', 'emergency_contact_name', 'maxlength="120"')}
+      ${input('Emergency contact number', 'emergency_contact_phone', 'type="tel" maxlength="32"')}
+      ${input('Emergency contact relationship', 'emergency_contact_relationship', 'maxlength="60"')}
     </div></fieldset>
     <fieldset class="student-edit-section"><legend>Fees &amp; payment</legend><div class="student-edit-fields">
       ${input('Total fee (₹)', 'total_fee', 'type="number" min="0" max="99999999.99" step="0.01"')}
@@ -152,7 +158,7 @@ export async function renderStudentDialog(filters, api, branches, selected, issu
 
 export function readStudentFields(fields) {
   const data = {}
-  for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'payment', 'total_fee', 'amount_paid']) {
+  for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'payment', 'total_fee', 'amount_paid']) {
     if (fields.has(key)) data[key] = fields.get(key)
   }
   for (const key of ['instructor', 'total_fee', 'amount_paid', 'planned_classes']) {

@@ -234,15 +234,33 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
             <div class="profile-panel-heading"><h2>Personal details</h2><p>These details help the school keep in touch with you.</p></div>
             <div class="profile-input-grid">
               <div class="profile-field-wide"><label for="profile-name">Full name <span>Required</span></label><input id="profile-name" name="name" value="${escapeHtml(name)}" autocomplete="name" maxlength="120" required></div>
+              <div class="profile-field-wide profile-birth-date"><label for="profile-birth-date">Date of birth <span>School record</span></label><input id="profile-birth-date" value="${escapeHtml(birthDate)}" readonly aria-describedby="profile-birth-note"><small id="profile-birth-note">Contact the school if this date needs a correction.</small></div>
               <div><label for="profile-phone">Contact number</label><input id="profile-phone" name="phone" type="tel" value="${escapeHtml(phone)}" autocomplete="tel" maxlength="32" placeholder="Your phone number"></div>
               <div><label for="profile-email">Email address</label><input id="profile-email" name="email" type="email" value="${escapeHtml(email)}" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
               <div class="profile-field-wide"><label for="profile-address">Home address</label><textarea id="profile-address" name="address" autocomplete="street-address" rows="4" maxlength="500" placeholder="House name, street, area and PIN code">${escapeHtml(address)}</textarea></div>
             </div>
+            <fieldset class="profile-contact-section"><legend>Emergency contact</legend><p>Who should the school contact in an emergency?</p><div class="profile-input-grid">
+              <div><label for="profile-emergency-name">Contact name</label><input id="profile-emergency-name" name="emergency_contact_name" value="${escapeHtml(profile.emergency_contact_name ?? '')}" maxlength="120" placeholder="Full name"></div>
+              <div><label for="profile-emergency-phone">Contact number</label><input id="profile-emergency-phone" name="emergency_contact_phone" type="tel" value="${escapeHtml(profile.emergency_contact_phone ?? '')}" maxlength="32" placeholder="Emergency phone number"></div>
+              <div class="profile-field-wide"><label for="profile-emergency-relationship">Relationship</label><input id="profile-emergency-relationship" name="emergency_contact_relationship" value="${escapeHtml(profile.emergency_contact_relationship ?? '')}" maxlength="60" placeholder="e.g. Parent, spouse or sibling"></div>
+            </div></fieldset>
+            <fieldset class="profile-contact-section"><legend>Guardian / family contact</legend><p>An additional family contact for your student record.</p><div class="profile-input-grid">
+              <div><label for="profile-guardian-name">Guardian / contact name</label><input id="profile-guardian-name" name="guardian_name" value="${escapeHtml(profile.guardian_name ?? '')}" maxlength="120" placeholder="Full name"></div>
+              <div><label for="profile-guardian-phone">Contact number</label><input id="profile-guardian-phone" name="guardian_phone" type="tel" value="${escapeHtml(profile.guardian_phone ?? '')}" maxlength="32" placeholder="Family contact number"></div>
+            </div></fieldset>
             <div class="profile-form-footer"><span>Your changes will be saved to your student record.</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
           </form>
           <aside class="crm-card profile-enrolment-card" aria-labelledby="profile-enrolment-title">
             <div class="profile-panel-heading"><h2 id="profile-enrolment-title">Your enrolment</h2><p>Details maintained by your driving school.</p></div>
-            <dl class="profile-enrolment-details"><div><dt>Date of birth</dt><dd>${escapeHtml(birthDate)}</dd></div><div><dt>Branch</dt><dd>${escapeHtml(branch ?? 'Not recorded')}</dd></div><div><dt>Course</dt><dd>${escapeHtml(course ?? 'Not recorded')}</dd></div></dl>
+            <dl class="profile-enrolment-details">
+              <div><dt>Student ID</dt><dd>${escapeHtml(profile.student_code ?? 'Not recorded')}</dd></div>
+              <div><dt>Joining date</dt><dd>${profile.enrolled_on ? dateLabel.format(new Date(profile.enrolled_on)) + ', ' + new Date(profile.enrolled_on).getUTCFullYear() : 'Not recorded'}</dd></div>
+              <div><dt>Training status</dt><dd><span class="profile-course-badge">${escapeHtml(profile.training_status ?? 'Not recorded')}</span></dd></div>
+              <div><dt>Branch</dt><dd>${escapeHtml(branch ?? 'Not recorded')}</dd></div>
+              <div><dt>Course</dt><dd>${escapeHtml(course ?? 'Not recorded')}</dd></div>
+              <div><dt>Assigned instructor</dt><dd>${escapeHtml(profile.assigned_instructor ?? 'Not assigned')}</dd></div>
+              <div><dt>Total classes planned</dt><dd>${profile.planned_classes == null ? 'Not set' : Number(profile.planned_classes)}</dd></div>
+            </dl>
             <div class="profile-help-note"><strong>Need a correction?</strong><p>Contact your driving school to update your date of birth, branch or course.</p></div>
           </aside>
         </div>
