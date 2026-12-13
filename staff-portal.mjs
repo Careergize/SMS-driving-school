@@ -621,9 +621,9 @@ export async function handlePortal(pathname, request, response) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       try {
         const action = accessAction === 'issue-access' ? 'access' : 'approve'
-        const result = await api(`/api/enquiries/${approvalId}/${action}/`, {
+        const result = await api(accessAction === 'issue-access' ? `/api/students/${approvalId}/access/` : `/api/enquiries/${approvalId}/${action}/`, {
           method: 'POST',
-          data: { branch: fields.get('branch'), course: fields.get('course') },
+          data: accessAction === 'issue-access' ? (fields.get('birth_date') ? { birth_date: fields.get('birth_date') } : {}) : { branch: fields.get('branch'), course: fields.get('course') },
         })
         if (result.access_code) {
           const whatsapp = studentAccessWhatsApp(result)
@@ -648,7 +648,7 @@ export async function handlePortal(pathname, request, response) {
           (Array.isArray(messages) ? messages : [messages])
             .filter(message => typeof message === 'string')
             .map(message => ['branch', 'course'].includes(field) ? `${field === 'branch' ? 'Branch' : 'Course'}: ${message}` : message))
-        const approval = details.join(' ') || 'Could not approve the registration. Please try again.'
+        const approval = details.join(' ') || (accessAction === 'issue-access' ? 'Could not issue the student login code. Please try again.' : 'Could not approve the registration. Please try again.')
         try {
           const content = await renderDashboard(filters, api, session.username, { approval })
           sendPage(response, error.status || 503, page('Dashboard', content, true))

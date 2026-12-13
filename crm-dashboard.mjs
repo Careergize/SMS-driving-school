@@ -181,15 +181,12 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
   </div>`
 }
 
-function renderStudentKeys(students, enquiries, branches, filters, issue) {
+function renderStudentKeys(students, branches, filters, issue) {
   const branch = filters.get('branch') || ''
   const search = (filters.get('search') || '').trim()
-  const approved = new Set(enquiries.filter(item => item.status === 'closed').map(item => String(item.id)))
-  const registrationId = student => student.registration ?? (/^registration-\d+$/.test(student.code) ? student.code.slice('registration-'.length) : null)
-  const visible = students.filter(student => approved.has(String(registrationId(student)))
-    && (!branch || student.branch === branch)
+  const visible = students.filter(student => (!branch || student.branch === branch)
     && (!search || [student.name, student.code, student.phone].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))))
-  return `<header class="crm-intro"><h1>Student keys</h1><p>Issue student login codes for approved registrations. Show the code to share privately, or send it via WhatsApp.</p></header>
+  return `<header class="crm-intro"><h1>Student keys</h1><p>Issue student login codes for registered students, including students added manually. Share codes privately. Issuing a new code replaces the previous one.</p></header>
     ${issue?.approval ? `<p class="error" role="alert">${escapeHtml(issue.approval)}</p>` : ''}
     <form class="crm-filters" method="get" action="/dashboard"><input type="hidden" name="tab" value="student-keys">
       <div><label for="key-branch">Branch</label><select id="key-branch" name="branch"><option value="">All branches</option>${branches.map(item => `<option value="${escapeHtml(item.code)}"${branch === item.code ? ' selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select></div>
@@ -198,10 +195,11 @@ function renderStudentKeys(students, enquiries, branches, filters, issue) {
     </form>
     <div class="enquiry-grid">${visible.map(student => `<article class="crm-card enquiry-card">
       <h2>${escapeHtml(student.name)}</h2><p>${escapeHtml(student.code)} · ${escapeHtml(branches.find(item => item.code === student.branch)?.name || student.branch)}</p>
-      <p>${escapeHtml(student.phone)}</p><form class="student-key-actions" method="post" action="/dashboard?tab=student-keys&amp;issue-access=${encodeURIComponent(registrationId(student))}">
+      <p>${escapeHtml(student.phone)}</p><form class="student-key-actions" method="post" action="/dashboard?tab=student-keys&amp;issue-access=${encodeURIComponent(student.id)}">
+        ${!student.birth_date ? `<label class="student-key-birth-date">Date of birth<input type="date" name="birth_date" max="${new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kolkata'}).format(new Date())}" required><small>Required for student login. This will be saved to their record.</small></label>` : ''}
         <button type="submit" name="delivery" value="show">Issue &amp; show code</button>
         <button class="enquiry-whatsapp" type="submit" name="delivery" value="whatsapp">Issue code via WhatsApp</button>
-      </form></article>`).join('') || '<p class="crm-card enquiry-empty">No approved students match your filters.</p>'}</div>`
+      </form></article>`).join('') || '<p class="crm-card enquiry-empty">No students match your filters.</p>'}</div>`
 }
 
 function dashboardShell(content, tab, query, username) {
@@ -287,8 +285,8 @@ async function renderDashboardContent(filters, api, username, issue) {
     return dashboardShell(await renderBranches(filters, api, issue), tab, '', username)
   }
   if (tab === 'student-keys') {
-    const [students, enquiries, branches] = await Promise.all([api('/api/students/'), api('/api/enquiries/'), api('/api/branches/')])
-    return dashboardShell(renderStudentKeys(students, enquiries, branches, filters, issue), tab, '', username)
+    const [students, branches] = await Promise.all([api('/api/students/'), api('/api/branches/')])
+    return dashboardShell(renderStudentKeys(students, branches, filters, issue), tab, '', username)
   }
   if (tab === 'licences') {
     return dashboardShell(await renderLicenceAdmin(filters, api, issue), tab, '', username)
