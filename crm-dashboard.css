@@ -760,3 +760,43 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .schedule-empty { padding:1.5rem 0; color:#173e70; }
 .schedule-empty p { color:#64748b; font-size:.85rem; margin:.5rem 0 0; }
 @media(max-width:600px) { .student-summary { padding:1.1rem; } .student-summary h2 { padding-right:0; margin-bottom:.8rem; } .schedule-today { position:static; display:inline-block; } .schedule-preview-body { gap:1rem; align-items:flex-start; } .schedule-date { min-width:65px; } .schedule-next h3 { font-size:1rem; } .schedule-preview-footer { flex-direction:column; align-items:stretch; } .student-summary .schedule-preview-footer a { justify-content:center; } }
+
+/* Student fee account */
+.fee-eyebrow { display:block; color:#64748b; font-size:.68rem; font-weight:700; letter-spacing:.12em; margin-bottom:.5rem; }
+.fee-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.fee-summary .crm-kpi { padding:1.4rem; border-top:3px solid #b8cce7; }
+.fee-summary .crm-kpi:nth-child(2) { border-top-color:#319775; }
+.fee-summary .crm-kpi:last-child { border-top-color:#dfa645; background:#fffcf6; }
+.fee-summary .crm-kpi div { color:#64748b; margin-top:.45rem; }
+.fee-progress { margin-top:1.2rem; padding:1.3rem 1.5rem; }
+.fee-progress>div { display:flex; justify-content:space-between; gap:1rem; font-size:.85rem; color:#173e70; }
+.fee-progress>div span { color:#24785b; font-weight:700; }
+.fee-progress progress { width:100%; height:9px; margin:.9rem 0 .25rem; accent-color:#319775; border:0; border-radius:99px; overflow:hidden; }
+.fee-progress progress::-webkit-progress-bar { background:#eaf0f5; }
+.fee-progress progress::-webkit-progress-value { background:#319775; border-radius:99px; }
+.fee-progress p { margin:.3rem 0 0; font-size:.78rem; color:#64748b; }
+.fee-content-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:1.2rem; margin:1.2rem 0; align-items:stretch; }
+.fee-content-grid .student-fee-payment { max-width:none; margin:0; padding:1.6rem; background:linear-gradient(125deg,#f1f6fd,#fff); }
+.fee-payment-main h2,.fee-help h2,.fee-submissions h2 { margin:0 0 .6rem; font-size:1.1rem; color:#173e70; }
+.fee-payment-main p { font-size:.85rem; color:#64748b; }
+.fee-balance-amount { display:block; font-size:2.1rem; color:#173e70; margin:.35rem 0 1rem; }
+.fee-payment-main .student-fee-pay { background:#173e70; font-size:.85rem; border-radius:9px; min-height:44px; }
+.fee-payment-main .student-fee-pay:hover { background:#285b99; }
+.fee-help { padding:1.6rem; }
+.fee-help-icon { display:grid; place-items:center; width:30px; height:30px; background:#edf3fc; color:#285b99; border-radius:50%; font-weight:700; margin-bottom:.8rem; }
+.fee-help ol { padding-left:1.2rem; color:#64748b; font-size:.82rem; line-height:1.7; }
+.fee-help li { padding-left:.3rem; margin-bottom:.5rem; }
+.fee-help>div { border-top:1px solid #e6ecf3; padding-top:1rem; font-size:.8rem; }
+.fee-help p { color:#64748b; line-height:1.5; }
+.fee-help a { color:#285b99; font-weight:700; }
+.fee-submissions { padding:1.5rem; }
+.fee-submissions-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+.fee-submissions-heading p { color:#64748b; font-size:.8rem; margin:0; }
+.fee-submissions-heading>span { border-radius:99px; background:#edf3fc; color:#285b99; padding:.35rem .65rem; font-size:.72rem; white-space:nowrap; }
+.fee-submissions ul { margin:1.2rem 0 0; padding:0; list-style:none; }
+.fee-submissions li { display:flex; justify-content:space-between; align-items:center; gap:1rem; border-top:1px solid #e6ecf3; padding:1rem 0; }
+.fee-submissions li strong { color:#173e70; font-size:1rem; }
+.fee-submissions li small { display:block; color:#64748b; margin-top:.3rem; }
+.fee-review-status { background:#fff3df; color:#8b621f; border-radius:99px; padding:.4rem .7rem; font-size:.72rem; }
+.fee-submissions-empty { margin-top:1.2rem; border:1px dashed #d5e0ee; padding:1.4rem; border-radius:10px; text-align:center; color:#64748b; font-size:.83rem; line-height:1.6; }
+@media(max-width:700px) { .fee-content-grid { grid-template-columns:1fr; } .fee-summary { grid-template-columns:1fr; } .fee-summary .crm-kpi { padding:1.1rem; } .fee-submissions li { align-items:flex-start; flex-direction:column; } .fee-submissions-heading { flex-wrap:wrap; } }
