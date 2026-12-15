@@ -23,7 +23,7 @@ const money = value => value == null ? 'Not recorded' : rupees.format(value)
 const valueOr = (value, fallback = 'Not recorded') => escapeHtml(value || fallback)
 
 export function studentListUrl(filters) {
-  const params = new URLSearchParams({ tab: filters.get('tab') === 'payments' ? 'payments' : 'students' })
+  const params = new URLSearchParams({ tab: ['payments', 'finance'].includes(filters.get('tab')) ? filters.get('tab') : 'students' })
   for (const key of ['branch', 'payment', 'period', 'week', 'student-search']) {
     if (filters.get(key)) params.set(key, filters.get(key))
   }

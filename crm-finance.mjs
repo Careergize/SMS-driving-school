@@ -1,0 +1,43 @@
+import { escapeHtml } from './backend-api.mjs'
+import { renderPayments } from './crm-payments.mjs'
+
+const money = value => value == null ? 'Not recorded' : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value)
+const cents = value => Math.round(Number(value ?? 0) * 100)
+const sum = (rows, field) => rows.reduce((total, row) => total + cents(row[field]), 0) / 100
+
+export async function renderFinance(filters, api, branches, selected, issue) {
+  const params = new URLSearchParams({ branch_active: 'true', ...(selected ? { branch: selected.id } : {}) })
+  const [students, fuel, maintenance] = await Promise.all([
+    api('/api/students/?' + params),
+    api('/api/vehicles/fuel/?' + params),
+    api('/api/vehicles/maintenance/?' + params),
+  ])
+  // Share the same student snapshot with payment filtering and editing.
+  const payments = await renderPayments(filters, path => path.startsWith('/api/students/?') ? Promise.resolve(students) : api(path), branches, selected, issue)
+  const balance = students.reduce((total, student) => total + (student.total_fee == null || student.amount_paid == null ? 0 : Math.max(0, cents(student.total_fee) - cents(student.amount_paid))), 0) / 100
+  const incomplete = students.filter(student => student.total_fee == null || student.amount_paid == null).length
+  const fuelTotal = sum(fuel, 'total_expense')
+  const serviceTotal = sum(maintenance, 'cost')
+  const vehicleLink = (section, action, id) => escapeHtml('/dashboard?' + new URLSearchParams({ tab: 'vehicles', section, ...(selected ? { branch: selected.id } : {}), ...(action ? { action } : {}), ...(id ? { record: id } : {}) }))
+  const cards = [
+    ['Recorded course fees', sum(students, 'total_fee')],
+    ['Recorded collections', sum(students, 'amount_paid')],
+    ['Outstanding balance', balance],
+    ['Fuel costs', fuelTotal],
+    ['Maintenance costs', serviceTotal],
+    ['Total vehicle costs', fuelTotal + serviceTotal],
+  ]
+  const expenses = [
+    ...fuel.map(record => ({ date: record.filled_on, vehicle: record.registration, category: 'Fuel', detail: `${record.litres} litres · ${record.branch_name}`, amount: record.total_expense, section: 'fuel', id: record.id })),
+    ...maintenance.map(record => ({ date: record.completed_on || record.scheduled_on, vehicle: record.registration, category: record.completed_on ? 'Maintenance · completed' : 'Maintenance · scheduled', detail: record.service_provider || record.kind, amount: record.cost, section: 'maintenance', id: record.id })),
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date)))
+  return `<section class="crm-intro"><h1>Finance</h1><p>Student fees, collections, payment proofs, fuel, and maintenance in one place.</p></section>
+    <nav class="enquiry-tabs" aria-label="Finance sections"><a href="#finance-summary">Summary</a><a href="#finance-payments">Student payments</a><a href="#finance-expenses">Vehicle expenses</a></nav>
+    <section id="finance-summary"><h2>Financial summary · ${selected ? selected.label : 'All active branches'}</h2><p>All recorded dates. Summary follows the branch filter; student search and payment status filter the payment table only. Collections are cumulative verified amounts entered on student records.</p>
+    <div class="crm-summary-cards">${cards.map(([label, value]) => `<div class="crm-card crm-kpi"><div>${label}</div><strong>${money(value)}</strong></div>`).join('')}</div>
+    ${incomplete ? `<p>${incomplete} student record(s) have incomplete fee details; their balances are excluded.</p>` : ''}
+    <p>Maintenance totals include scheduled and completed records with a cost. ${maintenance.filter(record => record.cost == null).length} maintenance record(s) have no cost entered. Submitted payment proofs are available under Manage payment and require verification before updating collections.</p></section>
+    <section id="finance-payments">${payments}</section>
+    <section id="finance-expenses"><div class="crm-section-title"><h2>Vehicle expenses</h2><a class="student-action" href="${vehicleLink('fuel', 'add')}">Add fuel expense</a><a class="student-action" href="${vehicleLink('maintenance', 'add')}">Add maintenance / bill</a></div>
+    <div class="crm-card crm-table" tabindex="0"><table aria-label="Finance vehicle expenses"><thead><tr><th>Date</th><th>Vehicle</th><th>Category</th><th>Details</th><th>Cost</th><th>Actions</th></tr></thead><tbody>${expenses.map(record => `<tr><td>${escapeHtml(record.date || 'Not recorded')}</td><td>${escapeHtml(record.vehicle)}</td><td>${escapeHtml(record.category)}</td><td>${escapeHtml(record.detail)}</td><td>${money(record.amount)}</td><td><a class="student-action" href="${vehicleLink(record.section, 'edit', record.id)}">Manage expense</a></td></tr>`).join('') || '<tr><td colspan="6">No vehicle expenses recorded for this branch selection.</td></tr>'}</tbody></table></div></section>`
+}
