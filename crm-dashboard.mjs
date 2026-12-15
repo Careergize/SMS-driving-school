@@ -127,6 +127,8 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
 
   function renderCard(enquiry, review = false) {
     const { id, name, phone, email, programme, message, status, created_at } = enquiry
+    const preferredBranch = message.match(/(?:^|\n)Preferred branch: [^\n]+ \(([A-Za-z0-9_-]{1,16})\)(?:\n|$)/)?.[1]
+    const approvalBranchOptions = preferredBranch ? branchOptions.replace(`value="${preferredBranch}"`, `value="${preferredBranch}" selected`) : branchOptions
     const [, birthDate, notes] = message.match(/^Student registration request\r?\n\s*Date of birth: (\d{4}-\d{2}-\d{2})(?:\r?\n\s*([\s\S]+))?$/) ?? []
     const statusClass = ['new', 'contacted', 'closed'].includes(status) ? status : 'new'
     return `<article class="crm-card enquiry-card enquiry-card-${statusClass}" aria-labelledby="enquiry-${id}">
@@ -150,7 +152,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
         <button class="enquiry-whatsapp" type="submit">Save status</button>
       </form>` : ''}
       ${review ? `<form class="enquiry-approval" method="post" action="/dashboard?tab=${tab}&amp;approve=${id}">
-        <label>Branch<select name="branch" required><option value="">Select branch</option>${branchOptions}</select></label>
+        <label>Branch<select name="branch" required><option value="">Select branch</option>${approvalBranchOptions}</select></label>
         <label>Course<select name="course" required><option value="">Select course</option><option value="manual">Manual car</option><option value="automatic">Automatic car</option><option value="two-wheeler">Two-wheeler</option><option value="refresher">Refresher</option></select></label>
         <button type="submit" aria-label="Approve registration for ${escapeHtml(name)}">Approve</button>
       </form>` : ''}

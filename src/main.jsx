@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { branchWhatsAppGroup, branchWhatsAppGroups } from '../branch-whatsapp.mjs'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
 import { courses, extras, faqs, fees, school, services } from './content'
@@ -440,6 +441,18 @@ const parivahanApplicationLabel = 'Parivahan application number: '
 
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
   const [registered, setRegistered] = useState(false)
+  const [registrationBranches, setRegistrationBranches] = useState(branchWhatsAppGroups)
+  const [registeredBranch, setRegisteredBranch] = useState(null)
+  const registeredGroup = branchWhatsAppGroup(registeredBranch?.code)
+  useEffect(() => {
+    if (!registration) return
+    const controller = new AbortController()
+    fetch('/api/branches/public/', { signal: controller.signal }).then(response => {
+      if (!response.ok) throw new Error('Branches unavailable')
+      return response.json()
+    }).then(branches => { if (Array.isArray(branches) && branches.length) setRegistrationBranches(branches.filter(branch => branch.is_active !== false)) }).catch(() => {})
+    return () => controller.abort()
+  }, [registration])
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
   const [draft, setDraft] = useState('')
@@ -447,13 +460,16 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   const [pdfStatus, setPdfStatus] = useState('')
   const [readingPdf, setReadingPdf] = useState(false)
   const enquiryForm = useRef(null)
+  useEffect(() => {
+    if (registered) enquiryForm.current?.querySelector('.registration-group-invite')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [registered])
   const pdfDialog = useRef(null)
   const canSend = Boolean(school.endpoint || school.whatsapp || school.email)
   const today = new Date()
   const cutoffYear = today.getFullYear() - 18
   const cutoffDay = Math.min(today.getDate(), new Date(cutoffYear, today.getMonth() + 1, 0).getDate())
   const latestBirthDate = [cutoffYear, String(today.getMonth() + 1).padStart(2, '0'), String(cutoffDay).padStart(2, '0')].join('-')
-  const maxNotes = 2000 - (registration ? registrationPrefix.length + registrationBirthDateLabel.length + 14 + parivahanApplicationLabel.length + 40 : 0)
+  const maxNotes = 2000 - (registration ? registrationPrefix.length + registrationBirthDateLabel.length + 14 + parivahanApplicationLabel.length + 40 + 160 : 0)
 
   async function importParivahan(event) {
     event.preventDefault()
@@ -492,9 +508,13 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     const data = Object.fromEntries(new FormData(event.currentTarget))
     data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
     if (registration) {
-      const registrationNotes = [parivahanApplication && parivahanApplicationLabel + parivahanApplication, data.message.trim()].filter(Boolean)
+      const chosenBranch = registrationBranches.find(branch => branch.code === data.branch)
+      if (!chosenBranch) { setStatus('Choose your branch before registering.'); return }
+      setRegisteredBranch(chosenBranch)
+      const registrationNotes = [`Preferred branch: ${chosenBranch.name} (${chosenBranch.code})`, parivahanApplication && parivahanApplicationLabel + parivahanApplication, data.message.trim()].filter(Boolean)
       data.message = [registrationPrefix + registrationBirthDateLabel + data.birthDate, ...registrationNotes].join('\n\n')
       delete data.birthDate
+      delete data.branch
     }
     const message = [registration ? 'Student registration for SMS Motor Driving School' : 'Enquiry for SMS Motor Driving School', '', ...Object.entries(data).map(([key, value]) => key[0].toUpperCase() + key.slice(1) + ': ' + value)].join('\n')
     setStatus('')
@@ -532,11 +552,11 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   return <><form className="enquiry" ref={enquiryForm} onSubmit={submit}>
     {registration && registered && <div className="registration-group-invite" role="status">
       <h2>Registration request received</h2>
-      <p>Join our WhatsApp group for school updates. WhatsApp will ask you to confirm joining.</p>
-      <a className="button" href="https://chat.whatsapp.com/LoIcAUz976cJ4Js0lk4n35" target="_blank" rel="noopener noreferrer">Join our WhatsApp group</a>
+      {registeredGroup ? <><h3>Important: join your branch WhatsApp group</h3><p>Join the {registeredGroup.name} branch group for class notices and important school updates. WhatsApp will ask you to confirm joining.</p><a className="button" href={registeredGroup.url} target="_blank" rel="noopener noreferrer">Join {registeredGroup.name} WhatsApp group</a></> : <p>Your selected branch is {registeredBranch?.name}. Ask the office for its WhatsApp group invitation.</p>}
     </div>}
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
+      {registration && <label>Your branch<select name="branch" required defaultValue=""><option value="" disabled>Choose your branch</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
       {registration && <label>Date of birth<input name="birthDate" type="date" autoComplete="bday" min="0001-01-01" max={latestBirthDate} required/></label>}
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="Your phone number"/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>

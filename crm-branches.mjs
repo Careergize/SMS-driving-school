@@ -1,4 +1,5 @@
 import { escapeHtml } from './backend-api.mjs'
+import { branchWhatsAppGroup } from './branch-whatsapp.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
 export const branchListUrl = () => '/dashboard?tab=branches'
@@ -33,6 +34,7 @@ export async function renderBranches(filters, api, issue) {
     && (!search || [branch.name, branch.code, branch.area, branch.address, branch.phone].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))))
   const pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
   const cards = visible.map(branch => {
+    const group = branchWhatsAppGroup(branch.code) || branchWhatsAppGroup(branch.name)
     const phone = String(branch.phone || '').replace(/[^+0-9]/g, '')
     const whatsapp = String(branch.whatsapp || '').replace(/[^0-9]/g, '')
     const map = branch.map_query || branch.address || branch.area
@@ -40,6 +42,7 @@ export async function renderBranches(filters, api, issue) {
       <header><span class="branch-location-icon">${pin}</span><span class="branch-location-status${branch.is_active ? ' branch-location-active' : ''}">${branch.is_active ? 'Active' : 'Inactive'}</span></header>
       <div class="branch-location-heading"><span class="branch-location-code">${escapeHtml(branch.code)}</span><h3>${escapeHtml(branch.name)}</h3><p>${escapeHtml(branch.area || 'Location not added')}</p></div>
       <dl class="branch-location-details"><div><dt>Address</dt><dd>${escapeHtml(branch.address || 'Address not added')}</dd></div><div><dt>Phone</dt><dd>${phone ? `<a href="tel:${escapeHtml(phone)}">${escapeHtml(branch.phone)}</a>` : 'Phone not added'}</dd></div>${branch.contact_via ? `<div><dt>Main contact</dt><dd>${escapeHtml(branch.contact_via)}</dd></div>` : ''}</dl>
+      ${group ? `<p class="branch-group-link"><a href="${group.url}" target="_blank" rel="noopener noreferrer">Student WhatsApp group</a></p>` : ''}
       <footer><a class="branch-edit-link" href="${list}&amp;action=edit&amp;id=${encodeURIComponent(branch.code)}">Edit branch</a>${map ? `<a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(map)}" target="_blank" rel="noopener noreferrer">Directions</a>` : ''}${whatsapp ? `<a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}</footer>
     </article>`
   }).join('')

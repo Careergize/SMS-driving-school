@@ -71,6 +71,8 @@
 .branch-location-card > footer { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: auto; padding-top: 18px; border-top: 1px solid #edf0f5; }
 .branch-location-card > footer a { font-size: 14px; color: #526b8d; font-weight: 600; }
 .branch-location-card > footer .branch-edit-link { margin-right: auto; color: #155ed0; }
+.branch-directory .branch-group-link { margin: 0 0 18px; padding: 11px 13px; border-radius: 8px; background: #e8f6ef; font-size: 14px; }
+.branch-directory .branch-group-link a { color: #157347; font-weight: 700; }
 .branch-directory a:hover { text-decoration: underline; }
 .branch-directory a:focus-visible { outline: 3px solid #155ed0; outline-offset: 4px; }
 .branch-directory-empty { grid-column: 1 / -1; text-align: center; padding: 50px 24px; background: white; border: 1px dashed #cdd8e6; border-radius: 14px; }

@@ -151,6 +151,8 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
 .registration-quick-links h2 { font-size: 1.2rem; margin: 0 0 16px; }
 .registration-group-invite { padding: 24px; margin-bottom: 24px; background: #f0faf3; border: 1px solid #badfc6; border-radius: 8px; }
 .registration-group-invite h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.registration-group-invite h3 { margin: 12px 0 8px; color: #116137; font-size: 1.15rem; }
+.registration-group-invite .button { background: #147a43; border-color: #147a43; }
 .registration-mobile-header, .registration-mobile-nav { display: none; }
 
 @media (max-width: 767px) {

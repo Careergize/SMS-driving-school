@@ -1,4 +1,5 @@
 import { escapeHtml } from './backend-api.mjs'
+import { branchWhatsAppGroup } from './branch-whatsapp.mjs'
 import { renderStudentLicence } from './crm-licences.mjs'
 import { renderStudentFees } from './crm-student-fees.mjs'
 
@@ -129,6 +130,8 @@ function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
 
 function renderStudentNotifications(profile, lessons, summary, licence, today) {
   const notices = []
+  const group = branchWhatsAppGroup(profile.branch_code || profile.branch)
+  if (group) notices.push({ kind: 'attention', title: 'Important: join your branch WhatsApp group', message: `If you have not joined yet, join the ${group.name} branch group for class notices and important school updates.`, link: group.url, action: `Join ${group.name} WhatsApp group`, external: true })
   const upcoming = lessons.filter(lesson => lesson.can_set_availability).sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
   for (const lesson of upcoming.slice(0, 3)) {
     const when = `${studentLessonDay.format(new Date(lesson.starts_at))}, ${studentLessonTime.format(new Date(lesson.starts_at))} IST`
@@ -150,7 +153,7 @@ function renderStudentNotifications(profile, lessons, summary, licence, today) {
   const attention = visible.filter(item => item.kind === 'attention').length
   return `<section class="student-notifications crm-card" id="student-notifications" aria-labelledby="student-notifications-title">
     <div class="student-notifications-heading"><div><span class="student-notification-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><h2 id="student-notifications-title">Notifications</h2><p>Your lesson updates and reminders</p></div></div>${attention ? `<span class="student-notification-count">${attention} need attention</span>` : ''}</div>
-    ${visible.length ? `<ul class="student-notification-list">${visible.map(item=>`<li class="student-notification-item notification-${item.kind}"><span class="student-notification-dot" aria-hidden="true"></span><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.message)}</p><a href="${item.link}">${escapeHtml(item.action)} <span aria-hidden="true">&#8594;</span></a></div></li>`).join('')}</ul>` : '<div class="student-notification-empty"><strong>You’re all caught up</strong><p>No current lesson reminders or actions to show. Check back after your school updates your schedule.</p></div>'}
+    ${visible.length ? `<ul class="student-notification-list">${visible.map(item=>`<li class="student-notification-item notification-${item.kind}"><span class="student-notification-dot" aria-hidden="true"></span><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.message)}</p><a href="${escapeHtml(item.link)}"${item.external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(item.action)} <span aria-hidden="true">&#8594;</span></a></div></li>`).join('')}</ul>` : '<div class="student-notification-empty"><strong>You’re all caught up</strong><p>No current lesson reminders or actions to show. Check back after your school updates your schedule.</p></div>'}
   </section>`
 }
 
