@@ -30,6 +30,9 @@
 .crm-section-title h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .crm-section-title span { text-align: right; font-size: .76rem; color: var(--muted); }
 .crm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.crm-kpis > a.crm-kpi { color: #172b4d; text-decoration: none; }
+.crm-kpis > a.crm-kpi:hover { border-color: #155ed0; }
+.crm-kpis > a.crm-kpi:focus-visible { outline: 3px solid #155ed0; outline-offset: 2px; }
 .crm-card { background: white; border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; min-width: 0; box-shadow: 0 2px 4px #18223b06; }
 .crm-kpi > div { font-size: .78rem; font-weight: 700; color: var(--muted); }
 .crm-kpi i { flex: none; display: grid; place-items: center; width: 29px; height: 29px; background: #fce9ed; color: #981d35; border-radius: .45rem; font: 800 .62rem Arial, sans-serif; }
