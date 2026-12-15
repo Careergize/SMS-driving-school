@@ -25,54 +25,24 @@ function branchSelect(branches, selected) {
 const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const displayDate = value => dateLabel.format(new Date(value))
 
-function renderStudents(branches, selected, filters, students, finance = true) {
+function renderStudents(branches, selected, filters, students) {
   const search = (filters.get('student-search') || '').trim()
-  students = students.filter(student => !search || String(student.name || '').toLocaleLowerCase().includes(search.toLocaleLowerCase()))
-  const paymentFilter = filters.get('payment')
+  const status = Object.hasOwn(studentStatuses, filters.get('student-status')) ? filters.get('student-status') : ''
   const list = escapeHtml(studentListUrl(filters))
-  const activePayment = finance && ['paid', 'partial', 'unpaid'].includes(paymentFilter) ? paymentFilter : ''
-  const paidCount = students.filter(student => studentPaymentStatus(student) === 'paid').length
-  const partialCount = students.filter(student => studentPaymentStatus(student) === 'partial').length
-  const paymentTabs = [['', 'All Students', students.length, 'ST'], ['paid', 'Paid', paidCount, 'PD'], ['partial', 'Balance pending', partialCount, 'BP'], ['unpaid', 'Unpaid', students.length - paidCount - partialCount, 'UP']]
-  const visibleStudents = activePayment ? students.filter(student => studentPaymentStatus(student) === activePayment) : students
-  const rows = visibleStudents.map(student => {
-    const { id, branch, code, name, course, status } = student
-    const location = branches.find(item => item.id === branch)
-    const actions = [['view', 'View'], ['edit', 'Edit'], ['delete', 'Delete']]
-    return `<tr><th scope="row">${escapeHtml(code)}</th><td>${escapeHtml(name)}</td>
-      <td>${location?.label ?? escapeHtml(branch)}</td><td>${courseLabels[course]}</td><td>${studentStatuses[status]}</td>
-      ${finance ? `<td>${studentPaymentLabel(student)}</td>` : ''}
-      <td><div class="student-row-actions">${actions.map(([action, label]) =>
-        `<a class="student-action" href="${list}&amp;student=${id}&amp;action=${action}" aria-label="${label} ${escapeHtml(name)}">${label}</a>`).join('')}</div></td></tr>`
-  })
-
-  return `<section class="crm-intro" aria-labelledby="students-title">
-      <h1 id="students-title">Students</h1>
-      <p>View student enrolments and training status by branch.</p>
-    </section>
-    <form class="crm-filters" method="get" action="/dashboard">
-      <input type="hidden" name="tab" value="students">
-      ${activePayment ? `<input type="hidden" name="payment" value="${activePayment}">` : ''}
-      <div>${branchSelect(branches, selected)}</div>
-      <div><label for="student-name-search">Student name</label><input id="student-name-search" name="student-search" type="search" value="${escapeHtml(search)}" placeholder="Search by student name"></div>
-      <button type="submit">Apply filters</button>
-      ${search ? `<a href="${escapeHtml(studentListUrl(new URLSearchParams([...filters].filter(([key]) => key !== 'student-search'))))}">Clear search</a>` : ''}
-    </form>
-    <div class="crm-section-title"><h2>Student directory</h2><span>${count(rows.length)} students</span>
-      <a class="student-action" href="${list}&amp;action=add">Add student</a></div>
-    ${finance ? `<nav class="crm-summary-cards" aria-label="Filter students by payment">
-      ${paymentTabs.map(([payment, label, total, code]) => `<a class="crm-card crm-kpi crm-summary-card"
-        href="/dashboard?tab=students${selected ? `&amp;branch=${selected.id}` : ''}${payment ? `&amp;payment=${payment}` : ''}${search ? `&amp;student-search=${escapeHtml(encodeURIComponent(search))}` : ''}"${payment === activePayment ? ' aria-current="true"' : ''}>
-        <div><span>${label}</span><i class="attendance-${payment === 'paid' ? 'present' : payment === 'unpaid' ? 'absent' : 'scheduled'}" aria-hidden="true">${code}</i></div>
-        <strong>${count(total)}</strong>
-      </a>`).join('')}
-    </nav>` : ''}
-    <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable student directory">
-      <table aria-label="Student records">
-        <thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Branch</th><th scope="col">Course</th><th scope="col">Status</th>${finance ? '<th scope="col">Payment</th>' : ''}<th scope="col">Actions</th></tr></thead>
-        <tbody>${rows.join('') || '<tr><td colspan="7">No students match the selected filters.</td></tr>'}</tbody>
-      </table>
-    </section>`
+  const visible = students.filter(student => (!status || student.status === status) && (!search || [student.name, student.code, student.phone, student.email].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))))
+  const cards = visible.map(student => {
+    const location = branches.find(branch => branch.id === student.branch)
+    const initials = String(student.name || '').split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase()
+    const joined = student.enrolled_on && Number.isFinite(Date.parse(student.enrolled_on)) ? displayDate(student.enrolled_on) : 'Not recorded'
+    return `<article class="user-profile-card student-directory-card"><div class="user-profile-top"><span class="user-avatar user-avatar-instructor" aria-hidden="true">${escapeHtml(initials)}</span><span class="student-training-badge student-training-${escapeHtml(student.status)}">${escapeHtml(studentStatuses[student.status] || student.status)}</span></div>
+      <div class="user-profile-identity"><h3>${escapeHtml(student.name)}</h3><p>${escapeHtml(student.code)}</p><span class="user-role-label">${escapeHtml(courseLabels[student.course] || student.course)}</span></div>
+      <dl class="user-profile-details"><div><dt>Branch</dt><dd>${location?.label || escapeHtml(student.branch)}</dd></div><div><dt>Enrolled on</dt><dd>${escapeHtml(joined)}</dd></div><div><dt>Phone</dt><dd>${escapeHtml(student.phone || 'Not added')}</dd></div><div><dt>Instructor</dt><dd>${escapeHtml(student.instructor_name || 'Not assigned')}</dd></div></dl>
+      <div class="student-directory-actions"><a class="student-view-button" href="${list}&amp;student=${student.id}&amp;action=view" aria-label="View ${escapeHtml(student.name)}">View profile</a><a class="student-message-button" href="/dashboard?tab=messages&amp;student=${student.id}" aria-label="Message ${escapeHtml(student.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M7 9h10M7 13h7"/></svg> Message</a><a href="${list}&amp;student=${student.id}&amp;action=edit" aria-label="Edit ${escapeHtml(student.name)}">Edit</a><a class="student-delete-link" href="${list}&amp;student=${student.id}&amp;action=delete" aria-label="Delete ${escapeHtml(student.name)}">Delete</a></div></article>`
+  }).join('')
+  return `<section class="branch-directory student-directory"><header class="branch-directory-hero"><div><span class="branch-directory-eyebrow">STUDENT MANAGEMENT</span><h1 id="students-title">Students</h1><p>Follow each learner's progress and stay in touch.</p></div><a class="branch-add-link" href="${list}&amp;action=add"><span aria-hidden="true">+</span> Add student</a></header>
+    <div class="branch-directory-summary student-directory-summary" aria-label="Student summary">${[['Total students', students.length], ['Enrolled', students.filter(student => student.status === 'enrolled').length], ['In training', students.filter(student => student.status === 'in-training').length], ['Completed', students.filter(student => student.status === 'completed').length]].map(([label, total]) => `<div><strong>${total}</strong><span>${label}</span></div>`).join('')}</div>
+    <form class="branch-directory-filters student-directory-filters" method="get" action="/dashboard"><input type="hidden" name="tab" value="students"><div><label for="student-name-search">Find a student</label><input id="student-name-search" name="student-search" type="search" value="${escapeHtml(search)}" placeholder="Search name, student ID, phone or email"></div><div>${branchSelect(branches, selected)}</div><div><label for="student-status-filter">Training status</label><select id="student-status-filter" name="student-status"><option value="">All statuses</option>${Object.entries(studentStatuses).map(([key, label]) => `<option value="${key}"${status === key ? ' selected' : ''}>${label}</option>`).join('')}</select></div><button>Apply filters</button>${search || status ? `<a href="/dashboard?tab=students${selected ? '&amp;branch=' + encodeURIComponent(selected.id) : ''}">Clear</a>` : ''}</form>
+    <div class="crm-section-title"><h2>Student directory</h2><span>${visible.length} of ${students.length} students</span></div><div class="user-profile-grid student-directory-grid">${cards || '<section class="branch-directory-empty"><h3>No matching students</h3><p>Try a different search, branch, or training status.</p></section>'}</div></section>`
 }
 
 function renderInstructors(branches, selected, filters, instructors) {
@@ -323,7 +293,7 @@ async function renderDashboardContent(filters, api, username, issue) {
     ])
     const registrations = (await api('/api/enquiries/')).filter(pendingRegistration)
     const pending = renderEnquiries(registrations, branches.map(({ id, label }) => ({ code: id, name: label })), tab, issue)
-    return dashboardShell(renderStudents(branches, selected, filters, students, false) + pending + dialog, tab, query, username)
+    return dashboardShell(renderStudents(branches, selected, filters, students) + pending + dialog, tab, query, username)
   }
   if (tab === 'instructors') {
     const [instructors, dialog] = await Promise.all([

@@ -24,7 +24,7 @@ const valueOr = (value, fallback = 'Not recorded') => escapeHtml(value || fallba
 
 export function studentListUrl(filters) {
   const params = new URLSearchParams({ tab: ['payments', 'finance'].includes(filters.get('tab')) ? filters.get('tab') : 'students' })
-  for (const key of ['branch', 'payment', 'period', 'week', 'student-search']) {
+  for (const key of ['branch', 'payment', 'period', 'week', 'student-search', 'student-status']) {
     if (filters.get(key)) params.set(key, filters.get(key))
   }
   return '/dashboard?' + params
@@ -140,7 +140,7 @@ export async function renderStudentDialog(filters, api, branches, selected, issu
     const student = await api(`/api/students/${id}/`)
     title = `${{ view: 'Student details', edit: 'Edit student', delete: 'Delete student' }[action]} · ${escapeHtml(student.name)}`
     if (action === 'view') {
-      content = `${renderDetails(student)}<a class="student-action" href="${url('edit')}">Edit student</a>`
+      content = `${renderDetails(student)}<div class="student-profile-actions"><a class="student-action" href="${url('edit')}">Edit student</a><a class="student-profile-message" href="/dashboard?tab=messages&amp;student=${student.id}">Message student</a></div>`
     } else if (action === 'edit') {
       const instructors = await api('/api/instructors/?branch_active=true')
       content = renderEdit({ ...student, ...issue?.values }, branches, instructors, url('edit'))
