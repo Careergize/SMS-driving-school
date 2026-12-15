@@ -7,11 +7,12 @@ const sum = (rows, field) => rows.reduce((total, row) => total + cents(row[field
 
 export async function renderFinance(filters, api, branches, selected, issue) {
   const params = new URLSearchParams({ branch_active: 'true', ...(selected ? { branch: selected.id } : {}) })
-  const [students, fuel, maintenance] = await Promise.all([
+  const [students, fuelData, maintenance] = await Promise.all([
     api('/api/students/?' + params),
     api('/api/vehicles/fuel/?' + params),
     api('/api/vehicles/maintenance/?' + params),
   ])
+  const fuel = fuelData.entries
   // Share the same student snapshot with payment filtering and editing.
   const payments = await renderPayments(filters, path => path.startsWith('/api/students/?') ? Promise.resolve(students) : api(path), branches, selected, issue)
   const balance = students.reduce((total, student) => total + (student.total_fee == null || student.amount_paid == null ? 0 : Math.max(0, cents(student.total_fee) - cents(student.amount_paid))), 0) / 100

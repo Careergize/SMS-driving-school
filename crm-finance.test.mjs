@@ -15,7 +15,7 @@ test('finance combines branch financial records without treating missing balance
       { id: 1, name: '<Student>', code: 'S1', branch: 'one', total_fee: '10000', amount_paid: '4000' },
       { id: 2, name: 'Missing', code: 'S2', branch: 'one', total_fee: '2000', amount_paid: null },
     ]
-    if (path.startsWith('/api/vehicles/fuel/')) return [{ id: 3, filled_on: '2026-12-15', registration: 'CAR', litres: '10', total_expense: '1000.50', branch_name: 'School' }]
+    if (path.startsWith('/api/vehicles/fuel/')) return { entries: [{ id: 3, filled_on: '2026-12-15', registration: 'CAR', litres: '10', total_expense: '1000.50', branch_name: 'School' }], summary: { total_expense: '1000.50', count: 1 } }
     if (path.startsWith('/api/vehicles/maintenance/')) return [{ id: 4, scheduled_on: '2026-12-16', registration: 'CAR', cost: '500', service_provider: '<Garage>' }]
     throw new Error(path)
   }
