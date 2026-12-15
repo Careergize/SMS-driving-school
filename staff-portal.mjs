@@ -10,6 +10,7 @@ import { instructorAction, instructorListUrl, readInstructorFields } from './crm
 import { readStudentFields, studentAction, studentListUrl } from './crm-students.mjs'
 import { branchAction, branchListUrl, readBranchFields } from './crm-branches.mjs'
 import { canAccessDashboard } from './staff-roles.mjs'
+import { userAction, userListUrl, readUserFields } from './crm-users.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -491,6 +492,7 @@ export async function handlePortal(pathname, request, response) {
 
     const filters = new URL(request.url, 'http://localhost').searchParams
     const tab = filters.get('tab')
+    const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
     const enquiryId = pathname === '/dashboard' && tab === 'enquiries' && /^[1-9]\d{0,17}$/.test(filters.get('update-enquiry') ?? '') ? filters.get('update-enquiry') : null
     const licenceId = pathname === '/dashboard' && tab === 'licences' && /^[1-9]\d{0,17}$/.test(filters.get('student') ?? '') ? filters.get('student') : null
     const accessAction = filters.has('issue-access') ? 'issue-access' : 'approve'
@@ -506,11 +508,11 @@ export async function handlePortal(pathname, request, response) {
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
+    if (pathname === '/dashboard' && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
-    if ((enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
+    if ((staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
       redirect(response, '/login')
       return true
     }
@@ -535,6 +537,30 @@ export async function handlePortal(pathname, request, response) {
         : new URLSearchParams(body.toString('utf8'))
     } catch {
       response.writeHead(400).end()
+      return true
+    }
+
+    if (staffUser) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const values = readUserFields(fields, staffUser.action)
+      try {
+        if (!canAccessDashboard(session.role, filters, 'POST')) { response.writeHead(403).end(); return true }
+        if (['add', 'password'].includes(staffUser.action) && fields.get('password') !== fields.get('password_confirm')) {
+          throw Object.assign(new Error('Passwords do not match.'), { status: 400, details: { password: ['Passwords do not match.'] } })
+        }
+        await api('/api/auth/users/' + (staffUser.id ? staffUser.id + '/' : ''), {
+          method: staffUser.action === 'add' ? 'POST' : staffUser.action === 'delete' ? 'DELETE' : 'PATCH',
+          ...(staffUser.action !== 'delete' ? { data: values } : {}),
+        })
+        redirect(response, userListUrl + '&saved=1')
+      } catch (error) {
+        if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        delete values.password
+        const issue = { message: error.details ? Object.values(error.details).flat().join(' ') : 'The user account could not be updated. Please try again.', values }
+        try {
+          sendPage(response, error.status || 503, page('Users', await renderDashboard(filters, api, escapeHtml(session.username), issue), true))
+        } catch { sendPage(response, 503, page('Users unavailable', '<main class="panel"><h1>Users unavailable</h1><a href="/dashboard?tab=users">Back to Users</a></main>')) }
+      }
       return true
     }
 

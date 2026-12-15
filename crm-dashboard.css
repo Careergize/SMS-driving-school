@@ -34,6 +34,7 @@
 .crm-kpis > a.crm-kpi:hover { border-color: #155ed0; }
 .crm-kpis > a.crm-kpi:focus-visible { outline: 3px solid #155ed0; outline-offset: 2px; }
 .branch-directory { --branch-blue: #155ed0; }
+.user-account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .branch-directory header { background: transparent; color: #172b4d; }
 .branch-directory-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 0 28px; }
 .branch-directory-eyebrow { color: #526b8d; font-size: 12px; font-weight: 700; letter-spacing: .13em; }
