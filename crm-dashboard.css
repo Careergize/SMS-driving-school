@@ -35,6 +35,36 @@
 .crm-kpis > a.crm-kpi:focus-visible { outline: 3px solid #155ed0; outline-offset: 2px; }
 .branch-directory { --branch-blue: #155ed0; }
 .user-account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.message-compose-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; margin-bottom: 30px; }
+.message-compose, .message-guide { padding: 26px; }
+.message-compose h2, .message-guide h2 { margin: 0 0 10px; font-size: 21px; color: #172b4d; }
+.message-compose p, .message-guide p, .message-guide dd { color: #627087; font-size: 14px; line-height: 1.7; }
+.message-templates { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.staff-messages .message-templates a { border: 1px solid #d4deec; background: #f7f9fc; color: #344964; border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.staff-messages .message-templates a[aria-current], .staff-messages .message-templates a:hover { color: #155ed0; border-color: #155ed0; background: #edf4ff; }
+.message-compose-form { display: grid; gap: 18px; }
+.message-compose-form label { display: grid; gap: 8px; color: #415570; font-size: 14px; font-weight: 600; }
+.message-compose-form input, .message-compose-form select, .message-compose-form textarea { box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid #cdd8e6; border-radius: 8px; background: white; color: #172b4d; padding: 11px 13px; font: inherit; resize: vertical; }
+.message-compose-form button { justify-self: start; background: #155ed0; border-radius: 8px; padding: 12px 20px; font-size: 14px; margin: 0; }
+.message-compose-form p { margin: 0; font-size: 13px; }
+.message-guide dl { margin: 24px 0 0; display: grid; gap: 20px; }
+.message-guide dt { color: #344964; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+.message-guide dd { margin: 0; }
+.message-history { display: grid; gap: 14px; }
+.message-history-card { padding: 22px; }
+.message-history-card > div { display: flex; justify-content: space-between; gap: 15px; align-items: center; }
+.message-history-card h3 { margin: 0; font-size: 17px; color: #172b4d; }
+.message-recipient { color: #627087; font-size: 13px; }
+.message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-history-card small { color: #708097; font-size: 12px; }
+.student-staff-messages { max-height: 560px; overflow-y: auto; }
+.student-direct-message { background: #edf4ff; border: 1px solid #c9ddfa; border-radius: 10px; padding: 18px; margin-bottom: 12px; }
+.student-direct-message > div { flex: 1; min-width: 0; }
+.student-message-label { display: block; color: #155ed0; font-size: 11px; letter-spacing: .06em; font-weight: 700; margin-bottom: 8px; }
+.student-direct-message small { display: block; color: #627087; font-size: 12px; }
+.student-direct-message form { margin-top: 14px; }
+.student-direct-message button { min-height: 40px; background: #155ed0; padding: 9px 15px; border-radius: 7px; font-size: 13px; margin: 0; }
+@media (max-width: 850px) { .message-compose-layout { grid-template-columns: 1fr; } .message-compose, .message-guide { padding: 20px; } }
 .users-directory .user-directory-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .user-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .user-profile-card { padding: 26px; background: #fff; border: 1px solid #dce4ef; border-radius: 15px; box-shadow: 0 3px 14px #152c4b05; }

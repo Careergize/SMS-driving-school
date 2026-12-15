@@ -207,6 +207,7 @@ export async function handlePortal(pathname, request, response) {
     const studentQuery = new URL(request.url, 'http://localhost').searchParams
     const showStudentPortal = async (profileError = '', saved = false) => {
       const { lessons, lesson_history: history = [], summary, attendance, instructors, licence, ...profile } = await backendApi(portalPath, { token: studentSession })
+      profile.message_error = studentQuery.get('message') === 'failed' ? 'Could not mark the message as read. Please try again.' : ''
       summary.availability_message = { saved: 'Your availability was saved. Your instructor can see your response.', failed: 'Could not update availability. The lesson may have changed or started. Refresh and try again.' }[studentQuery.get('availability')] || ''
       summary.proof_message = { saved: 'Payment screenshot submitted. Awaiting staff verification; your balance has not changed.', invalid: 'Enter the amount paid and choose a PNG or JPEG screenshot up to 5 MB.', failed: 'Screenshot could not be uploaded. Please try again.' }[studentQuery.get('proof')] || ''
       const uploadMessage = { saved: 'Document uploaded.', invalid: 'Choose a PDF, PNG or JPEG file up to 5 MB.', failed: 'Upload failed. Try again.' }[studentQuery.get('upload')] ?? ''
@@ -277,6 +278,17 @@ export async function handlePortal(pathname, request, response) {
         return true
       }
       const fields = new URLSearchParams(Buffer.concat(chunks).toString('utf8'))
+      if (fields.get('action') === 'message-read') {
+        if (!studentSession) { redirect(response, '/student-login'); return true }
+        try {
+          await backendApi(portalPath + '?action=message-read', { token: studentSession, method: 'POST', data: { message: fields.get('message') } })
+          redirect(response, '/student-login#student-notifications')
+        } catch (failure) {
+          if (failure.status === 401) redirect(response, '/student-login', studentCookie('', 0))
+          else redirect(response, '/student-login?message=failed#student-notifications')
+        }
+        return true
+      }
       if (fields.get('action') === 'lesson-availability') {
         if (!studentSession) { redirect(response, '/student-login'); return true }
         try {
@@ -493,6 +505,7 @@ export async function handlePortal(pathname, request, response) {
     const filters = new URL(request.url, 'http://localhost').searchParams
     const tab = filters.get('tab')
     const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
+    const studentMessage = pathname === '/dashboard' && tab === 'messages' && filters.get('action') === 'send'
     const enquiryId = pathname === '/dashboard' && tab === 'enquiries' && /^[1-9]\d{0,17}$/.test(filters.get('update-enquiry') ?? '') ? filters.get('update-enquiry') : null
     const licenceId = pathname === '/dashboard' && tab === 'licences' && /^[1-9]\d{0,17}$/.test(filters.get('student') ?? '') ? filters.get('student') : null
     const accessAction = filters.has('issue-access') ? 'issue-access' : 'approve'
@@ -508,11 +521,11 @@ export async function handlePortal(pathname, request, response) {
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
+    if (pathname === '/dashboard' && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
-    if ((staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
+    if ((studentMessage || staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
       redirect(response, '/login')
       return true
     }
@@ -537,6 +550,21 @@ export async function handlePortal(pathname, request, response) {
         : new URLSearchParams(body.toString('utf8'))
     } catch {
       response.writeHead(400).end()
+      return true
+    }
+
+    if (studentMessage) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const values = Object.fromEntries(['student', 'title', 'body'].map(key => [key, (fields.get(key) || '').trim()]))
+      try {
+        await api('/api/students/messages/', { method: 'POST', data: values })
+        redirect(response, '/dashboard?tab=messages&sent=1')
+      } catch (error) {
+        if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        const issue = { message: error.details ? Object.values(error.details).flat().join(' ') : 'The message could not be sent. Please try again.', values }
+        try { sendPage(response, error.status || 503, page('Messages', await renderDashboard(filters, api, escapeHtml(session.username), issue), true)) }
+        catch { sendPage(response, 503, page('Messages unavailable', '<main class="panel"><h1>Messages unavailable</h1><a href="/dashboard?tab=messages">Back to Messages</a></main>')) }
+      }
       return true
     }
 

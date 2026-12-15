@@ -1,5 +1,6 @@
 import { renderReports } from './crm-reports.mjs'
 import { renderUsers } from './crm-users.mjs'
+import { renderMessages } from './crm-messages.mjs'
 import { renderFinance } from './crm-finance.mjs'
 import { renderPayments } from './crm-payments.mjs'
 import { readFileSync } from 'node:fs'
@@ -224,6 +225,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=instructors${query ? `&amp;${query}` : ''}"${active('instructors')}><span aria-hidden="true">♙</span> Instructors</a>
         <a href="/dashboard?tab=enquiries"${active('enquiries')}><span aria-hidden="true">✉</span> Enquiries</a>
         <a href="/dashboard?tab=student-keys"${active('student-keys')}><span aria-hidden="true">⚿</span> Student keys</a>
+        <a href="/dashboard?tab=messages"${active('messages')}><span aria-hidden="true">✉</span> Messages</a>
         <a href="/dashboard?tab=reports${query ? `&amp;${query}` : ''}"${active('reports')}><span aria-hidden="true">▥</span> Reports</a>
         <a href="/dashboard?tab=branches"${active('branches')}><span aria-hidden="true">◇</span> Branches</a>
         <a href="/dashboard?tab=users"${active('users')}><span aria-hidden="true">♙</span> Users</a>
@@ -277,6 +279,7 @@ export async function renderDashboard(filters, api, username, issue) {
 async function renderDashboardContent(filters, api, username, issue) {
   const tab = filters.get('tab')
   if (tab === 'users') return dashboardShell(await renderUsers(filters, api, issue), tab, '', username)
+  if (tab === 'messages') return dashboardShell(await renderMessages(filters, api, issue), tab, '', username)
   if (tab === 'branches') {
     return dashboardShell(await renderBranches(filters, api, issue), tab, '', username)
   }
