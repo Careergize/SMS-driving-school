@@ -35,6 +35,46 @@
 .crm-kpis > a.crm-kpi:focus-visible { outline: 3px solid #155ed0; outline-offset: 2px; }
 .branch-directory { --branch-blue: #155ed0; }
 .user-account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.users-directory .user-directory-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.user-profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.user-profile-card { padding: 26px; background: #fff; border: 1px solid #dce4ef; border-radius: 15px; box-shadow: 0 3px 14px #152c4b05; }
+.user-profile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.user-avatar { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; font-size: 22px; font-weight: 700; }
+.user-avatar-instructor { background: #e9f1ff; color: #155ed0; }
+.user-avatar-reception { background: #f0ecff; color: #6a49b8; }
+.user-status { padding: 6px 11px; border-radius: 7px; color: #627087; background: #f0f2f5; font-size: 12px; font-weight: 700; }
+.user-status-active { background: #e8f6ef; color: #157347; }
+.user-profile-identity h3 { margin: 0 0 5px; color: #172b4d; font-size: 22px; line-height: 1.35; overflow-wrap: anywhere; }
+.user-profile-identity p { margin: 0 0 14px; color: #708097; font-size: 14px; overflow-wrap: anywhere; }
+.user-role-label { display: inline-block; padding: 5px 10px; background: #f2f5fa; border: 1px solid #e2e8f1; border-radius: 6px; color: #415570; font-size: 12px; font-weight: 600; }
+.user-profile-details { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin: 24px 0; padding-top: 20px; border-top: 1px solid #edf0f5; }
+.user-profile-details dt { font-size: 12px; color: #708097; margin-bottom: 7px; }
+.user-profile-details dd { margin: 0; font-size: 14px; line-height: 1.5; color: #344964; overflow-wrap: anywhere; }
+.user-profile-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-top: 20px; border-top: 1px solid #edf0f5; }
+.users-directory .user-profile-actions a { padding: 10px 14px; font-size: 14px; font-weight: 600; border-radius: 8px; text-decoration: none; }
+.users-directory .user-edit-button { background: #155ed0; color: #fff; border: 1px solid #155ed0; }
+.users-directory .user-edit-button:hover { background: #104cae; }
+.users-directory .user-reset-button { color: #344964; border: 1px solid #d4deec; background: #fff; }
+.users-directory .user-reset-button:hover { background: #f4f7fc; }
+.users-directory .user-delete-button { color: #b42337; margin-left: auto; }
+.users-directory .user-delete-button:hover { background: #fff0f1; }
+.user-protected-note { display: flex; align-items: flex-start; gap: 9px; margin-top: 24px; color: #708097; font-size: 13px; line-height: 1.6; }
+.user-protected-note svg { flex: none; margin-top: 1px; }
+.user-account-dialog .student-edit { padding: 24px; }
+.user-account-form small { color: #708097; font-weight: 400; font-size: 12px; line-height: 1.6; }
+.user-account-form > button { background: #155ed0; border-radius: 8px; min-height: 44px; }
+.user-account-form[data-user-action="delete"] > button { background: #b42337; }
+@media (max-width: 1000px) { .user-profile-grid { grid-template-columns: 1fr; } .users-directory .user-directory-summary > div { flex-direction: column; align-items: start; gap: 6px; } }
+@media (max-width: 650px) {
+  .users-directory .user-directory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; }
+  .users-directory .user-directory-summary > div:nth-child(3) { border-left: 0; }
+  .user-profile-card { padding: 20px; }
+  .user-profile-details { grid-template-columns: 1fr; }
+  .user-directory-filters > div:nth-of-type(3) { flex: 1; }
+  .user-directory-filters select { min-width: 120px; }
+  .user-profile-actions { gap: 8px; }
+  .users-directory .user-profile-actions a { padding: 10px 12px; }
+}
 .branch-directory header { background: transparent; color: #172b4d; }
 .branch-directory-hero { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 0 28px; }
 .branch-directory-eyebrow { color: #526b8d; font-size: 12px; font-weight: 700; letter-spacing: .13em; }
