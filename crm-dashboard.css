@@ -794,6 +794,13 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-notification-item p { margin: .3rem 0 .55rem; color: var(--muted); font-size: .78rem; line-height: 1.65; }
 .student-notification-item a { display: inline-flex; align-items: center; gap: .5rem; color: #155ed0; font-size: .75rem; font-weight: 600; text-decoration: none; }
 .student-notification-item a:hover { text-decoration: underline; }
+.student-notification-item.notification-whatsapp { padding: 1rem; margin: .25rem 0 .75rem; border: 1px solid #b8dfc8; border-radius: .75rem; background: #effaf3; }
+.notification-whatsapp .student-notification-dot { background: #15803d; }
+.notification-whatsapp h3 { color: #14532d; }
+.student-notification-item a.student-whatsapp-join { justify-content: center; min-height: 46px; box-sizing: border-box; padding: .75rem 1.1rem; border: 1px solid #15803d; border-radius: .6rem; background: #15803d; color: #fff; font-size: .9rem; font-weight: 700; text-align: center; line-height: 1.4; box-shadow: 0 3px 8px #15803d20; }
+.student-notification-item a.student-whatsapp-join:hover { background: #166534; border-color: #166534; text-decoration: none; }
+.student-notification-item a.student-whatsapp-join:focus-visible { outline: 3px solid #15803d; outline-offset: 3px; }
+@media (max-width: 600px) { .notification-whatsapp > div { flex: 1; min-width: 0; } .student-notification-item a.student-whatsapp-join { width: 100%; } }
 .student-notification-empty { padding: 1.5rem .75rem; text-align: center; background: #f6f9fd; border-radius: .6rem; }
 .student-notification-empty strong { color: #334155; font-size: .9rem; }
 .student-notification-empty p { margin: .4rem 0 0; color: var(--muted); font-size: .78rem; line-height: 1.6; }
