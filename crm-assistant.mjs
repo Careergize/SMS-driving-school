@@ -1,12 +1,13 @@
 import { escapeHtml } from './backend-api.mjs'
+import { understandQuestion, branchLanguageAliases } from './assistant-language.mjs'
 
-const prompts = ['Who has pending fees?', 'Who was absent today?', 'Show instructor attendance this month', 'Show fuel expenses by branch', 'Show today’s driving lessons']
+const prompts = ['Who has pending fees?', 'ഇന്ന് ഹാജരാകാത്തവർ ആരൊക്കെ?', 'Show instructor attendance this month', 'ഇന്നത്തെ ക്ലാസുകൾ കാണിക്കുക', 'Show fuel expenses by branch']
 const formatDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 const asMoney = value => value == null ? 'Not recorded' : money.format(value)
 const today = () => formatDay.format(new Date())
 const iso = date => date.toISOString().slice(0, 10)
-const normalized = value => String(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const normalized = value => String(value).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
 const label = value => String(value ?? '').replaceAll('-', ' ')
 const displayTime = value => value ? value.slice(0, 16).replace('T', ' ') + ' IST' : '—'
 const shift = (day, offset) => iso(new Date(Date.parse(day) + offset * 86_400_000))
@@ -17,6 +18,11 @@ function dates(question) {
     Number.isFinite(Date.parse(day)) && iso(new Date(day)) === day && !day.startsWith('0000'))
   if (explicit.length > 1) return { day: explicit[0], from: explicit[0], to: explicit[1] }
   if (explicit.length) return { day: explicit[0], from: explicit[0], to: explicit[0] }
+  if (/\b(?:this|last) week\b/i.test(question)) {
+    const weekday = (new Date(now).getUTCDay() + 6) % 7
+    const from = shift(now, -weekday - (/\blast week\b/i.test(question) ? 7 : 0))
+    return { day: from, from, to: shift(from, 6) }
+  }
   const monthWords = 'january february march april may june july august september october november december'.split(' ')
   const namedMonth = question.match(new RegExp('\\b(' + monthWords.join('|') + ')\\s+(\\d{4})\\b', 'i'))
   if (/\bmonth\b/i.test(question) || namedMonth) {
@@ -79,7 +85,7 @@ async function optionalModel(question) {
         model, stream: false, format: 'json', options: { num_predict: 450 },
         messages: [
           { role: 'system', content: 'Classify staff questions into exactly one route from: ' + Object.keys(routes).join(', ') +
-            '. For a general question choose general and answer it briefly in plain text. Return JSON with route and answer. You have no access to private dashboard records. Never invent school facts or claim to make changes.' },
+            '. Understand English, Malayalam and Malayalam transliterated into English (Manglish), including mixed-language questions. For a general question choose general and answer it briefly in the user\'s language in plain text. Return JSON with route and answer. You have no access to private dashboard records. Never invent school facts or claim to make changes.' },
           { role: 'user', content: question },
         ],
       }),
@@ -92,6 +98,12 @@ async function optionalModel(question) {
 }
 
 export async function answerQuestion(question, api, selected, previous) {
+  // The original question remains in the transcript; canonical terms drive the same read-only queries.
+  question = understandQuestion(question)
+  previous = typeof previous === 'string' ? understandQuestion(previous) : previous && {
+    ...previous, question: understandQuestion(previous.question),
+    pendingEnrolment: previous.pendingEnrolment ? understandQuestion(previous.pendingEnrolment) : null,
+  }
   const pendingQuestion = typeof previous === 'object' ? previous?.pendingEnrolment : null
   const previousQuestion = typeof previous === 'string' ? previous : previous?.question
   const followUp = /^(?:and\b|what about\b|how about\b|for\b)/i.test(question)
@@ -106,13 +118,15 @@ export async function answerQuestion(question, api, selected, previous) {
     if (route === 'general' && typeof ai.answer === 'string' && ai.answer.trim()) {
       return report('General answer', ai.answer.trim().slice(0, 3800))
     }
-    return report('Ask about your dashboard', 'I can look up attendance, fees, students, instructors, driving lessons, vehicles, fuel, assignments, maintenance, enquiries, branches, programmes and business reports. Try adding a branch name, a date, or “this month”.')
+    return report('Ask about your dashboard · മായയോട് ചോദിക്കൂ', 'Ask in English, Malayalam or Manglish about attendance, fees, students, instructors, lessons, vehicles, fuel, enquiries, branches or reports. മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കാം. ഉദാഹരണം: “ഇന്ന് ഹാജരാകാത്തവർ ആരൊക്കെ?” / “Innu absent aayavar aaru?” Add a branch name or date to narrow the results.')
   }
 
   const branches = await api('/api/branches/?is_active=true')
   const findBranch = input => branches.find(item => {
     const value = ' ' + normalized(input) + ' '
-    return [item.name, item.code, `branch ${Number(item.code.replace(/\D/g, ''))}`].some(key => value.includes(' ' + normalized(key) + ' '))
+    const localities = branchLanguageAliases.map(([name]) => name).filter(name => (' ' + normalized(item.name) + ' ').includes(' ' + name + ' '))
+    const number = Number(item.code.replace(/\D/g, ''))
+    return [item.name, item.code, ...localities, ...(number ? [`branch ${number}`] : [])].some(key => value.includes(' ' + normalized(key) + ' '))
   })
   const branch = findBranch(question) ?? (route !== 'enrolments' && selected && branches.find(item => item.code === selected))
     ?? findBranch(context)
@@ -121,7 +135,7 @@ export async function answerQuestion(question, api, selected, previous) {
     return { ...report('Which branch?', `Which branch would you like me to check? You can reply with the branch name or code: ${branches.map(item => `${item.name} (${item.code})`).join(', ')}. Or say “all branches”.`), pendingEnrolment: answeringBranch ? pendingQuestion : question }
   }
   const scope = branch?.name ?? 'All active branches'
-  const period = dates(/\b(today|yesterday|tomorrow|month)\b|\d{4}/i.test(question) ? question : question + ' ' + context)
+  const period = dates(/\b(today|yesterday|tomorrow|month|week)\b|\d{4}/i.test(question) ? question : question + ' ' + context)
   const scoped = { branch_active: 'true', ...(branch && { branch: branch.code }) }
   const range = period.from ? { date_from: period.from, date_to: period.to } : {}
   const get = (path, params = scoped) => api(path + '?' + new URLSearchParams(params))
@@ -267,7 +281,7 @@ export function renderAssistantConversation(conversation, issue) {
         <a class="student-action" href="/assistant-reports/${id}/">Download PDF</a>
       </div></div></article>`
   }).join('')
-  return (entries || '<p class="assistant-welcome">Hi, I’m Maya. Ask me about attendance, pending fees, lessons, vehicles, or other school records.</p>')
+  return (entries || '<p class="assistant-welcome">Hi, I’m Maya. Type or speak in English or Malayalam about attendance, fees, lessons or school records. മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കാം. Manglish works too.</p>')
     + (issue ? `<p class="error" role="alert">${escapeHtml(issue.message)}</p>` : '')
 }
 
@@ -285,8 +299,15 @@ export function renderAssistantWidget(filters, conversation = []) {
     <div class="assistant-transcript" role="log" aria-label="Conversation" tabindex="0">${renderAssistantConversation(conversation)}</div>
     <p class="assistant-feedback" role="status"></p>
     <form class="assistant-compose crm-card" method="post" action="${url}">
-      <label for="assistant-question">Ask a question</label>
-      <div><input id="assistant-question" name="question" required maxlength="500" placeholder="Ask about your school…"><button type="submit">Send</button></div>
+      <label for="assistant-question">Ask a question · ചോദിക്കൂ</label>
+      <div><input id="assistant-question" name="question" required maxlength="500" placeholder="English / മലയാളം / Manglish"><button type="submit">Send</button></div>
+      <div class="assistant-voice-controls">
+        <label for="assistant-voice-language">Spoken language<select id="assistant-voice-language"><option value="en-IN">English (India)</option><option value="ml-IN">മലയാളം</option></select></label>
+        <button type="button" class="assistant-microphone" aria-pressed="false">🎤 Speak to Maya</button>
+      </div>
+      <label class="assistant-voice-auto"><input type="checkbox" id="assistant-voice-auto"> Send automatically after speaking</label>
+      <p class="assistant-voice-status" role="status" aria-live="polite"></p>
+      <p class="assistant-voice-note">Choose your language, tap Speak and allow the microphone. Your browser’s speech service processes the audio. Review the words, then Send. Voice requests look up records and reports.</p>
     </form>
   </section></details><script type="module" src="/assistant-widget.mjs"></script>`
 }

@@ -620,6 +620,14 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .assistant-compose > div { display: flex; gap: .6rem; }
 .assistant-compose input { min-width: 0; }
 .assistant-compose button { flex: 0 0 auto; }
+.assistant-compose .assistant-voice-controls { align-items: end; flex-wrap: wrap; margin-top: .5rem; }
+.assistant-voice-controls label { flex: 1; min-width: 120px; font-size: .75rem; }
+.assistant-voice-controls select { display: block; width: 100%; padding: .4rem; border: 1px solid #bac3d3; border-radius: .4rem; font: inherit; background: white; }
+.assistant-microphone[aria-pressed="true"] { background: #b91c1c; }
+.assistant-compose .assistant-voice-auto { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .75rem; }
+.assistant-voice-auto input { width: auto; margin: 0; }
+.assistant-voice-status, .assistant-voice-note { margin: .4rem 0 0; font-size: .72rem; line-height: 1.5; color: #50627a; }
+.assistant-voice-status:empty { display: none; }
 
 .student-fee-payment{margin:1.5rem 0;max-width:44rem}.student-fee-pay{display:inline-block;padding:.75rem 1.25rem;border-radius:.5rem;background:#a3152b;color:white;font-weight:700;text-decoration:none}.student-fee-payment p{line-height:1.6}
 

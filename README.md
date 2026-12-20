@@ -2,6 +2,14 @@
 
 React and Tailwind CSS website.
 
+## Ask Maya languages and voice requests
+
+Ask Maya understands school-record requests in English, Malayalam and common Manglish phrases, including branch names, attendance status, fee status and relative dates. Records and report tables retain their existing English labels. This is a vocabulary-based lookup assistant; the optional local model can classify other phrasing when configured with `SMS_ASSISTANT_MODEL`.
+
+In Maya, choose **English (India)** or **മലയാളം**, tap **Speak to Maya**, and grant microphone access in the browser. Review the recognized words and press **Send**, or enable **Send automatically after speaking**. Voice uses the same authenticated record lookups and report generation as typed questions. Closing the panel, editing the transcript or switching tabs cancels listening. Speech recognition depends on browser and language support and may use the browser vendor's online speech service; typed questions remain available if recognition is unsupported or fails.
+
+Run `node --test crm-assistant.test.mjs assistant-voice.test.mjs` to verify language routing, date and branch filters, voice review, automatic submission, cancellation and recognition failures with a simulated speech service.
+
 The public pages now use the DriCub demo templates in `theme/pages`, with their images, fonts, styles and scripts bundled under `public/dricub-assets`. The SMS logo and the supplied road-training image are local assets. The Vite build copies these pages into `dist`; the existing student registration and staff portal remain available. Public theme forms submit to the existing SMS enquiry API.
 
 ## Connect to the live API

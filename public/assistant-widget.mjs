@@ -1,8 +1,14 @@
+import { setupAssistantVoice } from './assistant-voice.mjs'
+
 const panel = document.querySelector('.assistant-widget')
 const transcript = panel.querySelector('.assistant-transcript')
 const launcher = panel.querySelector('summary')
 const input = panel.querySelector('#assistant-question')
 let pending = false
+const voice = setupAssistantVoice(panel, {
+  isPending: () => pending,
+  submit: () => panel.querySelector('.assistant-compose').requestSubmit(),
+})
 
 function scrollToLatest() {
   const latest = transcript.querySelector('[role="alert"]') ?? transcript.querySelector('.assistant-turn:last-of-type')
@@ -14,6 +20,7 @@ panel.addEventListener('toggle', () => {
 })
 
 panel.querySelector('.assistant-close').addEventListener('click', () => {
+  voice.cancel()
   panel.open = false
   launcher.focus()
 })
@@ -21,6 +28,7 @@ panel.querySelector('.assistant-close').addEventListener('click', () => {
 panel.addEventListener('keydown', event => {
   if (event.key === 'Escape' && panel.open) {
     event.preventDefault()
+    voice.cancel()
     panel.open = false
     launcher.focus()
   }
@@ -34,6 +42,7 @@ panel.addEventListener('submit', async event => {
   const feedback = panel.querySelector('.assistant-feedback')
   const buttons = panel.querySelectorAll('button[type="submit"]')
   pending = true
+  voice.setPending(true)
   buttons.forEach(button => { button.disabled = true })
   feedback.textContent = 'Maya is checking…'
   transcript.setAttribute('aria-busy', 'true')
@@ -54,6 +63,7 @@ panel.addEventListener('submit', async event => {
     return
   } finally {
     pending = false
+    voice.setPending(false)
     buttons.forEach(button => { button.disabled = false })
     transcript.setAttribute('aria-busy', 'false')
     if (feedback.textContent === 'Maya is checking…') feedback.textContent = ''
