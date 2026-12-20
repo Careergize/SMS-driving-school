@@ -646,7 +646,7 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
   .crm-shell:has(.crm-mobile-tabs) .crm-side-footer :is(a, button) { min-height: 44px; padding: 10px 14px; font-size: 12px; }
   .crm-shell:has(.crm-mobile-tabs) .crm-main { padding: 0 16px; }
   .crm-shell:has(.crm-mobile-tabs) .crm-top { min-height: 60px; font-size: 10px; }
-  .crm-shell:has(.crm-mobile-tabs) .crm-top > span:last-child { max-width: 48%; overflow-wrap: anywhere; }
+  .crm-shell:has(.crm-mobile-tabs) .crm-top > span:first-child { min-width: 0; overflow-wrap: anywhere; }
   .crm-shell:has(.crm-mobile-tabs) .crm-top b { width: auto; height: auto; padding: 5px 8px; border-radius: 9px; }
   .crm-shell:has(.crm-mobile-tabs) .crm-intro { margin: 22px 0 18px; }
   .crm-shell:has(.crm-mobile-tabs) .crm-intro h1 { font-size: 28px; margin-top: 10px; }
@@ -1043,3 +1043,11 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 @media(max-width:550px) { .fee-payment-options { grid-template-columns:1fr; } }
 .fee-method button.fee-office-contact { background:#fff; cursor:pointer; min-height:44px; }
 .fee-method button.fee-office-contact:hover { background:#edf3fc; }
+
+.crm-top-actions { display: flex; align-items: center; justify-content: flex-end; gap: .75rem; margin-left: auto; min-width: 0; }
+.crm-top-user { overflow-wrap: anywhere; }
+.crm-top .crm-logout { flex: 0 0 auto; margin: 0; }
+.crm-top .crm-logout button { min-height: 44px; margin: 0; padding: .6rem 1rem; border: 1px solid #cbd7e8; border-radius: .5rem; background: #fff; color: #173e70; font-size: .875rem; white-space: nowrap; }
+.crm-top .crm-logout button:hover { background: #e6efff; border-color: #164d9c; }
+.crm-top .crm-logout button:focus-visible { outline: 2px solid #164d9c; outline-offset: 3px; }
+@media (max-width: 650px) { .crm-top-actions { gap: .5rem; } .crm-top-user { max-width: 130px; } .crm-top .crm-logout button { padding: .5rem .75rem; } }

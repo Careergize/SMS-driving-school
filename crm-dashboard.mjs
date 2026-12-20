@@ -201,10 +201,10 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=users"${active('users')}><span aria-hidden="true">♙</span> Users</a>
         <a href="${overview}#branches"><span aria-hidden="true">◇</span> Branch comparison</a>
       </nav>
-      <div class="crm-side-footer"><a href="/">Public website ↗</a><form method="post" action="/logout"><button type="submit">Sign out</button></form></div>
+      <div class="crm-side-footer"><a href="/">Public website ↗</a></div>
     </aside>
     <main class="crm-main" id="overview">
-      <div class="crm-top"><span>WORKSPACE / ${tab === 'student-keys' ? 'STUDENT KEYS' : tab === 'bookings' ? 'DRIVING LESSONS' : tab === 'licences' ? 'LICENCE &amp; RTO' : tab.toUpperCase()}</span><span>${username} <b>Staff</b></span></div>
+      <div class="crm-top"><span>WORKSPACE / ${tab === 'student-keys' ? 'STUDENT KEYS' : tab === 'bookings' ? 'DRIVING LESSONS' : tab === 'licences' ? 'LICENCE &amp; RTO' : tab.toUpperCase()}</span><div class="crm-top-actions"><span class="crm-top-user">${username} <b>Staff</b></span><form class="crm-logout" method="post" action="/logout"><button type="submit">Log out</button></form></div></div>
       ${content}
       <footer class="crm-footer">SMS Motor Driving School · Local CRM</footer>
     </main>
