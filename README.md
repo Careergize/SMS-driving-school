@@ -53,7 +53,7 @@ SMS_SESSION_SECRET=<a private random value of at least 32 characters>
 
 Generate the secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep it private and stable across instances. Staff authentication uses an encrypted, HttpOnly cookie with an eight-hour expiry; the backend token remains encrypted in that cookie and is revoked through the Django logout endpoint. Changing the secret invalidates existing encrypted sessions. Canonicalize the non-www domain to www in Vercel if using the origin above. For preview deployments, omit `SMS_PUBLIC_ORIGIN` so the function validates against that deployment's HTTPS hostname.
 
-Ask Maya conversation history and its generated reports still use instance memory and may disappear when Vercel starts another instance. Use a persistent Node server for reliable assistant history, or add a shared conversation store. Staff sign-in does not depend on that cache.
+Ask Maya conversation history uses instance memory and may disappear when Vercel starts another instance. Generated report snapshots are stored by Django for 24 hours and can be downloaded by their requesting staff member across frontend instances and deployments. Expired snapshots are removed when another report is saved. Staff sign-in does not depend on the conversation cache.
 
 Run `node --test portal-deployment.test.mjs` to verify rewritten login rendering, credential forwarding, origin checks and logout from a fresh function instance without real staff credentials.
 

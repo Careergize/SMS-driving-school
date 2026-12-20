@@ -419,12 +419,10 @@ export async function handlePortal(pathname, request, response) {
     else {
       try {
         const report = reportId ? session.conversation?.find(item => item.id === reportId) : null
-        if (reportId && !report) {
-          response.writeHead(404).end()
-          return true
-        }
         const headers = { Authorization: `Token ${session.apiToken}` }
-        const download = report
+        const download = reportId && (!report || report.downloadId)
+          ? await backendFetch(`/api/assistant/reports/${reportId}/pdf/`, { headers }, 20_000)
+          : report
           ? await backendFetch('/api/assistant/pdf/', {
             method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
             body: JSON.stringify({ question: report.question, title: report.title, summary: report.summary, columns: report.columns, rows: report.rows }),
@@ -433,6 +431,8 @@ export async function handlePortal(pathname, request, response) {
         if ([401, 403].includes(download.status)) {
           sessions.delete(token)
           redirect(response, '/login', cookie('', 0))
+        } else if (reportId && download.status === 404) {
+          sendPage(response, 410, page('Report unavailable', '<main class="panel"><h1>This report is no longer available</h1><p>Reports are available for 24 hours to the staff member who requested them. Ask Maya the question again to generate a new PDF.</p><a href="/dashboard?assistant=open">Return to Maya</a></main>'))
         } else if (!download.ok) {
           response.writeHead(download.status).end()
         } else {
@@ -752,6 +752,11 @@ export async function handlePortal(pathname, request, response) {
           return true
         }
         const answer = await answerQuestion(question, api, branch, conversation.at(-1))
+        const saved = await backendApi('/api/assistant/reports/', {
+          token: session.apiToken, method: 'POST',
+          data: { question, title: answer.title, summary: answer.summary, columns: answer.columns, rows: answer.rows },
+        })
+        answer.downloadId = saved.id
         session.conversation = [...(session.conversation ?? []), { id: randomBytes(16).toString('hex'), question, ...answer }].slice(-20)
         sendAssistant(200)
       } catch (error) {

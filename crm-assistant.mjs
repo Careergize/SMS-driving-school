@@ -267,7 +267,7 @@ const avatar = `<svg class="assistant-avatar" viewBox="0 0 64 64" aria-hidden="t
 </svg>`
 
 export function renderAssistantConversation(conversation, issue) {
-  const entries = conversation.map(({ id, question, title, summary, columns, rows }) => {
+  const entries = conversation.map(({ id, downloadId, question, title, summary, columns, rows }) => {
     const table = columns.length && rows.length ? `<div class="crm-table" tabindex="0" aria-label="Answer data">
       <table><thead><tr>${columns.map(column => `<th scope="col">${escapeHtml(column)}</th>`).join('')}</tr></thead>
       <tbody>${rows.slice(0, 12).map(row => `<tr>${row.map(cell => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>
@@ -278,7 +278,7 @@ export function renderAssistantConversation(conversation, issue) {
         <span class="assistant-label">Maya · Staff assistant</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(summary)}</p>
         ${table}
         ${rows.length > 12 ? `<p class="assistant-label">Showing 12 of ${rows.length} report rows.</p>` : ''}
-        <a class="student-action" href="/assistant-reports/${id}/">Download PDF</a>
+        <a class="student-action" href="/assistant-reports/${downloadId || id}/">Download PDF</a>
       </div></div></article>`
   }).join('')
   return (entries || '<p class="assistant-welcome">Hi, I’m Maya. Type or speak in English or Malayalam about attendance, fees, lessons or school records. മലയാളത്തിലോ ഇംഗ്ലീഷിലോ ചോദിക്കാം. Manglish works too.</p>')
