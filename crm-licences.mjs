@@ -20,18 +20,24 @@ function field(label, key, value, type = 'text') {
   return `<label>${label}<input type="${type}" name="${key}" value="${escapeHtml(value ?? '')}"></label>`
 }
 
-export function renderLicenceJourney(record) {
+export function renderLicenceJourney(record, { studentActions = false } = {}) {
   const stages = [
     ['Admission completed', 'Completed', date(record.admission_date)],
     ['Learner’s licence application', record.ll_application ? 'Completed' : 'Pending', [record.ll_application, record.ll_application_date && date(record.ll_application_date)]],
     ['Learner’s licence test', results[record.ll_result], record.ll_test_date && date(record.ll_test_date)],
+    ['Awareness class', record.awareness_completed_on ? 'Completed' : 'Not started', record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions && !record.awareness_completed_on],
     ['Driving practice', practice[record.practice_status], [record.practice_completed_on && date(record.practice_completed_on), record.instructor_approved && 'Instructor approved']],
     ['Driving test booking', record.dl_test_date ? (record.dl_result === 'pending' ? 'Scheduled' : results[record.dl_result]) : 'Pending', record.dl_test_date && date(record.dl_test_date)],
     ['Driving licence issued', record.dl_number ? 'Completed' : 'Not started', [record.dl_number, record.dl_issue_date && date(record.dl_issue_date)]],
   ]
-  return `<ol class="licence-journey">${stages.map(([label, status, details]) => `<li>
+  return `<ol class="licence-journey">${stages.map(([label, status, details, canComplete]) => `<li>
     <div><strong>${label}</strong><span>${escapeHtml([details].flat().filter(Boolean).join(' · '))}</span></div>
     <span class="enquiry-status">${escapeHtml(status)}</span>
+    ${canComplete ? `<form method="post" action="/student-login" class="awareness-completion">
+      <input type="hidden" name="action" value="awareness-complete">
+      <label><input type="checkbox" name="completed" value="true" required> I have completed the awareness class</label>
+      <button type="submit">Mark awareness class completed</button>
+    </form>` : ''}
   </li>`).join('')}</ol>`
 }
 
@@ -45,7 +51,8 @@ export function renderStudentLicence(licence, uploadMessage) {
   ]
   return `<section id="student-licence" class="student-licence" aria-labelledby="student-licence-title">
     <div class="crm-intro"><h1 id="student-licence-title">Licence &amp; RTO</h1></div>
-    <section class="crm-card licence-panel"><h2>Licence application progress</h2>${renderLicenceJourney(record)}</section>
+    ${licence.awareness_message ? `<p role="status">${escapeHtml(licence.awareness_message)}</p>` : ''}
+    <section class="crm-card licence-panel"><h2>Licence application progress</h2>${renderLicenceJourney(record, { studentActions: true })}</section>
     <section class="crm-card licence-panel"><h2>Application details</h2><dl class="licence-details">
       ${details.map(([label, value]) => `<div><dt>${label}</dt><dd>${text(value)}</dd></div>`).join('')}
     </dl></section>

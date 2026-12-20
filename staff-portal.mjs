@@ -207,6 +207,7 @@ export async function handlePortal(pathname, request, response) {
     const studentQuery = new URL(request.url, 'http://localhost').searchParams
     const showStudentPortal = async (profileError = '', saved = false) => {
       const { lessons, lesson_history: history = [], summary, attendance, instructors, licence, ...profile } = await backendApi(portalPath, { token: studentSession })
+      licence.awareness_message = { saved: 'Awareness class marked completed.', failed: 'Could not save awareness class completion. Please confirm completion and try again.' }[studentQuery.get('awareness')] || ''
       profile.message_error = studentQuery.get('message') === 'failed' ? 'Could not mark the message as read. Please try again.' : ''
       summary.availability_message = { saved: 'Your availability was saved. Your instructor can see your response.', failed: 'Could not update availability. The lesson may have changed or started. Refresh and try again.' }[studentQuery.get('availability')] || ''
       summary.proof_message = { saved: 'Payment screenshot submitted. Awaiting staff verification; your balance has not changed.', invalid: 'Enter the amount paid and choose a PNG or JPEG screenshot up to 5 MB.', failed: 'Screenshot could not be uploaded. Please try again.' }[studentQuery.get('proof')] || ''
@@ -278,6 +279,19 @@ export async function handlePortal(pathname, request, response) {
         return true
       }
       const fields = new URLSearchParams(Buffer.concat(chunks).toString('utf8'))
+      if (fields.get('action') === 'awareness-complete') {
+        if (!studentSession) { redirect(response, '/student-login'); return true }
+        try {
+          await backendApi(portalPath + '?action=awareness-complete', {
+            token: studentSession, method: 'POST', data: { completed: fields.get('completed') === 'true' },
+          })
+          redirect(response, '/student-login?awareness=saved#student-licence')
+        } catch (failure) {
+          if (failure.status === 401) redirect(response, '/student-login', studentCookie('', 0))
+          else redirect(response, '/student-login?awareness=failed#student-licence')
+        }
+        return true
+      }
       if (fields.get('action') === 'message-read') {
         if (!studentSession) { redirect(response, '/student-login'); return true }
         try {
