@@ -87,7 +87,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
   const search = (filters.get('enquiry-search') || '').trim()
   const studentByCode = new Map(students.map(student => [student.registration ? `registration-${student.registration}` : student.code, student]))
   const visible = other.filter(enquiry => {
-    if ((enquiry.status === 'closed') !== completedTab) return false
+    if (['closed', 'rejected'].includes(enquiry.status) !== completedTab) return false
     if (!completedTab) return true
     const student = studentByCode.get(`registration-${enquiry.id}`)
     if (selectedBranch && student?.branch !== selectedBranch) return false
@@ -95,14 +95,14 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
   })
   const branchOptions = branches.filter(branch => branch.is_active !== false).map(({ code, name }) =>
     `<option value="${escapeHtml(code)}">${escapeHtml(name)}</option>`).join('')
-  const statuses = { new: 'New', contacted: 'Processing', closed: 'Enquiry done' }
+  const statuses = { new: 'New', contacted: 'Processing', closed: 'Enquiry done', rejected: 'Rejected' }
 
   function renderCard(enquiry, review = false) {
     const { id, name, phone, email, programme, message, status, created_at } = enquiry
     const preferredBranch = message.match(/(?:^|\n)Preferred branch: [^\n]+ \(([A-Za-z0-9_-]{1,16})\)(?:\n|$)/)?.[1]
     const approvalBranchOptions = preferredBranch ? branchOptions.replace(`value="${preferredBranch}"`, `value="${preferredBranch}" selected`) : branchOptions
     const [, birthDate, notes] = message.match(/^Student registration request\r?\n\s*Date of birth: (\d{4}-\d{2}-\d{2})(?:\r?\n\s*([\s\S]+))?$/) ?? []
-    const statusClass = ['new', 'contacted', 'closed'].includes(status) ? status : 'new'
+    const statusClass = ['new', 'contacted', 'closed', 'rejected'].includes(status) ? status : 'new'
     return `<article class="crm-card enquiry-card enquiry-card-${statusClass}" aria-labelledby="enquiry-${id}">
       <header class="enquiry-card-heading">
         <div><h3 id="enquiry-${id}">${escapeHtml(name)}</h3><p>${escapeHtml(programme)}</p></div>
@@ -116,6 +116,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
         ${studentByCode.has(`registration-${id}`) ? `<div><dt>Branch</dt><dd>${escapeHtml(branches.find(branch => branch.code === studentByCode.get(`registration-${id}`).branch)?.name || studentByCode.get(`registration-${id}`).branch)}</dd></div>` : ''}
       </dl>
       ${(birthDate ? notes : message) ? `<p class="enquiry-message">${escapeHtml(birthDate ? notes : message)}</p>` : ''}
+      ${status === 'rejected' ? `<p class="enquiry-message"><strong>Rejection reason:</strong> ${escapeHtml(enquiry.rejection_reason || 'Not recorded')}</p>` : ''}
       ${review && status !== 'closed' ? '<button class="enquiry-processing" type="button" disabled>Processing</button>' : ''}
       ${!message.startsWith('Student registration request\n') ? `<form class="enquiry-update" method="post" action="/dashboard?tab=enquiries&amp;update-enquiry=${id}">
         <label>Status<select name="status" aria-label="Enquiry status for ${escapeHtml(name)}">
@@ -123,6 +124,13 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
         </select></label>
         <button class="enquiry-whatsapp" type="submit">Save status</button>
       </form>` : ''}
+      ${review ? `<details class="enquiry-rejection"${String(issue?.rejectionId) === String(id) ? ' open' : ''}>
+        <summary>Reject registration</summary>
+        <form class="enquiry-approval" method="post" action="/dashboard?tab=${tab}&amp;reject=${id}">
+          <label>Reason for rejection<textarea name="reason" required maxlength="1000" rows="3" placeholder="Explain why this registration is being rejected">${String(issue?.rejectionId) === String(id) ? escapeHtml(issue.rejectionReason || '') : ''}</textarea></label>
+          <button type="submit" aria-label="Reject registration for ${escapeHtml(name)}">Reject registration</button>
+        </form>
+      </details>` : ''}
       ${review ? `<form class="enquiry-approval" method="post" action="/dashboard?tab=${tab}&amp;approve=${id}">
         <label>Branch<select name="branch" required><option value="">Select branch</option>${approvalBranchOptions}</select></label>
         <label>Course<select name="course" required><option value="">Select course</option><option value="manual">Manual car</option><option value="automatic">Automatic car</option><option value="two-wheeler">Two-wheeler</option><option value="refresher">Refresher</option></select></label>
@@ -134,14 +142,15 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
   return `<div class="enquiry-inbox${tab === 'enquiries' ? ' enquiry-inbox-primary' : ''}">
     ${tab === 'enquiries' ? '<header class="crm-intro"><h1>Enquiries</h1><p>Review student registrations and other requests from the website.</p></header>' : ''}
     ${issue?.approval ? `<p class="error" role="alert">${escapeHtml(issue.approval)}</p>` : ''}
+    ${filters.get('rejected') === '1' ? '<p role="status">Registration rejected. The reason has been saved in Enquiries → Completed.</p>' : ''}
     <section aria-labelledby="pending-registrations">
       <div class="enquiry-section-heading"><h2 id="pending-registrations">Pending registrations</h2><span>${pending.length} awaiting approval</span></div>
       ${pending.length ? `<div class="enquiry-grid">${pending.map(enquiry => renderCard(enquiry, true)).join('')}</div>` : '<p class="crm-card enquiry-empty">No registrations are waiting for approval.</p>'}
     </section>
     ${tab === 'enquiries' ? `<section aria-labelledby="other-enquiries">
       <nav class="enquiry-tabs" aria-label="Enquiry status">
-        <a href="/dashboard?tab=enquiries"${!completedTab ? ' aria-current="page"' : ''}>Other enquiries (${other.filter(enquiry => enquiry.status !== 'closed').length})</a>
-        <a href="/dashboard?tab=enquiries&amp;enquiry-view=completed"${completedTab ? ' aria-current="page"' : ''}>Completed (${other.filter(enquiry => enquiry.status === 'closed').length})</a>
+        <a href="/dashboard?tab=enquiries"${!completedTab ? ' aria-current="page"' : ''}>Other enquiries (${other.filter(enquiry => !['closed', 'rejected'].includes(enquiry.status)).length})</a>
+        <a href="/dashboard?tab=enquiries&amp;enquiry-view=completed"${completedTab ? ' aria-current="page"' : ''}>Completed (${other.filter(enquiry => ['closed', 'rejected'].includes(enquiry.status)).length})</a>
       </nav>
       <div class="enquiry-section-heading"><h2 id="other-enquiries">${completedTab ? 'Completed enquiries' : 'Other enquiries'}</h2></div>
       ${completedTab ? `<form class="crm-filters" method="get" action="/dashboard">

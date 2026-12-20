@@ -508,7 +508,7 @@ export async function handlePortal(pathname, request, response) {
     const studentMessage = pathname === '/dashboard' && tab === 'messages' && filters.get('action') === 'send'
     const enquiryId = pathname === '/dashboard' && tab === 'enquiries' && /^[1-9]\d{0,17}$/.test(filters.get('update-enquiry') ?? '') ? filters.get('update-enquiry') : null
     const licenceId = pathname === '/dashboard' && tab === 'licences' && /^[1-9]\d{0,17}$/.test(filters.get('student') ?? '') ? filters.get('student') : null
-    const accessAction = filters.has('issue-access') ? 'issue-access' : 'approve'
+    const accessAction = filters.has('issue-access') ? 'issue-access' : filters.has('reject') ? 'reject' : 'approve'
     const requestedRegistration = filters.get(accessAction)
     const approvalId = pathname === '/dashboard' && (accessAction === 'issue-access' ? tab === 'student-keys' : ['students', 'enquiries'].includes(tab)) && /^\d+$/.test(requestedRegistration ?? '') ? requestedRegistration : null
     const scheduleLesson = pathname === '/dashboard' && tab === 'bookings' && filters.get('action') === 'schedule'
@@ -689,11 +689,15 @@ export async function handlePortal(pathname, request, response) {
     if (approvalId) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       try {
-        const action = accessAction === 'issue-access' ? 'access' : 'approve'
+        const action = accessAction === 'issue-access' ? 'access' : accessAction
         const result = await api(accessAction === 'issue-access' ? `/api/students/${approvalId}/access/` : `/api/enquiries/${approvalId}/${action}/`, {
           method: 'POST',
-          data: accessAction === 'issue-access' ? (fields.get('birth_date') ? { birth_date: fields.get('birth_date') } : {}) : { branch: fields.get('branch'), course: fields.get('course') },
+          data: accessAction === 'issue-access' ? (fields.get('birth_date') ? { birth_date: fields.get('birth_date') } : {}) : accessAction === 'reject' ? { reason: (fields.get('reason') || '').trim() } : { branch: fields.get('branch'), course: fields.get('course') },
         })
+        if (accessAction === 'reject') {
+          redirect(response, `/dashboard?tab=${tab}&rejected=1`)
+          return true
+        }
         if (result.access_code) {
           const whatsapp = studentAccessWhatsApp(result)
           if (fields.get('delivery') === 'whatsapp' && whatsapp) {
@@ -717,9 +721,9 @@ export async function handlePortal(pathname, request, response) {
           (Array.isArray(messages) ? messages : [messages])
             .filter(message => typeof message === 'string')
             .map(message => ['branch', 'course'].includes(field) ? `${field === 'branch' ? 'Branch' : 'Course'}: ${message}` : message))
-        const approval = details.join(' ') || (accessAction === 'issue-access' ? 'Could not issue the student login code. Please try again.' : 'Could not approve the registration. Please try again.')
+        const approval = details.join(' ') || (accessAction === 'reject' ? 'Could not reject the registration. Please try again.' : accessAction === 'issue-access' ? 'Could not issue the student login code. Please try again.' : 'Could not approve the registration. Please try again.')
         try {
-          const content = await renderDashboard(filters, api, session.username, { approval })
+          const content = await renderDashboard(filters, api, session.username, { approval, rejectionId: accessAction === 'reject' ? approvalId : null, rejectionReason: fields.get('reason') || '' })
           sendPage(response, error.status || 503, page('Dashboard', content, true))
         } catch {
           sendPage(response, 503, page('Approval unavailable', '<main class="panel"><h1>Approval unavailable</h1><a href="/dashboard?tab=enquiries">Return to enquiries</a></main>'))
