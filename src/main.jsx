@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { branchWhatsAppGroup, branchWhatsAppGroups } from '../branch-whatsapp.mjs'
+import { branchWhatsAppGroups } from '../branch-whatsapp.mjs'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
 import { courses, extras, faqs, fees, school, services } from './content'
@@ -440,10 +440,7 @@ const registrationBirthDateLabel = 'Date of birth: '
 const parivahanApplicationLabel = 'Parivahan application number: '
 
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
-  const [registered, setRegistered] = useState(false)
   const [registrationBranches, setRegistrationBranches] = useState(branchWhatsAppGroups)
-  const [registeredBranch, setRegisteredBranch] = useState(null)
-  const registeredGroup = branchWhatsAppGroup(registeredBranch?.code)
   useEffect(() => {
     if (!registration) return
     const controller = new AbortController()
@@ -460,9 +457,6 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   const [pdfStatus, setPdfStatus] = useState('')
   const [readingPdf, setReadingPdf] = useState(false)
   const enquiryForm = useRef(null)
-  useEffect(() => {
-    if (registered) enquiryForm.current?.querySelector('.registration-group-invite')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }, [registered])
   const pdfDialog = useRef(null)
   const canSend = Boolean(school.endpoint || school.whatsapp || school.email)
   const today = new Date()
@@ -504,13 +498,11 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
 
   async function submit(event) {
     event.preventDefault()
-    setRegistered(false)
     const data = Object.fromEntries(new FormData(event.currentTarget))
     data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
     if (registration) {
       const chosenBranch = registrationBranches.find(branch => branch.code === data.branch)
       if (!chosenBranch) { setStatus('Choose your branch before registering.'); return }
-      setRegisteredBranch(chosenBranch)
       const registrationNotes = [`Preferred branch: ${chosenBranch.name} (${chosenBranch.code})`, parivahanApplication && parivahanApplicationLabel + parivahanApplication, data.message.trim()].filter(Boolean)
       data.message = [registrationPrefix + registrationBirthDateLabel + data.birthDate, ...registrationNotes].join('\n\n')
       delete data.birthDate
@@ -531,7 +523,6 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     try {
       const response = await fetch(school.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       if (!response.ok) throw new Error('Enquiry failed')
-      if (registration) setRegistered(true)
       setStatus(registration ? 'Registration request received. Our staff will contact you to confirm enrolment.' : 'Your enquiry was sent to SMS Motor Driving School.')
     } catch {
       setStatus(registration ? 'Your registration request could not be sent. Please try again.' : 'Your enquiry could not be sent. Please try again.')
@@ -550,10 +541,6 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   }
 
   return <><form className="enquiry" ref={enquiryForm} onSubmit={submit}>
-    {registration && registered && <div className="registration-group-invite" role="status">
-      <h2>Registration request received</h2>
-      {registeredGroup ? <><h3>Important: join your branch WhatsApp group</h3><p>Join the {registeredGroup.name} branch group for class notices and important school updates. WhatsApp will ask you to confirm joining.</p><a className="button" href={registeredGroup.url} target="_blank" rel="noopener noreferrer">Join {registeredGroup.name} WhatsApp group</a></> : <p>Your selected branch is {registeredBranch?.name}. Ask the office for its WhatsApp group invitation.</p>}
-    </div>}
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
       {registration && <label>Your branch<select name="branch" required defaultValue=""><option value="" disabled>Choose your branch</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
