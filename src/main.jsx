@@ -236,7 +236,7 @@ function App({ showBlog, showAbout, showRegistration }) {
             <a href="/login">Back to sign in</a>
             <div className="registration-quick-links">
               <h2>Quick links</h2>
-              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Parivahan Registration</a>
+              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Click here for Parivahan registration</a>
             </div>
           </div>
           <EnquiryForm selected={selected} setSelected={setSelected} offerings={courses} registration/>
@@ -283,7 +283,7 @@ function App({ showBlog, showAbout, showRegistration }) {
             <a href="/login">Back to sign in</a>
             <div className="registration-quick-links">
               <h2>Quick links</h2>
-              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Parivahan Registration</a>
+              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Click here for Parivahan registration</a>
             </div>
           </div>
           <EnquiryForm selected={selected} setSelected={setSelected} offerings={courses} registration/>
@@ -458,6 +458,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   const [readingPdf, setReadingPdf] = useState(false)
   const enquiryForm = useRef(null)
   const pdfDialog = useRef(null)
+  const registrationSuccessDialog = useRef(null)
   const canSend = Boolean(school.endpoint || school.whatsapp || school.email)
   const today = new Date()
   const cutoffYear = today.getFullYear() - 18
@@ -523,7 +524,8 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     try {
       const response = await fetch(school.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       if (!response.ok) throw new Error('Enquiry failed')
-      setStatus(registration ? 'Registration request received. Our staff will contact you to confirm enrolment.' : 'Your enquiry was sent to SMS Motor Driving School.')
+      if (registration) registrationSuccessDialog.current.showModal()
+      else setStatus('Your enquiry was sent to SMS Motor Driving School.')
     } catch {
       setStatus(registration ? 'Your registration request could not be sent. Please try again.' : 'Your enquiry could not be sent. Please try again.')
     } finally {
@@ -563,6 +565,14 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     </div>
     <p className="form-status" role="status">{status}</p>
   </form>
+    {registration && <dialog ref={registrationSuccessDialog} aria-labelledby="registration-success-title" aria-describedby="registration-success-description" onClose={() => window.location.assign('/')}>
+      <div className="dialog-body registration-success">
+        <Check size={40} aria-hidden="true"/>
+        <h2 id="registration-success-title">Registration request received</h2>
+        <p id="registration-success-description">Our staff will contact you to confirm enrolment.</p>
+        <button type="button" className="button" autoFocus onClick={() => registrationSuccessDialog.current.close()}>Back to main page <ArrowRight size={18}/></button>
+      </div>
+    </dialog>}
     {registration && <dialog ref={pdfDialog} aria-labelledby="parivahan-upload-title" onCancel={event => {
       if (readingPdf) event.preventDefault()
     }}>
