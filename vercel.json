@@ -9,6 +9,9 @@
       "maxDuration": 60
     }
   },
+  "redirects": [
+    { "source": "/assistant-reports/:report/", "destination": "/assistant-reports/:report", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/:route(login|student-login|dashboard|logout)", "destination": "/api/portal?__sms_route=:route" },
     { "source": "/vehicle-bills/:path*", "destination": "/api/portal?__sms_route=vehicle-bills/:path*" },

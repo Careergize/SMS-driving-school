@@ -41,10 +41,10 @@ test('Maya saves a report and its rewritten PDF link works on a fresh server ins
       method: 'POST', headers: { ...headers, 'X-Assistant-Panel': '1' }, body: new URLSearchParams({ question: 'Who has pending fees?' }),
     })
     assert.equal(answer.status, 200)
-    assert.match(await answer.text(), new RegExp(`/assistant-reports/${id}/`))
+    assert.match(await answer.text(), new RegExp(`href="/assistant-reports/${id}"`))
     assert.equal(snapshot.question, 'Who has pending fees?')
     assert.equal(snapshot.title, 'Students with pending fees')
-    for (const path of [`/cold/assistant-reports/${id}/`, `/api/portal?__sms_route=assistant-reports/${id}/`]) {
+    for (const path of [`/cold/assistant-reports/${id}`, `/api/portal?__sms_route=assistant-reports/${id}`, `/cold/assistant-reports/${id}/`]) {
       const pdf = await realFetch(base + path, { headers })
       assert.equal(pdf.status, 200)
       assert.equal(pdf.headers.get('content-type'), 'application/pdf')
