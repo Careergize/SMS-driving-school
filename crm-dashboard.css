@@ -418,6 +418,15 @@
 .course-selection p { margin: 0 0 .5rem; font-size: .8rem; }
 .course-selection label, .enquiry-approval .course-selection label { display: flex; align-items: center; gap: .5rem; margin: .4rem 0; color: var(--ink); }
 .course-selection input[type="checkbox"] { width: auto; flex: 0 0 auto; margin: 0; }
+.payment-edit-section { margin: 1rem 0; padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; }
+.payment-edit-section summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.payment-edit-section form { margin-top: .8rem; }
+.payment-proof-list { list-style: none; padding: 0; }
+.payment-proof-list > li { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.payment-proof-edit { display: grid; gap: .75rem; }
+.payment-proof-edit label { margin: 0; display: grid; gap: .3rem; }
+.payment-proof-edit select { width: 100%; padding: .7rem; font: inherit; border: 1px solid #81777c; border-radius: .3rem; }
+.payment-proof-edit button { justify-self: start; }
 .lesson-date { display: grid; text-align: center; line-height: 1.1; color: #174a9b; border-right: 1px solid #e8ecf2; }
 .lesson-date span { text-transform: uppercase; font-size: .62rem; }
 .lesson-date strong { font-size: 1.12rem; }

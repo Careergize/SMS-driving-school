@@ -537,6 +537,7 @@ export async function handlePortal(pathname, request, response) {
     const vehicle = pathname === '/dashboard' && tab === 'vehicles' ? vehicleAction(filters) : null
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
+    const paymentProof = target?.action === 'edit' && ['payments', 'finance'].includes(tab) && /^[1-9]\d{0,17}$/.test(filters.get('proof') ?? '') ? filters.get('proof') : null
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
     if (pathname === '/dashboard' && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
@@ -570,6 +571,24 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
 
+    if (paymentProof) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const values = Object.fromEntries(['amount', 'payment_method', 'reference'].map(key => [key, String(fields.get(key) ?? '').trim()]))
+      try {
+        const student = await api(`/api/students/${target.id}/`)
+        if (!student.payment_proofs?.some(proof => String(proof.id) === paymentProof)) {
+          throw Object.assign(new Error('Receipt not found for this student.'), { status: 404, details: { detail: ['Receipt not found for this student.'] } })
+        }
+        await api(`/api/students/fee-proofs/${paymentProof}/`, { method: 'PATCH', data: values })
+        redirect(response, `${studentListUrl(filters)}&student=${target.id}&action=edit&saved=receipt`)
+      } catch (error) {
+        if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not save receipt details. Try again.'
+        try { sendPage(response, error.status || 503, page('Payment details', await renderDashboard(filters, api, session.username, { message, values, proofId: paymentProof }), true)) }
+        catch { sendPage(response, 503, page('Payments unavailable', '<main class="panel"><h1>Could not save receipt details</h1><a href="/dashboard?tab=finance">Return to Finance</a></main>')) }
+      }
+      return true
+    }
     if (winner) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       const values = {
@@ -850,7 +869,8 @@ export async function handlePortal(pathname, request, response) {
           if (!isInstructor) delete values.code
           await api(path, { method: 'PATCH', data: values })
         }
-        redirect(response, (isBranch ? branchListUrl : isInstructor ? instructorListUrl : studentListUrl)(filters))
+        const listUrl = (isBranch ? branchListUrl : isInstructor ? instructorListUrl : studentListUrl)(filters)
+        redirect(response, listUrl + (['payments', 'finance'].includes(tab) ? '&saved=payment' : ''))
       } catch (error) {
         if ([401, 403].includes(error.status)) {
           sessions.delete(token)
