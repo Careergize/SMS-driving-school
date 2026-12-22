@@ -2,6 +2,8 @@
 
 React and Tailwind CSS website.
 
+**Student keys → Issue code via WhatsApp** first shows the newly issued code, then offers **Open WhatsApp with access code**. This uses a normal user-clicked link rather than a cross-origin redirect after a form POST, which browsers may block under the portal's form policy. WhatsApp opens a prepared message with the login link; staff check the recipient and tap Send. The code remains available on the result page if the app handoff fails. No code is issued again when the sharing link is retried.
+
 In **Finance → Manage payment**, managers can expand **Edit payment details** to correct the total fee and cumulative amount paid. Each submitted proof has **Edit receipt details** for its amount, payment method and receipt/transaction reference. Editing proof details preserves the original uploaded image and does not credit the student balance; verified collections are updated separately through the fee totals form.
 
 Students can be assigned several courses using the checkboxes in **Students → Add/Edit** or when approving a registration. For example, select Manual car and Two-wheeler together. All selected courses appear in the directory, student profile, licence register and Maya reports. Lesson vehicles can match any assigned course. Existing course assignments are retained by the migration; fees and planned classes remain totals for the student record.

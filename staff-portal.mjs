@@ -29,6 +29,8 @@ function page(title, content, isDashboard = false, isLogin = false) {
     * { box-sizing: border-box; }
     body { margin: 0; background: #f8f5f5; color: #18181e; font: 1rem/1.55 Arial, sans-serif; }
     a { color: #a3152b; text-underline-offset: .2em; }
+    .access-whatsapp-link { display: inline-flex; padding: .8rem 1rem; border-radius: .4rem; background: #166534; color: white; font-weight: 700; text-decoration: none; }
+    .access-whatsapp-link:hover { background: #14532d; }
     :focus-visible { outline: 3px solid #a3152b; outline-offset: 4px; }
     header { background: #08244e; color: white; padding: 1rem max(1.25rem, calc((100% - 68rem) / 2)); }
     header a { color: white; display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; font-weight: 700; }
@@ -162,13 +164,14 @@ function cookie(token, age) {
 }
 
 function studentAccessWhatsApp({ phone, access_code }) {
-  const number = (phone ?? '').trim().replace(/[\s().-]/g, '')
+  const number = String(phone ?? '').trim().replace(/[\s().-]/g, '').replace(/^00(?=[1-9])/, '+')
   let recipient
   if (/^\+[1-9]\d{7,14}$/.test(number)) recipient = number.slice(1)
   else if (/^91[6-9]\d{9}$/.test(number)) recipient = number
   else if (/^0?[6-9]\d{9}$/.test(number)) recipient = '91' + number.slice(-10)
   else return null
-  const message = `SMS Motor Driving School: Your private student access code is ${access_code}. Use it with your full name and date of birth on the Student Login page. Please keep this code private.`
+  const loginUrl = new URL('/student-login', process.env.SMS_PUBLIC_ORIGIN || 'https://www.smsdrivingschools.com').href
+  const message = `SMS Motor Driving School: Your private student access code is ${access_code}. Sign in at ${loginUrl} using your full name, date of birth and this code. Please keep this code private.`
   return `https://wa.me/${recipient}?text=${encodeURIComponent(message)}`
 }
 
@@ -759,17 +762,16 @@ export async function handlePortal(pathname, request, response) {
         }
         if (result.access_code) {
           const whatsapp = studentAccessWhatsApp(result)
-          if (fields.get('delivery') === 'whatsapp' && whatsapp) {
-            response.setHeader('Referrer-Policy', 'no-referrer')
-            redirect(response, whatsapp)
-            return true
-          }
+          const whatsappRequested = fields.get('delivery') === 'whatsapp'
+          response.setHeader('Referrer-Policy', 'no-referrer')
           sendPage(response, 200, page('Student access code', `<main class="panel">
             <h1>Student access code</h1>
             <p>Share this code privately with ${escapeHtml(result.name)}. It is shown only on this page. Issuing a new code replaces the previous one.</p>
             <p><strong><code>${escapeHtml(result.access_code)}</code></strong></p>
-            ${whatsapp ? `<p><a href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener noreferrer">Open WhatsApp with access code</a></p>`
-              : '<p>No valid WhatsApp number is saved. Check the phone number in Student Details.</p>'}
+            ${whatsapp ? `<p>${whatsappRequested ? 'Your code is ready. ' : ''}Open WhatsApp, check the recipient and tap Send to share the prepared message.</p>
+              <p><a class="student-action access-whatsapp-link" href="${escapeHtml(whatsapp)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open WhatsApp with access code</a></p>
+              <p>Recipient: ${escapeHtml(result.phone)}. If WhatsApp does not open, share the code above through your usual WhatsApp chat. You can retry the link using the same code.</p>`
+              : `<p role="alert">A valid WhatsApp number is not saved for this student. Update the phone number in Student Details. You can still share the code above privately.</p>`}
             <p><a href="/dashboard?tab=students">Go to Students</a> · <a href="/dashboard?tab=student-keys">Student keys</a></p>
           </main>`))
         } else {
