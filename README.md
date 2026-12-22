@@ -2,6 +2,8 @@
 
 React and Tailwind CSS website.
 
+Students can be assigned several courses using the checkboxes in **Students → Add/Edit** or when approving a registration. For example, select Manual car and Two-wheeler together. All selected courses appear in the directory, student profile, licence register and Maya reports. Lesson vehicles can match any assigned course. Existing course assignments are retained by the migration; fees and planned classes remain totals for the student record.
+
 ## Today’s Winners
 
 Managers can open **Today’s Winners** in the admin sidebar to upload a name, caption and JPG, PNG or WebP photo up to 3 MB. They can replace photos, change the display order, or uncheck **Published on the homepage** to hide a winner. The homepage reads published winners from the backend on load and every minute; no frontend rebuild is needed for content changes. Up to 12 published winners appear, with lower display orders first and newest uploads first within the same order.

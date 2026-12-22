@@ -193,7 +193,7 @@ export async function answerQuestion(question, api, selected, previous) {
     const coverage = period.from ? ` · ${period.from === period.to ? period.from : period.from + ' to ' + period.to}` : ''
     const enrolmentSummary = `${students.length === 0 ? 'No students' : students.length + (students.length === 1 ? ' student' : ' students')} enrolled ${branch ? 'at ' + branch.name : 'across all active branches'}${period.from ? period.from === period.to ? ' on ' + period.from : ' from ' + period.from + ' to ' + period.to : ' in total'}.`
     return report(route === 'enrolments' ? 'Student enrolments' : 'Students', route === 'enrolments' ? enrolmentSummary : `${scope}${coverage}. ${students.length} students${period.from ? ' enrolled in this period' : ''}.`, ['Student', 'ID', 'Branch', 'Course', 'Status', 'Joined'],
-      students.map(item => [item.name, item.code, branchName(item.branch), label(item.course), label(item.status), item.enrolled_on]))
+      students.map(item => [item.name, item.code, branchName(item.branch), (item.courses?.length ? item.courses : [item.course]).map(label).join(', '), label(item.status), item.enrolled_on]))
   }
 
   if (route === 'fuel') {

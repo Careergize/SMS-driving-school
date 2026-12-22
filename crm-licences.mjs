@@ -140,7 +140,7 @@ export async function renderLicenceAdmin(filters, api, issue) {
         const detailUrl = `${base}&amp;student=${row.id}`
         return `<article class="instructor-card licence-student-card" aria-labelledby="licence-student-${row.id}">
           <div class="instructor-card-heading"><span class="instructor-avatar" aria-hidden="true">${text(initials)}</span><div><h3 id="licence-student-${row.id}">${text(row.name)}</h3><p>${text(row.code)}</p></div></div>
-          <p class="instructor-card-branch">${text(row.branch)} · ${text(courses[row.course])}</p>
+          <p class="instructor-card-branch">${text(row.branch)} · ${text(row.course_label || courses[row.course])}</p>
           <p class="licence-card-contact">${text(row.phone)}<span>Admitted ${date(row.enrolled_on)}</span></p>
           <div class="licence-card-statuses" aria-label="Current licence status">${row.statuses.map(key => `<span class="licence-card-status${key === 'dl-issued' || key === 'll-completed' ? ' licence-card-status-complete' : key === 'dl-test-failed' ? ' licence-card-status-failed' : ''}">${text(statuses[key])}</span>`).join('') || '<span class="licence-card-status">Not started</span>'}</div>
           <section class="licence-card-section"><h4>RTO &amp; coordinator</h4>${details([['RTO office', text(row.record.office)], ['Coordinator', text(row.record.coordinator)]])}</section>

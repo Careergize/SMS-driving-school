@@ -2,6 +2,13 @@ import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
 export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', refresher: 'Refresher' }
+export const studentCourseCodes = student => student.courses?.length ? student.courses : [student.course].filter(Boolean)
+export const studentCourseNames = student => studentCourseCodes(student).map(code => courseLabels[code] || code).join(', ')
+export function renderCourseChoices(selected = []) {
+  return `<fieldset class="course-selection"><legend>Courses and vehicle types</legend><p>Select one or more courses.</p><input type="hidden" name="courses_present" value="true">
+    ${Object.entries(courseLabels).map(([code, name]) => `<label><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}> ${name}${['manual', 'automatic'].includes(code) ? ' (4-wheeler)' : ''}</label>`).join('')}
+  </fieldset>`
+}
 export const studentStatuses = { 'in-training': 'In training', enrolled: 'Enrolled', completed: 'Completed' }
 const paymentLabels = { paid: 'Paid', partial: 'Balance pending', unpaid: 'Unpaid' }
 export function studentPaymentStatus(student) {
@@ -47,8 +54,8 @@ function renderDetails(student) {
     ['Parivahan application number', valueOr(student.parivahan_application_number)],
     ['Joined', date.format(new Date(student.enrolled_on))],
     ['Branch', [student.branch_name, student.branch_area].filter(Boolean).map(escapeHtml).join(' · ')],
-    ['Course', courseLabels[student.course]],
-    ['Vehicle type', student.course === 'two-wheeler' ? 'Two-wheeler' : 'Four-wheeler'],
+    ['Courses', studentCourseNames(student)],
+    ['Vehicle types', [...new Set(studentCourseCodes(student).map(code => code === 'two-wheeler' ? 'Two-wheeler' : 'Four-wheeler'))].join(', ')],
     ['Training status', studentStatuses[student.status]],
     ['Assigned instructor', valueOr(student.instructor_name, 'Unassigned')],
     ['Student phone', valueOr(student.phone)],
@@ -104,7 +111,7 @@ function renderEdit(student, branches, instructors, url, creating = false) {
     </div></fieldset>
     <fieldset class="student-edit-section"><legend>Training &amp; branch</legend><div class="student-edit-fields">
       ${select('Branch', 'branch', [['', 'Choose a branch'], ...branchOptions], true)}
-      ${select('Course and vehicle type', 'course', [['', 'Choose a course'], ...Object.entries(courseLabels)], true)}
+      ${renderCourseChoices(student.courses ?? studentCourseCodes(student))}
       ${input('Total classes planned', 'planned_classes', 'type="number" min="1" max="32767" placeholder="Not set"')}
       ${select('Training status', 'status', Object.entries(studentStatuses))}
       ${select('Assigned instructor', 'instructor', [['', 'Unassigned'], ...instructorOptions])}
@@ -159,6 +166,7 @@ export async function renderStudentDialog(filters, api, branches, selected, issu
 
 export function readStudentFields(fields) {
   const data = {}
+  if (fields.has('courses_present') || fields.has('courses')) data.courses = fields.getAll('courses')
   for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'payment', 'total_fee', 'amount_paid']) {
     if (fields.has(key)) data[key] = fields.get(key)
   }

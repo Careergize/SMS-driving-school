@@ -732,7 +732,7 @@ export async function handlePortal(pathname, request, response) {
         const action = accessAction === 'issue-access' ? 'access' : accessAction
         const result = await api(accessAction === 'issue-access' ? `/api/students/${approvalId}/access/` : `/api/enquiries/${approvalId}/${action}/`, {
           method: 'POST',
-          data: accessAction === 'issue-access' ? (fields.get('birth_date') ? { birth_date: fields.get('birth_date') } : {}) : accessAction === 'reject' ? { reason: (fields.get('reason') || '').trim() } : { branch: fields.get('branch'), course: fields.get('course') },
+          data: accessAction === 'issue-access' ? (fields.get('birth_date') ? { birth_date: fields.get('birth_date') } : {}) : accessAction === 'reject' ? { reason: (fields.get('reason') || '').trim() } : { branch: fields.get('branch'), ...(fields.has('courses_present') ? { courses: fields.getAll('courses') } : { course: fields.get('course') }) },
         })
         if (accessAction === 'reject') {
           redirect(response, `/dashboard?tab=${tab}&rejected=1`)

@@ -12,7 +12,7 @@ import { renderAttendance } from './crm-attendance.mjs'
 import { renderVehicles } from './crm-vehicles.mjs'
 import { renderBranches } from './crm-branches.mjs'
 import { instructorListUrl, instructorStatuses, renderInstructorDialog } from './crm-instructors.mjs'
-import { courseLabels, renderStudentDialog, studentListUrl, studentStatuses, studentPaymentStatus, studentPaymentLabel } from './crm-students.mjs'
+import { studentCourseNames, renderCourseChoices, renderStudentDialog, studentListUrl, studentStatuses, studentPaymentStatus, studentPaymentLabel } from './crm-students.mjs'
 import { canAccessDashboard, roleDashboardMarkup } from './staff-roles.mjs'
 
 export const dashboardStyles = readFileSync(new URL('./crm-dashboard.css', import.meta.url), 'utf8')
@@ -36,7 +36,7 @@ function renderStudents(branches, selected, filters, students) {
     const initials = String(student.name || '').split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase()
     const joined = student.enrolled_on && Number.isFinite(Date.parse(student.enrolled_on)) ? displayDate(student.enrolled_on) : 'Not recorded'
     return `<article class="user-profile-card student-directory-card"><div class="user-profile-top"><span class="user-avatar user-avatar-instructor" aria-hidden="true">${escapeHtml(initials)}</span><span class="student-training-badge student-training-${escapeHtml(student.status)}">${escapeHtml(studentStatuses[student.status] || student.status)}</span></div>
-      <div class="user-profile-identity"><h3>${escapeHtml(student.name)}</h3><p>${escapeHtml(student.code)}</p><span class="user-role-label">${escapeHtml(courseLabels[student.course] || student.course)}</span></div>
+      <div class="user-profile-identity"><h3>${escapeHtml(student.name)}</h3><p>${escapeHtml(student.code)}</p><span class="user-role-label">${escapeHtml(studentCourseNames(student))}</span></div>
       <dl class="user-profile-details"><div><dt>Branch</dt><dd>${location?.label || escapeHtml(student.branch)}</dd></div><div><dt>Enrolled on</dt><dd>${escapeHtml(joined)}</dd></div><div><dt>Phone</dt><dd>${escapeHtml(student.phone || 'Not added')}</dd></div><div><dt>Instructor</dt><dd>${escapeHtml(student.instructor_name || 'Not assigned')}</dd></div></dl>
       <div class="student-directory-actions"><a class="student-view-button" href="${list}&amp;student=${student.id}&amp;action=view" aria-label="View ${escapeHtml(student.name)}">View profile</a><a class="student-message-button" href="/dashboard?tab=messages&amp;student=${student.id}" aria-label="Message ${escapeHtml(student.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M7 9h10M7 13h7"/></svg> Message</a><a href="${list}&amp;student=${student.id}&amp;action=edit" aria-label="Edit ${escapeHtml(student.name)}">Edit</a><a class="student-delete-link" href="${list}&amp;student=${student.id}&amp;action=delete" aria-label="Delete ${escapeHtml(student.name)}">Delete</a></div></article>`
   }).join('')
@@ -134,7 +134,7 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
       </details>` : ''}
       ${review ? `<form class="enquiry-approval" method="post" action="/dashboard?tab=${tab}&amp;approve=${id}">
         <label>Branch<select name="branch" required><option value="">Select branch</option>${approvalBranchOptions}</select></label>
-        <label>Course<select name="course" required><option value="">Select course</option><option value="manual">Manual car</option><option value="automatic">Automatic car</option><option value="two-wheeler">Two-wheeler</option><option value="refresher">Refresher</option></select></label>
+        ${renderCourseChoices([])}
         <button type="submit" aria-label="Approve registration for ${escapeHtml(name)}">Approve</button>
       </form>` : ''}
     </article>`
