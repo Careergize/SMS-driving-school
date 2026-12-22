@@ -2,6 +2,12 @@
 
 React and Tailwind CSS website.
 
+## Today’s Winners
+
+Managers can open **Today’s Winners** in the admin sidebar to upload a name, caption and JPG, PNG or WebP photo up to 3 MB. They can replace photos, change the display order, or uncheck **Published on the homepage** to hide a winner. The homepage reads published winners from the backend on load and every minute; no frontend rebuild is needed for content changes. Up to 12 published winners appear, with lower display orders first and newest uploads first within the same order.
+
+Install the backend requirements, run migrations, then run `python manage.py seed_winners` once to preserve the three original website photos. The seed command leaves configured winners untouched. Photos are validated, resized and stored in the backend database. Winner management is also available in Django admin. Run `node --test winners.test.mjs` and the backend `catalog.test_winners` tests for upload, permission, publication and homepage checks.
+
 ## Ask Maya languages and voice requests
 
 Ask Maya understands school-record requests in English, Malayalam and common Manglish phrases, including branch names, attendance status, fee status and relative dates. Records and report tables retain their existing English labels. This is a vocabulary-based lookup assistant; the optional local model can classify other phrasing when configured with `SMS_ASSISTANT_MODEL`.

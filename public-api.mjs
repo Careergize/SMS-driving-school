@@ -4,8 +4,10 @@ import { handleGoogleReviews } from './google-reviews.mjs'
 export async function handlePublicApi(request, response) {
   if (await handleGoogleReviews(request, response)) return true
   const url = new URL(request.url, 'http://localhost')
+  const winnerPhoto = /^\/api\/catalog\/winners\/[1-9]\d{0,17}\/photo\/$/.test(url.pathname)
+  const publicWinners = url.pathname === '/api/catalog/winners/public/'
   const methods = { '/api/branches/public/': 'GET', '/api/catalog/': 'GET', '/api/enquiries/': 'POST' }
-  const method = Object.hasOwn(methods, url.pathname) && methods[url.pathname]
+  const method = winnerPhoto || publicWinners ? 'GET' : Object.hasOwn(methods, url.pathname) && methods[url.pathname]
   if (!method) return false
 
   if (request.method !== method) {
@@ -36,6 +38,14 @@ export async function handlePublicApi(request, response) {
     const headers = { Accept: 'application/json' }
     if (body) headers['Content-Type'] = 'application/json'
     const upstream = await backendFetch(url.pathname + url.search, { method, body, headers })
+    if (winnerPhoto) {
+      const payload = Buffer.from(await upstream.arrayBuffer())
+      response.writeHead(upstream.status, {
+        'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
+        'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      }).end(payload)
+      return true
+    }
     const payload = await upstream.text()
     response.writeHead(upstream.status, {
       'Content-Type': 'application/json; charset=utf-8',

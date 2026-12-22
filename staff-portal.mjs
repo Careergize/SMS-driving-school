@@ -11,6 +11,7 @@ import { readStudentFields, studentAction, studentListUrl } from './crm-students
 import { branchAction, branchListUrl, readBranchFields } from './crm-branches.mjs'
 import { canAccessDashboard } from './staff-roles.mjs'
 import { userAction, userListUrl, readUserFields } from './crm-users.mjs'
+import { winnerAction } from './crm-winners.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -191,7 +192,8 @@ export async function handlePortal(pathname, request, response) {
   const licenceDocument = pathname.match(/^\/licence-documents\/([1-9]\d{0,17})\/(ll|dl|supporting|student)$/)
   const licenceExport = pathname.match(/^\/licence-export\.(xlsx|pdf)$/)
   const feeProofId = pathname.match(/^\/fee-proofs\/([1-9]\d{0,17})$/)?.[1]
-  if (!billId && !reportId && !licenceDocument && !licenceExport && !feeProofId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
+  const winnerPhotoId = pathname.match(/^\/winner-photos\/([1-9]\d{0,17})$/)?.[1]
+  if (!billId && !reportId && !licenceDocument && !licenceExport && !feeProofId && !winnerPhotoId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
   response.setHeader('Cache-Control', 'no-store')
 
   if (pathname === '/student-login') {
@@ -412,12 +414,12 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
   }
-  if (licenceDocument || licenceExport || feeProofId) {
+  if (licenceDocument || licenceExport || feeProofId || winnerPhotoId) {
     if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
     else if (!session) redirect(response, '/login')
     else {
       const query = new URL(request.url, 'http://localhost').searchParams
-      const path = feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/`
+      const path = winnerPhotoId ? `/api/catalog/winners/${winnerPhotoId}/photo/` : feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/`
         : `/api/students/licences/export.${licenceExport[1]}?${query}`
       try {
         await sendLicenceDownload(response, path, session.apiToken)
@@ -519,6 +521,7 @@ export async function handlePortal(pathname, request, response) {
     const filters = new URL(request.url, 'http://localhost').searchParams
     const tab = filters.get('tab')
     const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
+    const winner = pathname === '/dashboard' && tab === 'winners' ? winnerAction(filters) : null
     const studentMessage = pathname === '/dashboard' && tab === 'messages' && filters.get('action') === 'send'
     const enquiryId = pathname === '/dashboard' && tab === 'enquiries' && /^[1-9]\d{0,17}$/.test(filters.get('update-enquiry') ?? '') ? filters.get('update-enquiry') : null
     const licenceId = pathname === '/dashboard' && tab === 'licences' && /^[1-9]\d{0,17}$/.test(filters.get('student') ?? '') ? filters.get('student') : null
@@ -535,18 +538,18 @@ export async function handlePortal(pathname, request, response) {
     const recordAction = isBranch ? branchAction : isInstructor ? instructorAction : studentAction
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
+    if (pathname === '/dashboard' && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
-    if ((studentMessage || staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
+    if ((winner || studentMessage || staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
       redirect(response, '/login')
       return true
     }
 
     let fields
-    const multipart = (vehicle?.section === 'maintenance' || licenceId) && request.headers['content-type']?.startsWith('multipart/form-data;')
-    const bodyLimit = multipart ? (licenceId ? 15 : 5) * 1024 * 1024 + 65_536 : target || vehicle || licenceId ? 32768 : 8192
+    const multipart = (winner || vehicle?.section === 'maintenance' || licenceId) && request.headers['content-type']?.startsWith('multipart/form-data;')
+    const bodyLimit = multipart ? (winner ? 3 : licenceId ? 15 : 5) * 1024 * 1024 + 65_536 : target || vehicle || licenceId ? 32768 : 8192
     const chunks = []
     let length = 0
     try {
@@ -567,6 +570,29 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
 
+    if (winner) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const values = {
+        name: String(fields.get('name') || '').trim(), caption: String(fields.get('caption') || '').trim(),
+        display_order: String(fields.get('display_order') || '0'), is_active: fields.get('is_active') === 'true',
+      }
+      try {
+        const payload = new FormData()
+        for (const [key, value] of Object.entries(values)) payload.set(key, String(value))
+        const photo = fields.get('photo')
+        if (photo?.size) payload.set('photo', photo, photo.name)
+        await api(`/api/catalog/winners/${winner.id ? winner.id + '/' : ''}`, {
+          method: winner.action === 'add' ? 'POST' : 'PATCH', data: payload, timeout: 30_000,
+        })
+        redirect(response, '/dashboard?tab=winners&saved=1')
+      } catch (error) {
+        const detail = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ')
+        const issue = { winner: detail || 'Could not save this winner. Try again.', values }
+        try { sendPage(response, error.status || 503, page('Today’s Winners', await renderDashboard(filters, api, session.username, issue), true)) }
+        catch { sendPage(response, 503, page('Winners unavailable', '<main class="panel"><h1>Could not save this winner</h1><a href="/dashboard?tab=winners">Return to Today’s Winners</a></main>')) }
+      }
+      return true
+    }
     if (studentMessage) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       const values = Object.fromEntries(['student', 'title', 'body'].map(key => [key, (fields.get(key) || '').trim()]))

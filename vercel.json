@@ -18,6 +18,9 @@
     { "source": "/assistant-reports/:path*", "destination": "/api/portal?__sms_route=assistant-reports/:path*" },
     { "source": "/licence-documents/:path*", "destination": "/api/portal?__sms_route=licence-documents/:path*" },
     { "source": "/fee-proofs/:path*", "destination": "/api/portal?__sms_route=fee-proofs/:path*" },
+    { "source": "/winner-photos/:id", "destination": "/api/portal?__sms_route=winner-photos/:id" },
+    { "source": "/api/catalog/winners/public/", "destination": "/api/portal?__sms_route=api/catalog/winners/public/" },
+    { "source": "/api/catalog/winners/:id/photo/", "destination": "/api/portal?__sms_route=api/catalog/winners/:id/photo/" },
     { "source": "/:route(licence-export\\.xlsx|licence-export\\.pdf)", "destination": "/api/portal?__sms_route=:route" },
     { "source": "/api/branches/public/", "destination": "/api/portal?__sms_route=api/branches/public/" },
     { "source": "/api/:route(catalog|enquiries|google-reviews)/", "destination": "/api/portal?__sms_route=api/:route/" }

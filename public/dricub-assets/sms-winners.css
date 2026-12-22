@@ -1,4 +1,5 @@
 .sms-winners { padding:clamp(56px,7vw,96px) 24px; background:#f5f4f0; color:#172b30; font-family:Lexend,Arial,sans-serif; }
+.sms-winners[hidden] { display:none; }
 .sms-winners * { box-sizing:border-box; }
 .sms-winners-wrap { max-width:1160px; margin:auto; }
 .sms-winners-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:32px; margin-bottom:36px; }
