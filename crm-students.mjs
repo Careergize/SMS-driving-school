@@ -1,12 +1,13 @@
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
-export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', refresher: 'Refresher' }
+export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', 'two-wheeler-gear': 'Two-wheeler with gear', 'two-wheeler-auto': 'Two-wheeler without gear', refresher: 'Refresher' }
 export const studentCourseCodes = student => student.courses?.length ? student.courses : [student.course].filter(Boolean)
 export const studentCourseNames = student => studentCourseCodes(student).map(code => courseLabels[code] || code).join(', ')
 export function renderCourseChoices(selected = []) {
   return `<fieldset class="course-selection"><legend>Courses and vehicle types</legend><p>Select one or more courses.</p><input type="hidden" name="courses_present" value="true">
-    ${Object.entries(courseLabels).map(([code, name]) => `<label><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}> ${name}${['manual', 'automatic'].includes(code) ? ' (4-wheeler)' : ''}</label>`).join('')}
+    ${Object.entries(courseLabels).filter(([code]) => code !== 'two-wheeler' || selected.includes(code)).map(([code, name]) => `<label><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}> ${name}${code === 'two-wheeler' ? ' (existing enrolment; gear type not recorded)' : ['manual', 'automatic'].includes(code) ? ' (4-wheeler)' : ''}</label>`).join('')}
+    ${selected.includes('two-wheeler') ? '<p>Choose a gear option to update the existing two-wheeler enrolment.</p>' : ''}
   </fieldset>`
 }
 export const studentStatuses = { 'in-training': 'In training', enrolled: 'Enrolled', completed: 'Completed' }
@@ -55,7 +56,7 @@ function renderDetails(student) {
     ['Joined', date.format(new Date(student.enrolled_on))],
     ['Branch', [student.branch_name, student.branch_area].filter(Boolean).map(escapeHtml).join(' · ')],
     ['Courses', studentCourseNames(student)],
-    ['Vehicle types', [...new Set(studentCourseCodes(student).map(code => code === 'two-wheeler' ? 'Two-wheeler' : 'Four-wheeler'))].join(', ')],
+    ['Vehicle types', [...new Set(studentCourseCodes(student).map(code => code.startsWith('two-wheeler') ? 'Two-wheeler' : 'Four-wheeler'))].join(', ')],
     ['Training status', studentStatuses[student.status]],
     ['Assigned instructor', valueOr(student.instructor_name, 'Unassigned')],
     ['Student phone', valueOr(student.phone)],
@@ -93,6 +94,7 @@ function displayProofDate(value) {
 
 function renderEdit(student, branches, instructors, url, creating = false) {
   const { input, select } = recordFields(student)
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
   const instructorOptions = instructors.map(item => [item.id, escapeHtml(item.name)])
   if (student.instructor && !instructors.some(item => String(item.id) === String(student.instructor))) {
     instructorOptions.push([student.instructor, valueOr(student.instructor_name, 'Current instructor')])
@@ -106,13 +108,14 @@ function renderEdit(student, branches, instructors, url, creating = false) {
     <fieldset class="student-edit-section"><legend>Student details</legend><div class="student-edit-fields">
       ${creating ? input('Student ID', 'code', 'maxlength="32"') : ''}
       ${input('Student name', 'name', 'required maxlength="120"')}
+      ${input('Date of birth', 'birth_date', `type="date" min="0001-01-01" max="${today}"${creating ? ' required' : ''}`)}
       ${input('Parivahan application number', 'parivahan_application_number', 'maxlength="40"')}
       ${input('Joining date', 'enrolled_on', 'type="date" required')}
     </div></fieldset>
     <fieldset class="student-edit-section"><legend>Training &amp; branch</legend><div class="student-edit-fields">
       ${select('Branch', 'branch', [['', 'Choose a branch'], ...branchOptions], true)}
       ${renderCourseChoices(student.courses ?? studentCourseCodes(student))}
-      ${input('Total classes planned', 'planned_classes', 'type="number" min="1" max="32767" placeholder="Not set"')}
+      <p>Set planned classes for each course in Attendance - Student training progress.</p>
       ${select('Training status', 'status', Object.entries(studentStatuses))}
       ${select('Assigned instructor', 'instructor', [['', 'Unassigned'], ...instructorOptions])}
     </div></fieldset>
@@ -167,10 +170,10 @@ export async function renderStudentDialog(filters, api, branches, selected, issu
 export function readStudentFields(fields) {
   const data = {}
   if (fields.has('courses_present') || fields.has('courses')) data.courses = fields.getAll('courses')
-  for (const key of ['code', 'name', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'payment', 'total_fee', 'amount_paid']) {
+  for (const key of ['code', 'name', 'birth_date', 'parivahan_application_number', 'enrolled_on', 'branch', 'course', 'status', 'planned_classes', 'instructor', 'phone', 'guardian_name', 'guardian_phone', 'emergency_contact_name', 'emergency_contact_phone', 'emergency_contact_relationship', 'payment', 'total_fee', 'amount_paid']) {
     if (fields.has(key)) data[key] = fields.get(key)
   }
-  for (const key of ['instructor', 'total_fee', 'amount_paid', 'planned_classes']) {
+  for (const key of ['birth_date', 'instructor', 'total_fee', 'amount_paid', 'planned_classes']) {
     if (data[key] === '') data[key] = null
   }
   return data

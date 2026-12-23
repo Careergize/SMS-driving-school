@@ -85,10 +85,17 @@ function renderTraining(rows, url) {
       if (!plan) return ''
       const display = value => value == null ? 'Not set' : count(value)
       return `<article class="instructor-card attendance-training-card"><div class="instructor-card-heading"><div><h3>${escapeHtml(row.name)}</h3><p>${escapeHtml(row.code)}</p></div></div>
-        <dl class="training-class-totals"><div><dt>Planned</dt><dd>${display(plan.planned)}</dd></div><div><dt>Completed</dt><dd>${display(plan.completed)}</dd></div><div><dt>Remaining</dt><dd>${display(plan.remaining)}</dd></div></dl>
-        ${plan.progress != null ? `<label class="training-progress-label" for="training-progress-${row.id}">Course progress <strong>${plan.progress}%</strong></label><progress id="training-progress-${row.id}" value="${plan.progress}" max="100">${plan.progress}%</progress>` : '<p class="attendance-training-note">Set planned classes to track the remaining balance.</p>'}
-        <div class="training-class-notes"><span>${count(plan.upcoming)} upcoming / in progress</span><span>${count(plan.absent)} absent classes</span><span>${count(plan.awaiting_mark)} awaiting attendance</span></div>
-        <details class="training-plan-editor"><summary>Edit planned classes</summary><form method="post" action="${url}&amp;action=training-plan"><input type="hidden" name="person" value="${row.id}"><label for="planned-${row.id}">Total classes planned</label><div><input id="planned-${row.id}" type="number" name="planned_classes" min="1" max="32767" step="1" value="${plan.planned ?? ''}" placeholder="Not set"><button type="submit">Save plan</button></div><small>Leave blank if the training plan is not decided yet.</small></form></details>
+        <p>All courses: ${display(plan.planned)} planned · ${display(plan.completed)} completed</p>
+        ${(plan.courses?.length ? plan.courses : [plan]).map(part => `<section>
+          ${part.label ? `<h4>${escapeHtml(part.label)}</h4>` : ''}
+          <dl class="training-class-totals"><div><dt>Planned</dt><dd>${display(part.planned)}</dd></div><div><dt>Completed</dt><dd>${display(part.completed)}</dd></div><div><dt>Remaining</dt><dd>${display(part.remaining)}</dd></div></dl>
+          ${part.progress != null ? `<progress aria-label="${escapeHtml(part.label || 'Course')} progress" value="${part.progress}" max="100">${part.progress}%</progress>` : ''}
+          <div class="training-class-notes"><span>${count(part.upcoming)} upcoming / in progress</span><span>${count(part.absent)} absent classes</span><span>${count(part.awaiting_mark)} awaiting attendance</span></div>
+        </section>`).join('')}
+        ${plan.unassigned && ['completed', 'upcoming', 'absent', 'awaiting_mark'].some(key => plan.unassigned[key] > 0) ? `<p class="attendance-training-note">Course not identified: ${count(plan.unassigned.completed)} completed, ${count(plan.unassigned.upcoming)} upcoming, ${count(plan.unassigned.absent)} absent, ${count(plan.unassigned.awaiting_mark)} awaiting attendance. Included only in overall totals. Assign a matching vehicle to identify the course.</p>` : ''}
+        <details class="training-plan-editor"><summary>Edit planned classes</summary><form method="post" action="${url}&amp;action=training-plan"><input type="hidden" name="person" value="${row.id}">
+        ${(plan.courses?.length ? plan.courses : [plan]).map(part => `<label>${escapeHtml(part.label || 'Total classes planned')}<input type="number" name="${part.course ? `course_plan:${escapeHtml(part.course)}` : 'planned_classes'}" min="1" max="32767" step="1" value="${part.planned ?? ''}" placeholder="${part.course?.startsWith('two-wheeler') ? 'e.g. 10' : 'e.g. 20'}"></label>`).join('')}
+        <button type="submit">Save plan</button><small>Set classes separately for each course. Leave blank if not decided.</small></form></details>
       </article>`
     }).join('') || '<p class="crm-card">No students match this branch and date selection.</p>'}</div>
   </section>`

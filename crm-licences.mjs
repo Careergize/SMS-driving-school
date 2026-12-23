@@ -3,7 +3,7 @@ import { escapeHtml } from './backend-api.mjs'
 const base = '/dashboard?tab=licences'
 const results = { pending: 'Pending', passed: 'Passed', failed: 'Failed' }
 const practice = { 'not-started': 'Not started', 'in-progress': 'In progress', completed: 'Completed' }
-const courses = { manual: 'Manual car (4 wheeler)', automatic: 'Automatic car (4 wheeler)', 'two-wheeler': '2 wheeler', refresher: 'Refresher' }
+const courses = { manual: 'Manual car (4 wheeler)', automatic: 'Automatic car (4 wheeler)', 'two-wheeler': 'Two-wheeler (gear type not recorded)', 'two-wheeler-gear': 'Two-wheeler with gear', 'two-wheeler-auto': 'Two-wheeler without gear', refresher: 'Refresher' }
 const documentLabels = { ll: 'Learner’s licence', dl: 'Driving licence', supporting: 'Supporting document' }
 const format = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
 const text = value => escapeHtml(value || '—')

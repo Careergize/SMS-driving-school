@@ -849,7 +849,7 @@ export async function handlePortal(pathname, request, response) {
         if (attendance) {
           await api('/api/attendance/', {
             method: 'POST',
-            data: filters.get('action') === 'training-plan' ? { action: 'training-plan', person: fields.get('person'), planned_classes: fields.get('planned_classes') || null } : { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
+            data: filters.get('action') === 'training-plan' ? { action: 'training-plan', person: fields.get('person'), ...(fields.has('planned_classes') ? { planned_classes: fields.get('planned_classes') || null } : { course_plans: Object.fromEntries([...fields.entries()].filter(([key]) => key.startsWith('course_plan:')).map(([key, value]) => [key.slice(12), value || null])) }) } : { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
           })
           redirect(response, attendanceUrl(attendance, filters.get('branch')))
           return true

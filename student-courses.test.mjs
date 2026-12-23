@@ -35,6 +35,19 @@ test('student edits preselect every course and profile cards display all assigne
   assert.match(directory, /Manual car, Two-wheeler/)
 })
 
+test('new student form requires birth date and offers separate geared and gearless two-wheeler checkboxes', async () => {
+  const dialog = await renderStudentDialog(new URLSearchParams('tab=students&action=add'), api, [{ id: 'one', label: 'School' }])
+  assert.match(dialog, /name="birth_date"[^>]*type="date"[^>]*max="\d{4}-\d{2}-\d{2}" required/)
+  assert.match(dialog, /name="courses" value="two-wheeler-gear"/)
+  assert.match(dialog, /name="courses" value="two-wheeler-auto"/)
+  assert.doesNotMatch(dialog, /name="courses" value="two-wheeler"/)
+  assert.match(dialog, /Two-wheeler with gear/)
+  assert.match(dialog, /Two-wheeler without gear/)
+  const fields = new URLSearchParams('birth_date=1994-07-26&courses_present=true&courses=manual&courses=two-wheeler-gear&courses=two-wheeler-auto')
+  assert.deepEqual(readStudentFields(fields).courses, ['manual', 'two-wheeler-gear', 'two-wheeler-auto'])
+  assert.equal(readStudentFields(fields).birth_date, '1994-07-26')
+})
+
 test('student edits and registration approval forward all selected course assignments', async () => {
   process.env.SMS_SESSION_SECRET = 'multi-course-test-secret-of-at-least-32-characters'
   process.env.SMS_PUBLIC_ORIGIN = 'https://www.smsdrivingschools.com'

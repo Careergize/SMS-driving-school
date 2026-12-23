@@ -2,6 +2,8 @@
 
 React and Tailwind CSS website.
 
+**Students → Add student** includes a required Date of birth field; the date can also be corrected when editing a student and cannot be in the future. Two-wheeler course checkboxes distinguish **With gear** and **Without gear**. Existing unclassified two-wheeler enrolments remain intact until staff choose a gear option. Both variants work with two-wheeler lesson vehicles and can be selected alongside car courses.
+
 **Student keys → Issue code via WhatsApp** first shows the newly issued code, then offers **Open WhatsApp with access code**. This uses a normal user-clicked link rather than a cross-origin redirect after a form POST, which browsers may block under the portal's form policy. WhatsApp opens a prepared message with the login link; staff check the recipient and tap Send. The code remains available on the result page if the app handoff fails. No code is issued again when the sharing link is retried.
 
 In **Finance → Manage payment**, managers can expand **Edit payment details** to correct the total fee and cumulative amount paid. Each submitted proof has **Edit receipt details** for its amount, payment method and receipt/transaction reference. Editing proof details preserves the original uploaded image and does not credit the student balance; verified collections are updated separately through the fee totals form.
@@ -123,3 +125,5 @@ For general questions and additional phrasing, run a local Ollama model and set 
 The Branches dashboard supports adding and editing addresses, phone and WhatsApp numbers, Google Maps search locations, contact-via notes, and active status. Branch codes stay fixed. Apply backend migrations with `python manage.py migrate` before deploying this UI. The contact import fills missing values for matching branch names and adds missing website locations without changing existing branch codes or related records. Review legacy locations in the dashboard and mark unused branches inactive.
 
 The website loads active branches from `/api/branches/public/` through the Node proxy. Bundled website contacts remain the offline fallback. Manacaud still requires a confirmed address.
+
+Attendance training progress supports a separate editable planned-class count for each enrolled course (for example, 10 geared two-wheeler and 20 manual-car classes). Overall planned classes are their sum when every course has a plan. Existing combined plans stay visible until staff split them. Lessons use their reserved vehicle to identify a matching course; ambiguous or unallocated lessons remain visible in overall totals and an unidentified-course notice. Daily attendance alone does not count as a completed class.

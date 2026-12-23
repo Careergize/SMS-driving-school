@@ -4,7 +4,7 @@ const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', curre
 const sum = (rows, field) => rows.reduce((total, row) => total + Math.round(Number(row[field] ?? 0) * 100), 0) / 100
 const localDay = value => value ? new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date(value)) : ''
 const monthName = value => new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
-const courses = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', refresher: 'Refresher' }
+const courses = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler (gear type not recorded)', 'two-wheeler-gear': 'Two-wheeler with gear', 'two-wheeler-auto': 'Two-wheeler without gear', refresher: 'Refresher' }
 
 export function buildReport(data, branches, selected, period, today) {
   const months = Array.from({ length: Number(period) }, (_, index) => {
