@@ -2,7 +2,7 @@ import { renderReports } from './crm-reports.mjs'
 import { renderUsers } from './crm-users.mjs'
 import { renderMessages } from './crm-messages.mjs'
 import { renderWinners } from './crm-winners.mjs'
-import { renderFinance } from './crm-finance.mjs'
+import { renderReceptionFinance, renderFinance } from './crm-finance.mjs'
 import { renderPayments } from './crm-payments.mjs'
 import { readFileSync } from 'node:fs'
 import { lessonDate, renderDrivingLessons } from './crm-calendar.mjs'
@@ -234,7 +234,9 @@ export async function renderDashboard(filters, api, username, issue) {
   const roleApi = (path, options) => api(path, options)
   roleApi.role = role
   let html
-  if (role === 'reception' && (!filters.get('tab') || filters.get('tab') === 'overview')) {
+  if (role === 'reception' && filters.get('tab') === 'finance') {
+    html = dashboardShell(renderReceptionFinance(await api('/api/auth/finance/')), 'finance', '', username)
+  } else if (role === 'reception' && (!filters.get('tab') || filters.get('tab') === 'overview')) {
     const [students, instructors, branches, enquiries] = await Promise.all(['/api/students/', '/api/instructors/', '/api/branches/', '/api/enquiries/'].map(path => api(path)))
     const cards = [
       ['Students', students.length, 'students', 'Student enrolments', 'View students', '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>'],

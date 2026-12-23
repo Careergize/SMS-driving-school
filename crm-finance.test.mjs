@@ -30,9 +30,26 @@ test('finance combines branch financial records without treating missing balance
   assert.equal(studentListUrl(new URLSearchParams('tab=finance&branch=one&student=1&action=edit')), '/dashboard?tab=finance&branch=one')
 })
 
-test('finance remains restricted to managers including payment edits', () => {
+test('reception finance is read only and instructor finance remains blocked', () => {
   for (const role of ['reception', 'instructor']) {
-    assert.equal(canAccessDashboard(role, new URLSearchParams('tab=finance')), false)
+    assert.equal(canAccessDashboard(role, new URLSearchParams('tab=finance')), role === 'reception')
     assert.equal(canAccessDashboard(role, new URLSearchParams('tab=finance&action=edit&student=1'), 'POST'), false)
   }
+})
+
+
+test('reception finance uses server scope and has no branch switching or payment editing', async () => {
+  const calls = []
+  const api = async path => {
+    calls.push(path)
+    if (path === '/api/auth/me/') return { role: 'reception' }
+    assert.equal(path, '/api/auth/finance/')
+    return { branch: { id: 'kulathoor', name: 'Kulathoor' }, students: [{ id: 1, code: 'S1', name: '<Learner>', total_fee: '10000', amount_paid: '2000' }], expenses: [{ date: '2026-12-20', vehicle: 'CAR', category: 'Fuel', cost: '1000' }] }
+  }
+  const html = await renderDashboard(new URLSearchParams('tab=finance&branch=other'), api, 'desk')
+  assert.match(html, /Finance - Kulathoor/)
+  assert.match(html, /8,000.00/)
+  assert.match(html, /&lt;Learner&gt;/)
+  assert.doesNotMatch(html, /All branches|name="branch"|Manage payment|Save payment|Manage expense|Add fuel/)
+  assert.deepEqual(calls, ['/api/auth/me/', '/api/auth/finance/'])
 })

@@ -11,10 +11,13 @@ test('Users remains manager-only and passwords are never populated in forms', as
   const api = async path => {
     if (path === '/api/auth/me/') return { role: 'manager' }
     if (path === '/api/auth/users/') return []
+    if (path === '/api/branches/') return [{code: 'kulathoor', name: 'Kulathoor'}]
     throw new Error(path)
   }
   const html = await renderDashboard(new URLSearchParams('tab=users&action=add'), api, 'admin', { message: 'Invalid password', values: { username: 'staff', password: 'never-echo-this' } })
   assert.match(html, /Create staff user/)
+  assert.match(html, /Assigned branch/)
+  assert.match(html, /value="kulathoor"/)
   assert.match(html, /name="password" required minlength="8"/)
   assert.doesNotMatch(html, /never-echo-this/)
 })
@@ -27,6 +30,7 @@ test('user management forwards account operations and requires matching password
   const record = { id: 3, username: 'teacher', first_name: '', last_name: '', email: '', staff_role: 'instructor', is_active: true }
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith('/api/auth/me/')) return Response.json({ role: 'manager' })
+    if (String(url).endsWith('/api/branches/')) return Response.json([{code: 'kulathoor', name: 'Kulathoor'}])
     assert.ok(String(url).includes('/api/auth/users/'))
     if (options.method !== 'GET') {
       writes.push({ method: options.method, data: options.body ? JSON.parse(options.body) : null })
@@ -39,7 +43,7 @@ test('user management forwards account operations and requires matching password
   const base = `http://127.0.0.1:${server.address().port}/dashboard?tab=users`
   const headers = { Cookie: `sms_staff=${sealSession({ apiToken: 'user-test-token', username: 'admin', expiry: Date.now() + 60000 })}`, Origin: process.env.SMS_PUBLIC_ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' }
   try {
-    const fields = { username: 'teacher', role: 'instructor', is_active: 'true', password: 'Private-Secret-586!', password_confirm: 'Private-Secret-586!' }
+    const fields = { username: 'teacher', role: 'instructor', branch: 'kulathoor', is_active: 'true', password: 'Private-Secret-586!', password_confirm: 'Private-Secret-586!' }
     const send = (query, values) => realFetch(base + query, { method: 'POST', headers, body: new URLSearchParams(values), redirect: 'manual' })
     const mismatch = await send('&action=add', { ...fields, password_confirm: 'different' })
     assert.equal(mismatch.status, 400)
@@ -51,6 +55,7 @@ test('user management forwards account operations and requires matching password
     assert.equal(created.status, 303)
     assert.equal(created.headers.get('location'), '/dashboard?tab=users&saved=1')
     assert.equal(writes[0].method, 'POST')
+    assert.equal(writes[0].data.branch, 'kulathoor')
     assert.equal(writes[0].data.password, fields.password)
     assert.equal(writes[0].data.password_confirm, undefined)
     assert.equal((await send('&action=password&user=3', fields)).status, 303)

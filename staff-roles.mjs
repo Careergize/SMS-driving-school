@@ -5,6 +5,7 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (role === 'manager') return true
   const tab = filters.get('tab') || 'overview'
   if (tab === 'messages') return method === 'GET' || (method === 'POST' && filters.get('action') === 'send')
+  if (role === 'reception' && tab === 'finance') return method === 'GET' && !filters.has('action') && !filters.has('assistant')
   if (filters.has('assistant') || ['reports', 'operations', 'finance', 'assistant'].includes(tab)) return false
   if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
   if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance'].includes(tab)

@@ -11,7 +11,7 @@ test('role navigation and direct actions enforce instructor and reception limits
   assert.equal(canAccessDashboard('instructor', filters('tab=bookings&action=schedule'), 'POST'), true)
   assert.equal(canAccessDashboard('instructor', filters('tab=bookings&action=update-lesson&lesson=1'), 'POST'), true)
   assert.equal(canAccessDashboard('instructor', filters('tab=bookings&action=delete-lesson&lesson=1'), 'POST'), true)
-  assert.equal(canAccessDashboard('reception', filters('tab=finance')), false)
+  assert.equal(canAccessDashboard('reception', filters('tab=finance')), true)
   assert.equal(canAccessDashboard('manager', filters('tab=finance')), true)
   const html = '<nav aria-label="Dashboard sections"><a href="/dashboard?tab=bookings">Lessons</a><a href="/dashboard?tab=students">Students</a></nav><b>Staff</b>'
   assert.doesNotMatch(roleDashboardMarkup(html, 'instructor'), />Students</)
