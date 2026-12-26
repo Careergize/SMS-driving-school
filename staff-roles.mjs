@@ -5,6 +5,7 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (role === 'manager') return true
   const tab = filters.get('tab') || 'overview'
   if (tab === 'messages') return method === 'GET' || (method === 'POST' && filters.get('action') === 'send')
+  if (role === 'reception' && tab === 'branches') return method === 'GET' && !filters.has('action')
   if (role === 'reception' && tab === 'finance') return method === 'GET' && !filters.has('action') && !filters.has('assistant')
   if (filters.has('assistant') || ['reports', 'operations', 'finance', 'assistant'].includes(tab)) return false
   if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
@@ -26,6 +27,10 @@ export function roleDashboardMarkup(html, role) {
     })
     return `<nav${attributes}>${links}</nav>`
   })
+  if (role === 'reception') {
+    html = html.replace(/<option value="">All(?: active)? branches<\/option>/g, '')
+    html = html.replace(/<a\b[^>]*href="[^"]*tab=branches[^"]*(?:&amp;|&)action=(?:add|edit|delete)[^"]*"[^>]*>[\s\S]*?<\/a>/g, '')
+  }
   if (role === 'instructor') {
     html = html.replace(/<a\b[^>]*href="[^"]*(?:&amp;|\?)action=(?:add|edit|delete)[^"]*"[^>]*>[\s\S]*?<\/a>/g, '')
   }

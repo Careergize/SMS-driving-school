@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { branchWhatsAppGroups } from '../branch-whatsapp.mjs'
 import { createRoot } from 'react-dom/client'
-import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, LogIn, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
 import { courses, extras, faqs, fees, school, services } from './content'
 import './styles.css'
 import './dricub-theme.css'
@@ -269,6 +269,7 @@ function App({ showBlog, showAbout, showRegistration }) {
             {items && <><button id={'toggle-' + id} className="nav-chevron" aria-label={label + ' options'} aria-expanded={dropdown === id} aria-controls={'menu-' + id} onClick={() => setDropdown(dropdown === id ? '' : id)}><ChevronDown size={14}/></button>
             {dropdown === id && <div id={'menu-' + id} className="dropdown">{items.map(item => <button key={item.id} onClick={() => { closeMenu(); setDetail(item) }}>{item.name}</button>)}</div>}</>}
           </div>)}
+          <a className="button nav-login" href="/login" onClick={closeMenu}><LogIn size={18} aria-hidden="true"/>Login</a>
         </nav>
         <a className="button nav-cta" href={pageLink('contact')}>Book a lesson <ArrowRight size={17}/></a>
       </div>

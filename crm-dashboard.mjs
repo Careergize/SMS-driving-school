@@ -229,8 +229,13 @@ function dashboardShell(content, tab, query, username) {
 }
 
 export async function renderDashboard(filters, api, username, issue) {
-  const { role } = await api('/api/auth/me/')
+  const { role, branch_id: assignedBranch } = await api('/api/auth/me/')
   if (!canAccessDashboard(role, filters)) throw Object.assign(new Error('Access restricted'), { status: 403 })
+  if (role === 'reception') {
+    filters = new URLSearchParams(filters)
+    if (!assignedBranch) return roleDashboardMarkup(dashboardShell('<section class="crm-intro"><h1>Branch assignment required</h1><p>Ask your manager to assign your branch under Users before opening student or branch records.</p></section>', 'overview', '', username), role)
+    filters.set('branch', assignedBranch)
+  }
   const roleApi = (path, options) => api(path, options)
   roleApi.role = role
   let html

@@ -28,6 +28,8 @@
 .button.secondary:hover { background: #fff9df; border-color: #a77c00; }
 .button svg, .hero-link svg, .text-link svg { display: none; }
 .nav-cta { padding: 14px 18px; white-space: nowrap; }
+.nav-login { padding: 12px 16px; white-space: nowrap; }
+.nav-login svg { display: block; flex-shrink: 0; }
 .hero { background-image: linear-gradient(90deg, #151515bc, #15151540 65%, #15151512), url('/hero-car.jpeg'); background-position: center, center 48%; }
 .hero-inner { min-height: clamp(510px, 43vw, 650px); padding-block: 80px 95px; }
 .hero-copy { max-width: 800px; }
@@ -122,6 +124,7 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
 @media (max-width: 1080px) {
   .navrow { min-height: 85px; }
   .nav-item > a { padding-block: 15px; }
+  .nav-login { justify-self: start; margin-top: 12px; }
 }
 @media (max-width: 767px) {
   .lesson-banner-inner { flex-direction: column; align-items: flex-start; gap: 20px; }

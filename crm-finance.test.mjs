@@ -42,7 +42,7 @@ test('reception finance uses server scope and has no branch switching or payment
   const calls = []
   const api = async path => {
     calls.push(path)
-    if (path === '/api/auth/me/') return { role: 'reception' }
+    if (path === '/api/auth/me/') return { role: 'reception', branch_id: 'kulathoor' }
     assert.equal(path, '/api/auth/finance/')
     return { branch: { id: 'kulathoor', name: 'Kulathoor' }, students: [{ id: 1, code: 'S1', name: '<Learner>', total_fee: '10000', amount_paid: '2000' }], expenses: [{ date: '2026-12-20', vehicle: 'CAR', category: 'Fuel', cost: '1000' }] }
   }

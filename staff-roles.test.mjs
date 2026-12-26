@@ -20,7 +20,7 @@ test('role navigation and direct actions enforce instructor and reception limits
 
 test('reception overview uses operational counts without requesting financial reports', async () => {
   const api = async path => {
-    if (path === '/api/auth/me/') return { role: 'reception' }
+    if (path === '/api/auth/me/') return { role: 'reception', branch_id: 'kulathoor' }
     assert.ok(['/api/students/', '/api/instructors/', '/api/branches/', '/api/enquiries/'].includes(path), path)
     return []
   }
