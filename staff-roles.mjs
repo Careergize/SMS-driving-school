@@ -5,11 +5,13 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (role === 'manager') return true
   const tab = filters.get('tab') || 'overview'
   if (tab === 'messages') return method === 'GET' || (method === 'POST' && filters.get('action') === 'send')
+  if (tab === 'staff-attendance') return method === 'GET' || (method === 'POST' && (role === 'manager' ? filters.get('action') === 'review' : filters.get('action') === 'submit'))
   if (role === 'reception' && tab === 'branches') return method === 'GET' && !filters.has('action')
   if (role === 'reception' && tab === 'finance') return method === 'GET' && !filters.has('action') && !filters.has('assistant')
   if (filters.has('assistant') || ['reports', 'operations', 'finance', 'assistant'].includes(tab)) return false
   if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
-  if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance'].includes(tab)
+  if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance', 'staff-attendance'].includes(tab)
+  if (tab === 'staff-attendance') return true
   if (!['bookings', 'vehicles', 'attendance'].includes(tab)) return false
   if (method === 'POST') return tab === 'attendance' || (tab === 'bookings' && ['mark-attendance', 'update-lesson', 'delete-lesson', 'schedule'].includes(filters.get('action')))
   return !filters.has('action')

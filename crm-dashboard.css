@@ -46,6 +46,45 @@
 .dashboard-notification > a { padding: .4rem .65rem; border: 1px solid #d7e1ef; border-radius: .45rem; color: #17477d; font-size: .76rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .dashboard-notification > a:hover { background: #edf4ff; border-color: #9bb8db; }
 .dashboard-notifications-empty { margin: 0; padding: .85rem; border-radius: .6rem; background: #f0f8f3; color: #286342; font-size: .84rem; }
+.staff-attendance-notice, .staff-attendance-self, .staff-attendance-admin { margin: 1rem 0; padding: 1.1rem 1.2rem; border: 1px solid #d5dfed; border-radius: .85rem; background: #fff; box-shadow: 0 5px 18px rgb(30 48 78 / 7%); }
+.staff-attendance-notice { display: flex; align-items: center; gap: .85rem; border-left: 4px solid #155ed0; }
+.staff-attendance-notice-attention { border-left-color: #d18a00; background: #fffdf7; }
+.staff-attendance-notice-urgent { border-left-color: #b42337; background: #fffafb; }
+.staff-attendance-notice-complete { border-left-color: #14804a; background: #f8fffb; }
+.staff-attendance-notice-icon { display: grid; place-items: center; flex: 0 0 2rem; height: 2rem; border-radius: 50%; background: #e9f1ff; color: #155ed0; font-weight: 800; }
+.staff-attendance-notice > div { min-width: 0; flex: 1; }
+.staff-attendance-notice strong { color: #13294b; font-size: .9rem; }
+.staff-attendance-notice p, .staff-attendance-section-heading p { margin: .2rem 0 0; color: #627087; font-size: .8rem; line-height: 1.5; }
+.staff-attendance-notice > a { padding: .55rem .75rem; border: 1px solid #c8d5e8; border-radius: .5rem; color: #1552a0; font-size: .78rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.staff-attendance-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .9rem; }
+.staff-attendance-section-heading h2 { margin: 0; color: #102d55; font-size: 1.12rem; }
+.staff-attendance-count { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #fff0d4; color: #825400; font-weight: 800; }
+.staff-attendance-status { display: inline-flex; padding: .35rem .6rem; border-radius: 99px; background: #f0f2f6; color: #526174; font-size: .72rem; font-weight: 800; text-transform: capitalize; }
+.staff-attendance-status.approved { background: #e8f6ef; color: #157347; }
+.staff-attendance-status.pending { background: #fff3d9; color: #8a5a08; }
+.staff-attendance-status.rejected, .staff-attendance-error { background: #fff0f1; color: #a21b34; }
+.staff-attendance-mark-form { display: grid; grid-template-columns: minmax(140px, .8fr) minmax(180px, 1fr) auto; align-items: end; gap: .75rem; }
+.staff-attendance-mark-form label, .staff-attendance-review label { display: grid; gap: .3rem; margin: 0; color: #526174; font-size: .75rem; font-weight: 700; }
+.staff-attendance-mark-form :is(input, select, textarea), .staff-attendance-review input { width: 100%; min-height: 40px; padding: .5rem .65rem; border: 1px solid #cbd5e1; border-radius: .45rem; background: #fff; color: #152139; font: inherit; font-size: .84rem; }
+.staff-attendance-mark-form button, .staff-attendance-review button { min-height: 40px; padding: .5rem .85rem; background: #155ed0; color: #fff; }
+.staff-attendance-past { margin-top: 1.2rem; }
+.staff-attendance-past-form { grid-template-columns: minmax(140px, .75fr) minmax(130px, .7fr) minmax(220px, 1.5fr) auto; }
+.staff-attendance-past-form textarea { resize: vertical; }
+.staff-attendance-history, .staff-attendance-request-list { display: grid; gap: .6rem; }
+.staff-attendance-history article, .staff-attendance-request { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .8rem .9rem; border: 1px solid #e3e8f0; border-radius: .65rem; background: #fbfcfe; }
+.staff-attendance-history article > div { display: grid; gap: .2rem; }
+.staff-attendance-history article > div span, .staff-attendance-request-info p { color: #627087; font-size: .78rem; }
+.staff-attendance-request-info h3 { margin: 0; color: #172b4d; font-size: .9rem; }
+.staff-attendance-request-info h3 span { margin-left: .35rem; color: #627087; font-size: .72rem; font-weight: 600; text-transform: capitalize; }
+.staff-attendance-request-info p { margin: .2rem 0; }
+.staff-attendance-review { display: grid; grid-template-columns: auto minmax(160px, 1fr) auto; align-items: end; gap: .5rem; }
+.staff-attendance-review .staff-attendance-reject { background: #b42337; }
+.staff-attendance-reason, .staff-attendance-rejection { color: #526174 !important; }
+.staff-attendance-rejection { grid-column: 1 / -1; margin: 0; font-size: .77rem; }
+.staff-attendance-empty, .staff-attendance-success, .staff-attendance-error { margin: 0; padding: .75rem .9rem; border-radius: .55rem; font-size: .84rem; }
+.staff-attendance-empty { background: #f7f9fc; color: #627087; }
+.staff-attendance-success { background: #eaf7ef; color: #17623c; }
+.staff-attendance-error { margin: 1rem 0; }
 .crm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
 .crm-kpis > a.crm-kpi { color: #172b4d; text-decoration: none; }
 .crm-kpis > a.crm-kpi:hover { border-color: #155ed0; }
@@ -69,6 +108,7 @@
 @media (max-width: 1100px) { .student-directory .student-directory-summary > div { flex-direction: column; align-items: start; gap: 6px; } .student-directory-filters { flex-wrap: wrap; } .student-directory-filters > div:first-of-type { flex-basis: 100%; } }
 @media (max-width: 650px) { .student-directory .student-directory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; } .student-directory .student-directory-summary > div:nth-child(3) { border-left: 0; } .student-directory-filters > div:nth-of-type(3) { flex: 1; } .student-directory-filters select { min-width: 125px; } }
 @media (max-width: 600px) { .dashboard-notifications { padding: .9rem; } .dashboard-notification { grid-template-columns: 1.8rem minmax(0, 1fr); } .dashboard-notification > a { grid-column: 2; justify-self: start; } }
+@media (max-width: 720px) { .staff-attendance-notice { align-items: flex-start; flex-wrap: wrap; } .staff-attendance-notice > a { margin-left: 2.85rem; } .staff-attendance-mark-form, .staff-attendance-past-form, .staff-attendance-review { grid-template-columns: minmax(0, 1fr); } .staff-attendance-request { grid-template-columns: minmax(0, 1fr); } .staff-attendance-history article { grid-template-columns: minmax(0, 1fr) auto; } }
 .message-compose-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; margin-bottom: 30px; }
 .message-compose, .message-guide { padding: 26px; }
 .message-compose h2, .message-guide h2 { margin: 0 0 10px; font-size: 21px; color: #172b4d; }

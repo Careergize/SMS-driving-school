@@ -14,6 +14,7 @@ import { renderBranches } from './crm-branches.mjs'
 import { instructorListUrl, instructorStatuses, renderInstructorDialog } from './crm-instructors.mjs'
 import { studentCourseNames, renderCourseChoices, renderStudentDialog, studentListUrl, studentStatuses, studentPaymentStatus, studentPaymentLabel } from './crm-students.mjs'
 import { canAccessDashboard, roleDashboardMarkup } from './staff-roles.mjs'
+import { renderStaffAttendance, renderStaffAttendanceNotice } from './crm-staff-attendance.mjs'
 
 export const dashboardStyles = readFileSync(new URL('./crm-dashboard.css', import.meta.url), 'utf8')
 
@@ -81,13 +82,15 @@ function pendingRegistration({ message, status }) {
 }
 
 async function renderImportantNotifications(api) {
-  const [expiryResult, enquiryResult] = await Promise.allSettled([
+  const [expiryResult, enquiryResult, staffResult] = await Promise.allSettled([
     api('/api/vehicles/expiries/'),
     api('/api/enquiries/'),
+    api('/api/staff-attendance/'),
   ])
   const expiry = expiryResult.status === 'fulfilled' ? expiryResult.value : null
   const enquiries = enquiryResult.status === 'fulfilled' ? enquiryResult.value : []
   const pending = enquiries.filter(pendingRegistration)
+  const pendingStaff = staffResult.status === 'fulfilled' ? (staffResult.value.pending ?? []) : []
   const notifications = []
   if (pending.length) notifications.push({
     level: 'attention', title: `${count(pending.length)} registration${pending.length === 1 ? '' : 's'} awaiting approval`,
@@ -107,6 +110,11 @@ async function renderImportantNotifications(api) {
   if (!expiry && expiryResult.status === 'rejected') notifications.push({
     level: 'attention', title: 'Vehicle expiry alerts are unavailable',
     detail: 'Open the vehicle list to review document dates.', href: '/dashboard?tab=vehicles', label: 'Open vehicles',
+  })
+  if (pendingStaff.length) notifications.push({
+    level: 'attention', title: `${pendingStaff.length} staff attendance request${pendingStaff.length === 1 ? '' : 's'} need approval`,
+    detail: 'Staff are waiting for a decision on previous day attendance.',
+    href: '/dashboard?tab=staff-attendance', label: 'Review requests',
   })
   return `<section class="dashboard-notifications" aria-labelledby="dashboard-notifications-title">
     <header class="dashboard-notifications-heading"><div><span class="dashboard-notifications-eyebrow">NEEDS ATTENTION</span><h2 id="dashboard-notifications-title">Important notifications</h2><p>Items that may need action from your team.</p></div>
@@ -238,6 +246,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="${bookings}"${active('bookings')}><span aria-hidden="true">▤</span> Driving Lessons</a>
         <a href="/dashboard?tab=vehicles${query ? `&amp;${query}` : ''}"${active('vehicles')}><span aria-hidden="true">▰</span> Vehicles</a>
         <a href="/dashboard?tab=attendance${query ? `&amp;${query}` : ''}"${active('attendance')}><span aria-hidden="true">✓</span> Attendance</a>
+        <a href="/dashboard?tab=staff-attendance"${active('staff-attendance')}><span aria-hidden="true">◷</span> Attendance &amp; notifications</a>
         <a href="/dashboard?tab=students${query ? `&amp;${query}` : ''}"${active('students')}><span aria-hidden="true">♧</span> Students</a>
         <a href="/dashboard?tab=finance${query ? `&amp;${query}` : ''}"${active('finance')}><span aria-hidden="true">₹</span> Finance</a>
         <a href="/dashboard?tab=instructors${query ? `&amp;${query}` : ''}"${active('instructors')}><span aria-hidden="true">♙</span> Instructors</a>
@@ -277,6 +286,10 @@ export async function renderDashboard(filters, api, username, issue) {
   const roleApi = (path, options) => api(path, options)
   roleApi.role = role
   let html
+  if (filters.get('tab') === 'staff-attendance') {
+    const data = await api('/api/staff-attendance/')
+    return roleDashboardMarkup(dashboardShell(renderStaffAttendance(data, role, issue), 'staff-attendance', '', username), role)
+  }
   if (role === 'reception' && filters.get('tab') === 'finance') {
     html = dashboardShell(renderReceptionFinance(await api('/api/auth/finance/')), 'finance', '', username)
   } else if (role === 'reception' && (!filters.get('tab') || filters.get('tab') === 'overview')) {
@@ -298,6 +311,12 @@ export async function renderDashboard(filters, api, username, issue) {
     html = html.replace(/<fieldset class="student-edit-section"><legend>Fees &amp; payment<\/legend>[\s\S]*?<\/fieldset>/g, '')
       .replace(/<section class="student-detail-section(?: student-payment-proofs)?"><h3>(?:Fees &amp; payment|Fee payment screenshots)<\/h3>[\s\S]*?<\/section>/g, '')
       .replace(/<div><dt>Payment status<\/dt>[\s\S]*?<\/div>/g, '')
+  }
+  if (role === 'reception' || role === 'instructor') {
+    const data = await api('/api/staff-attendance/')
+    const notice = renderStaffAttendanceNotice(data, role)
+    if (notice) html = html.includes('<section') ? html.replace('<section', `${notice}<section`)
+      : html.replace('<main class="crm-main" id="overview">', `<main class="crm-main" id="overview">${notice}`)
   }
   return roleDashboardMarkup(html, role)
 }

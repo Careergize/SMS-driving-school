@@ -523,6 +523,7 @@ export async function handlePortal(pathname, request, response) {
 
     const filters = new URL(request.url, 'http://localhost').searchParams
     const tab = filters.get('tab')
+    const staffAttendanceAction = request.method === 'POST' && pathname === '/dashboard' && tab === 'staff-attendance' && ['submit', 'review'].includes(filters.get('action')) ? filters.get('action') : null
     const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
     const winner = pathname === '/dashboard' && tab === 'winners' ? winnerAction(filters) : null
     const studentMessage = pathname === '/dashboard' && tab === 'messages' && filters.get('action') === 'send'
@@ -542,11 +543,11 @@ export async function handlePortal(pathname, request, response) {
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
     const paymentProof = target?.action === 'edit' && ['payments', 'finance'].includes(tab) && /^[1-9]\d{0,17}$/.test(filters.get('proof') ?? '') ? filters.get('proof') : null
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
+    if (pathname === '/dashboard' && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && !staffAttendanceAction && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
-    if ((winner || studentMessage || staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId) && !session) {
+    if ((winner || studentMessage || staffUser || enquiryId || target || attendance || vehicle || assistant || approvalId || scheduleLesson || markLesson || licenceId || staffAttendanceAction) && !session) {
       redirect(response, '/login')
       return true
     }
@@ -571,6 +572,23 @@ export async function handlePortal(pathname, request, response) {
         : new URLSearchParams(body.toString('utf8'))
     } catch {
       response.writeHead(400).end()
+      return true
+    }
+
+    if (staffAttendanceAction) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const data = staffAttendanceAction === 'submit'
+        ? { date: fields.get('date'), kind: fields.get('kind'), reason: fields.get('reason') || '' }
+        : { action: fields.get('decision'), id: fields.get('id'), reason: fields.get('reason') || '' }
+      try {
+        await api('/api/staff-attendance/', { method: 'POST', data })
+        redirect(response, '/dashboard?tab=staff-attendance&saved=1')
+      } catch (error) {
+        if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not update staff attendance.'
+        try { sendPage(response, error.status || 503, page('Attendance & notifications', await renderDashboard(filters, api, session.username, { message }), true)) }
+        catch { sendPage(response, 503, page('Attendance unavailable', '<main class="panel"><h1>Could not update attendance</h1><a href="/dashboard?tab=staff-attendance">Return to attendance</a></main>')) }
+      }
       return true
     }
 
