@@ -205,7 +205,7 @@ function signIn(error = '') {
 function sendPage(response, status, html) {
   const widget = html.includes('src="/assistant-widget.mjs"')
   const hazardPractice = html.includes('src="/hazard-practice.mjs"')
-  const scripts = hazardPractice ? "script-src 'self' https://www.youtube.com https://s.ytimg.com; " : widget || html.includes('src="/student-dialog.mjs"') || html.includes('src="/learner-test.mjs"') ? "script-src 'self'; " : ''
+  const scripts = hazardPractice ? "script-src 'self' https://www.youtube.com https://s.ytimg.com; " : widget || html.includes('src="/student-dialog.mjs"') || html.includes('src="/learner-test.mjs"') || html.includes('src="/payroll-ui.js"') ? "script-src 'self'; " : ''
   const connections = widget ? "connect-src 'self'; " : ''
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
