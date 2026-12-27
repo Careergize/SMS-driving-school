@@ -30,8 +30,8 @@
 .crm-section-title h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .crm-section-title span { text-align: right; font-size: .76rem; color: var(--muted); }
 .dashboard-notifications { margin: 1.25rem 0 1.5rem; padding: 1.25rem; border: 1px solid #c6d2e2; border-left: 4px solid #155ed0; border-radius: .9rem; background: #fff; box-shadow: 0 8px 24px rgb(30 48 78 / 12%); }
-.dashboard-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; }
-.dashboard-notifications-heading h2 { margin: .2rem 0; color: #102d55; font-size: 1.18rem; }
+.dashboard-notifications > .dashboard-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .85rem; padding: .2rem 0 .9rem; border-bottom: 1px solid #e3e8f0; border-radius: 0; background: #fff; color: #152139; }
+.dashboard-notifications > .dashboard-notifications-heading h2 { margin: .2rem 0; color: #102d55; font-size: 1.18rem; }
 .dashboard-notifications-heading p { margin: 0; color: #64748b; font-size: .84rem; }
 .dashboard-notifications-eyebrow { color: #89600d; font-size: .65rem; font-weight: 800; letter-spacing: .12em; }
 .dashboard-notifications-count { display: grid; place-items: center; flex: 0 0 2.3rem; height: 2.3rem; border-radius: 50%; background: #ffe9b8; color: #805500; font-size: .9rem; font-weight: 800; }
