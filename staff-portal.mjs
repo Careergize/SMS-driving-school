@@ -48,17 +48,30 @@ function page(title, content, isDashboard = false, isLogin = false) {
     .error { color: #941327; background: #fff0f2; padding: .75rem; border-radius: .35rem; }
     .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
-    .form14-page { max-width: 58rem; margin-block: 1.5rem; }
-    .form14-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-    .form14-table th, .form14-table td { border: 1px solid #8793a2; padding: .7rem .8rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-    .form14-table th { width: 42%; background: #f1f4f8; }
+    .form14-page { max-width: 58rem; margin-block: 1.5rem; color: #111; background: #fff; border-color: #b9b9b9; font-family: Arial, sans-serif; }
+    .form14-school-header { display: grid; grid-template-columns: 9rem 1fr; align-items: center; gap: 1rem; text-align: center; }
+    .form14-school-header img { width: 8.5rem; height: 6rem; object-fit: contain; }
+    .form14-school-name { margin: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); font-weight: 700; }
+    .form14-school-subtitle { margin: .15rem 0; color: #111; font-size: clamp(.75rem, 2vw, 1.05rem); font-weight: 700; }
+    .form14-heading { margin: .5rem 0 0; text-align: center; }
+    .form14-heading h1 { margin: .25rem 0; font-size: 1.55rem; }
+    .form14-heading p, .form14-description { margin: .2rem 0; color: #111; font-weight: 700; }
+    .form14-description { margin-top: .9rem; text-align: center; font-size: .9rem; }
+    .form14-register { display: grid; grid-template-columns: minmax(0, 1fr) 7.5rem; gap: .8rem; margin-top: .8rem; align-items: start; }
+    .form14-year { margin: 0 0 .6rem; }
+    .form14-top-fields > div { min-height: 2.15rem; }
+    .form14-photo-box { height: 8rem; border: 1px solid #111; }
+    .form14-table { width: 100%; border-collapse: collapse; margin-top: .25rem; }
+    .form14-table th, .form14-table td { border: 1px solid #111; padding: .48rem .65rem; text-align: left; vertical-align: middle; overflow-wrap: anywhere; font-size: .92rem; font-weight: 400; }
+    .form14-table th { width: 52%; background: #fff; }
     .form14-empty { color: #7b8490; font-style: italic; }
     .form14-signature { display: block; min-height: 2.5rem; color: #7b8490; font-style: italic; }
-    .form14-note { padding: .75rem; background: #f5f7fa; border-radius: .35rem; }
+    .form14-note { padding: .6rem .7rem; background: #f5f5f5; color: #222; }
     .form14-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-top: 1.25rem; }
     .form14-download { display: inline-block; padding: .75rem 1rem; border-radius: .35rem; background: #a3152b; color: #fff; font-weight: 700; text-decoration: none; }
     .form14-download:hover { background: #821023; }
-    @media print { body { background: #fff; } .form14-page { width: 100%; margin: 0; padding: 0; border: 0; } .form14-actions { display: none; } }
+    @media (max-width: 540px) { .form14-school-header { grid-template-columns: 5rem 1fr; gap: .35rem; } .form14-school-header img { width: 4.8rem; height: 4rem; } .form14-register { grid-template-columns: minmax(0, 1fr) 5.5rem; } .form14-table th, .form14-table td { padding: .38rem; font-size: .82rem; } }
+    @media print { @page { size: A4; margin: 10mm; } body { background: #fff; } .form14-page { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; } .form14-actions { display: none; } .form14-table th, .form14-table td { border-color: #000; } }
     ul { padding-left: 1.25rem; margin-bottom: 0; }
     li + li { margin-top: .4rem; }
     ${isDashboard ? dashboardStyles : ''}
@@ -80,24 +93,29 @@ function renderForm14Preview(row) {
   const testPassed = record.dl_result === 'passed' ? record.dl_test_date : ''
   const drivingLicence = [record.dl_number, record.dl_issue_date ? String(record.dl_issue_date).slice(0, 10).split('-').reverse().join('/') : '', record.office].filter(Boolean).join(' · ')
   const fields = [
-    ['1. Enrolment Number', value(row.code)], ['2. Name of the trainee', value(row.name)],
     ['3. Son / Wife / Daughter of', value(record.form14_parent_name || row.guardian_name)],
-    ['4. Permanent address', value(row.address)], ['5. Date of birth', formDate(row.birth_date)],
-    ['6. Class of vehicles trained', value(row.course_label)],
-    ['7. Date of enrolment', formDate(record.admission_date || row.enrolled_on)],
-    ['8. Learner’s licence number and expiry', value(ll)],
-    ['9. Course completion date', formDate(record.practice_completed_on)],
-    ['10. Date passed driving test', formDate(testPassed)],
-    ['11. Driving licence number, issue date and licensing authority', value(drivingLicence)],
+    ['4. Address:<br>(a) Permanent address', value(row.address)], ['5. Date of Birth', formDate(row.birth_date)],
+    ['6. Class of vehicles for which training imparted', value(row.course_label)],
+    ['7. Date of Enrolment', formDate(record.admission_date || row.enrolled_on)],
+    ['8. Learner’s licence number &amp; date of its expiry', value(ll)],
+    ['9. Date of Completion of the course', formDate(record.practice_completed_on)],
+    ['10. Date of passing the test of competence to drive', formDate(testPassed)],
+    ['11. Driving Licence number and date of issue and the licensing authority which issued the licence', value(drivingLicence)],
     ['12. Remarks', value(record.remarks)],
-    ['13. Signature of licence holder / instructor', '<span class="form14-signature">Sign on printed copy</span>'],
+    ['13. Signature of the licence holder / instructor', '<span class="form14-signature"></span>'],
   ]
   return `<main class="panel form14-page">
-    <p class="label">SMS Driving School · Form 14</p><h1>Register of trainee enrolment</h1>
-    <p>[See rule 27(a)] · Review the student details below, then download the filled form as a PDF.</p>
-    <p><strong>Register year:</strong> ${escapeHtml(String(row.enrolled_on || '').slice(0, 4) || 'Not recorded')}</p>
+    <div class="form14-school-header"><img src="/sms-logo.jpg" alt="SMS Motor Driving School logo"><div>
+      <p class="form14-school-name">SMS DRIVING SCHOOL</p><p class="form14-school-subtitle">RECOGNISED BY GOVERNMENT</p>
+      <p class="form14-school-subtitle">VANCHIYOOR-PATTOOR ROAD, TRIVANDRUM - 695035</p><p class="form14-school-subtitle">PH: 9846024345, 9495564345</p>
+    </div></div>
+    <div class="form14-heading"><h1>FORM 14</h1><p>1[See rule 27 (a)]</p></div>
+    <p class="form14-description">REGISTER SHOWING THE ENROLMENT OF TRAINEE(S) IN THE DRIVING SCHOOL ESTABLISHMENTS.</p>
+    <div class="form14-register"><div><p class="form14-year">Register for the year ${escapeHtml(String(row.enrolled_on || '').slice(0, 4) || '....................')}</p>
+      <div class="form14-top-fields"><div>1. Enrolment Number: ${value(row.code)}</div><div>2. Name of the trainee with his / her photograph: ${value(row.name)}</div></div>
+    </div><div class="form14-photo-box" aria-label="Student photograph area"></div></div>
     <table class="form14-table"><tbody>${fields.map(([name, item]) => `<tr><th scope="row">${name}</th><td>${item}</td></tr>`).join('')}</tbody></table>
-    <p class="form14-note">Student photograph and signatures are added to the printed copy.</p>
+    <p class="form14-note">Add the trainee photograph in the outlined box and complete the signatures on the printed copy.</p>
     <div class="form14-actions"><a class="form14-download" href="/licence-form14/${row.id}/download">Download Form 14 PDF</a><a href="/dashboard?tab=licences&amp;student=${row.id}">Edit student licence details</a><a href="/dashboard?tab=licences">Back to Licence &amp; RTO</a></div>
   </main>`
 }
