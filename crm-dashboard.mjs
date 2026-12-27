@@ -381,5 +381,6 @@ async function renderDashboardContent(filters, api, username, issue) {
   }
   const reportContent = await renderReports(filters, api, branches, selected)
   const notifications = api.role === 'manager' && (!tab || tab === 'overview') ? await renderImportantNotifications(api) : ''
-  return dashboardShell(notifications + reportContent, ['reports', 'operations'].includes(tab) ? 'reports' : 'overview', query, username)
+  const overviewContent = notifications ? reportContent.replace('</section>', `</section>${notifications}`) : reportContent
+  return dashboardShell(overviewContent, ['reports', 'operations'].includes(tab) ? 'reports' : 'overview', query, username)
 }
