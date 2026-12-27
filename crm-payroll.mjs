@@ -1,4 +1,5 @@
 import { escapeHtml as e } from './backend-api.mjs'
+import { defaultPaymentPeriod } from './public/payroll-ui.js'
 
 const money = v => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(v || 0))
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
@@ -7,6 +8,8 @@ const dateLabel = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
   ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '–'
 
 export async function renderPayroll(filters, api, branches, selected, issue) {
+  const paymentDate = today()
+  const [periodStart, periodEnd] = defaultPaymentPeriod(paymentDate)
   const data = await api('/api/payroll/' + (selected ? '?branch=' + encodeURIComponent(selected.id) : ''))
   const branchOptions = id => branches.map(b => `<option value="${e(b.id)}"${b.id === id ? ' selected' : ''}>${e(b.label)}</option>`).join('')
   const available = [...data.available.instructors.map(x => ({...x, type:'instructor'})), ...data.available.reception.map(x => ({...x, type:'reception'}))]
@@ -27,10 +30,10 @@ export async function renderPayroll(filters, api, branches, selected, issue) {
       <form class="payroll-fields" data-payroll-payment method="post" action="/dashboard?tab=payroll"><input type="hidden" name="action" value="payment">
       <label>Staff member<select name="profile" required><option value="">Select staff</option>${active.map(p => `<option value="${p.id}" data-frequency="${e(p.frequency)}">${e(p.name)} · ${e(frequencyLabel(p.frequency))}</option>`).join('')}</select></label>
       <label>Amount paid (₹)<input name="amount" type="number" min=".01" step=".01" required></label>
-      <label>Payment date<input name="paid_on" type="date" value="${today()}" required><small>The day money was paid.</small></label>
-      <fieldset class="payroll-period"><legend>Dates covered by this payment</legend><p>For example, December salary covers 1–31 December even if paid in January. For a daily payment, use the same date in both fields.</p>
-      <div class="payroll-period-fields"><label>First day covered<input name="period_start" type="date" required></label><label>Last day covered<input name="period_end" type="date" required></label></div>
-      <small data-period-help>Choose a staff member to suggest dates. You can edit them.</small></fieldset>
+      <label>Payment date<input name="paid_on" type="date" value="${paymentDate}" required><small>The day money was paid.</small></label>
+      <fieldset class="payroll-period"><legend>Dates covered by this payment</legend><p>Automatically set to the full month of the payment date. Change these for daily, weekly or previous-month payments.</p>
+      <div class="payroll-period-fields"><label>First day covered<input name="period_start" type="date" value="${periodStart}" required></label><label>Last day covered<input name="period_end" type="date" value="${periodEnd}" required></label></div>
+      <small data-period-help>Defaults to the first and last day of the payment month.</small></fieldset>
       <label>Reference (optional)<input name="reference" maxlength="160" placeholder="Receipt or transaction number"></label><label>Notes (optional)<input name="notes" placeholder="Payment notes"></label><div class="payroll-actions"><button ${active.length ? '' : 'disabled'}>Record payment</button></div></form>
     </section>
     <section class="crm-card crm-table payroll-card"><h2>Payment history</h2><div class="payroll-table-wrap"><table><thead><tr><th>Paid on</th><th>Staff</th><th>Branch</th><th>Dates covered</th><th>Amount</th><th>Reference</th></tr></thead><tbody>${data.payments.map(p => `<tr><td>${dateLabel(p.paid_on)}</td><td>${e(p.name)}</td><td>${e(p.branch)}</td><td>${dateLabel(p.period_start)} – ${dateLabel(p.period_end)}</td><td>${money(p.amount)}</td><td>${e(p.reference || '–')}</td></tr>`).join('') || '<tr><td colspan="6">No payments recorded.</td></tr>'}</tbody></table></div></section>

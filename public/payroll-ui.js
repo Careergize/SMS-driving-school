@@ -19,10 +19,13 @@ export function suggestedPeriod(frequency, paidOn) {
   return null
 }
 
+export function defaultPaymentPeriod(paidOn) {
+  return suggestedPeriod('monthly', paidOn)
+}
+
 if (typeof document !== 'undefined') {
   const form = document.querySelector('[data-payroll-payment]')
   if (form) {
-    const staff = form.elements.profile
     const paid = form.elements.paid_on
     const start = form.elements.period_start
     const end = form.elements.period_end
@@ -33,18 +36,12 @@ if (typeof document !== 'undefined') {
       end.setCustomValidity(end.value && start.value && end.value < start.value ? 'Last day must be on or after the first day.' : '')
     }
     const suggest = () => {
-      const frequency = staff.selectedOptions[0]?.dataset.frequency
-      const period = suggestedPeriod(frequency, paid.value)
+      const period = defaultPaymentPeriod(paid.value)
       if (!edited && period) [start.value, end.value] = period
       if (!edited && !period) { start.value = ''; end.value = '' }
-      help.textContent = edited ? 'Your dates were edited. Check them before recording.' : ({
-        daily: 'Suggested: the payment date only.',
-        weekly: 'Suggested: seven days ending on the payment date.',
-        monthly: 'Suggested: the full calendar month of the payment date.'
-      }[frequency] || 'Enter the dates this payment covers.')
+      help.textContent = edited ? 'Your dates were edited. Check them before recording.' : 'Defaults to the first and last day of the payment month. Edit for daily or weekly payments if needed.'
       validate()
     }
-    staff.addEventListener('change', () => { edited = false; suggest() })
     paid.addEventListener('change', suggest)
     for (const field of [start, end]) field.addEventListener('change', () => { edited = true; suggest() })
     suggest()

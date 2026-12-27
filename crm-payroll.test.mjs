@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { suggestedPeriod } from './public/payroll-ui.js'
+import { suggestedPeriod, defaultPaymentPeriod } from './public/payroll-ui.js'
 import { renderPayroll } from './crm-payroll.mjs'
 
 test('suggests editable coverage dates for each pay frequency', () => {
+  assert.deepEqual(defaultPaymentPeriod('2026-12-27'), ['2026-12-01', '2026-12-31'])
+  assert.deepEqual(defaultPaymentPeriod('2028-02-10'), ['2028-02-01', '2028-02-29'])
   assert.deepEqual(suggestedPeriod('daily', '2026-12-27'), ['2026-12-27', '2026-12-27'])
   assert.deepEqual(suggestedPeriod('weekly', '2027-01-03'), ['2026-12-28', '2027-01-03'])
   assert.deepEqual(suggestedPeriod('monthly', '2028-02-10'), ['2028-02-01', '2028-02-29'])
