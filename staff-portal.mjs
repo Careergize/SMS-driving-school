@@ -193,10 +193,11 @@ export async function handlePortal(pathname, request, response) {
   const billId = pathname.match(/^\/vehicle-bills\/([1-9][0-9]{0,17})\/?$/)?.[1]
   const reportId = pathname.match(/^\/assistant-reports\/([a-f0-9]{32})\/?$/)?.[1]
   const licenceDocument = pathname.match(/^\/licence-documents\/([1-9]\d{0,17})\/(ll|dl|supporting|student)$/)
+  const licenceForm14 = pathname.match(/^\/licence-form14\/([1-9]\d{0,17})$/)
   const licenceExport = pathname.match(/^\/licence-export\.(xlsx|pdf)$/)
   const feeProofId = pathname.match(/^\/fee-proofs\/([1-9]\d{0,17})$/)?.[1]
   const winnerPhotoId = pathname.match(/^\/winner-photos\/([1-9]\d{0,17})$/)?.[1]
-  if (!billId && !reportId && !licenceDocument && !licenceExport && !feeProofId && !winnerPhotoId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
+  if (!billId && !reportId && !licenceDocument && !licenceForm14 && !licenceExport && !feeProofId && !winnerPhotoId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
   response.setHeader('Cache-Control', 'no-store')
 
   if (pathname === '/student-login') {
@@ -417,12 +418,12 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
   }
-  if (licenceDocument || licenceExport || feeProofId || winnerPhotoId) {
+  if (licenceDocument || licenceForm14 || licenceExport || feeProofId || winnerPhotoId) {
     if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
     else if (!session) redirect(response, '/login')
     else {
       const query = new URL(request.url, 'http://localhost').searchParams
-      const path = winnerPhotoId ? `/api/catalog/winners/${winnerPhotoId}/photo/` : feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/`
+      const path = winnerPhotoId ? `/api/catalog/winners/${winnerPhotoId}/photo/` : feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/` : licenceForm14 ? `/api/students/licences/${licenceForm14[1]}/form14.pdf`
         : `/api/students/licences/export.${licenceExport[1]}?${query}`
       try {
         await sendLicenceDownload(response, path, session.apiToken)
