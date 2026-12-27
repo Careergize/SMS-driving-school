@@ -48,6 +48,17 @@ function page(title, content, isDashboard = false, isLogin = false) {
     .error { color: #941327; background: #fff0f2; padding: .75rem; border-radius: .35rem; }
     .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+    .form14-page { max-width: 58rem; margin-block: 1.5rem; }
+    .form14-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    .form14-table th, .form14-table td { border: 1px solid #8793a2; padding: .7rem .8rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .form14-table th { width: 42%; background: #f1f4f8; }
+    .form14-empty { color: #7b8490; font-style: italic; }
+    .form14-signature { display: block; min-height: 2.5rem; color: #7b8490; font-style: italic; }
+    .form14-note { padding: .75rem; background: #f5f7fa; border-radius: .35rem; }
+    .form14-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; margin-top: 1.25rem; }
+    .form14-download { display: inline-block; padding: .75rem 1rem; border-radius: .35rem; background: #a3152b; color: #fff; font-weight: 700; text-decoration: none; }
+    .form14-download:hover { background: #821023; }
+    @media print { body { background: #fff; } .form14-page { width: 100%; margin: 0; padding: 0; border: 0; } .form14-actions { display: none; } }
     ul { padding-left: 1.25rem; margin-bottom: 0; }
     li + li { margin-top: .4rem; }
     ${isDashboard ? dashboardStyles : ''}
@@ -59,6 +70,36 @@ function page(title, content, isDashboard = false, isLogin = false) {
   ${content}
 </body>
 </html>`
+}
+
+function renderForm14Preview(row) {
+  const record = row.record
+  const formDate = value => value ? escapeHtml(String(value).slice(0, 10).split('-').reverse().join('/')) : '<span class="form14-empty">Not recorded</span>'
+  const value = item => item ? escapeHtml(item) : '<span class="form14-empty">Not recorded</span>'
+  const ll = [record.ll_number, record.ll_expiry_date ? String(record.ll_expiry_date).slice(0, 10).split('-').reverse().join('/') : ''].filter(Boolean).join(' · ')
+  const testPassed = record.dl_result === 'passed' ? record.dl_test_date : ''
+  const drivingLicence = [record.dl_number, record.dl_issue_date ? String(record.dl_issue_date).slice(0, 10).split('-').reverse().join('/') : '', record.office].filter(Boolean).join(' · ')
+  const fields = [
+    ['1. Enrolment Number', value(row.code)], ['2. Name of the trainee', value(row.name)],
+    ['3. Son / Wife / Daughter of', value(record.form14_parent_name || row.guardian_name)],
+    ['4. Permanent address', value(row.address)], ['5. Date of birth', formDate(row.birth_date)],
+    ['6. Class of vehicles trained', value(row.course_label)],
+    ['7. Date of enrolment', formDate(record.admission_date || row.enrolled_on)],
+    ['8. Learner’s licence number and expiry', value(ll)],
+    ['9. Course completion date', formDate(record.practice_completed_on)],
+    ['10. Date passed driving test', formDate(testPassed)],
+    ['11. Driving licence number, issue date and licensing authority', value(drivingLicence)],
+    ['12. Remarks', value(record.remarks)],
+    ['13. Signature of licence holder / instructor', '<span class="form14-signature">Sign on printed copy</span>'],
+  ]
+  return `<main class="panel form14-page">
+    <p class="label">SMS Driving School · Form 14</p><h1>Register of trainee enrolment</h1>
+    <p>[See rule 27(a)] · Review the student details below, then download the filled form as a PDF.</p>
+    <p><strong>Register year:</strong> ${escapeHtml(String(row.enrolled_on || '').slice(0, 4) || 'Not recorded')}</p>
+    <table class="form14-table"><tbody>${fields.map(([name, item]) => `<tr><th scope="row">${name}</th><td>${item}</td></tr>`).join('')}</tbody></table>
+    <p class="form14-note">Student photograph and signatures are added to the printed copy.</p>
+    <div class="form14-actions"><a class="form14-download" href="/licence-form14/${row.id}/download">Download Form 14 PDF</a><a href="/dashboard?tab=licences&amp;student=${row.id}">Edit student licence details</a><a href="/dashboard?tab=licences">Back to Licence &amp; RTO</a></div>
+  </main>`
 }
 
 const loginStyles = `
@@ -194,10 +235,11 @@ export async function handlePortal(pathname, request, response) {
   const reportId = pathname.match(/^\/assistant-reports\/([a-f0-9]{32})\/?$/)?.[1]
   const licenceDocument = pathname.match(/^\/licence-documents\/([1-9]\d{0,17})\/(ll|dl|supporting|student)$/)
   const licenceForm14 = pathname.match(/^\/licence-form14\/([1-9]\d{0,17})$/)
+  const licenceForm14Pdf = pathname.match(/^\/licence-form14\/([1-9]\d{0,17})\/download$/)
   const licenceExport = pathname.match(/^\/licence-export\.(xlsx|pdf)$/)
   const feeProofId = pathname.match(/^\/fee-proofs\/([1-9]\d{0,17})$/)?.[1]
   const winnerPhotoId = pathname.match(/^\/winner-photos\/([1-9]\d{0,17})$/)?.[1]
-  if (!billId && !reportId && !licenceDocument && !licenceForm14 && !licenceExport && !feeProofId && !winnerPhotoId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
+  if (!billId && !reportId && !licenceDocument && !licenceForm14 && !licenceForm14Pdf && !licenceExport && !feeProofId && !winnerPhotoId && !['/login', '/student-login', '/dashboard', '/logout'].includes(pathname)) return false
   response.setHeader('Cache-Control', 'no-store')
 
   if (pathname === '/student-login') {
@@ -399,6 +441,20 @@ export async function handlePortal(pathname, request, response) {
   const token = request.headers.cookie?.match(/(?:^|;\s*)sms_staff=([A-Za-z0-9_-]+)(?:;|$)/)?.[1]
   const session = sessions.get(token) ?? openSession(token, now)
   if (session && !sessions.has(token)) sessions.set(token, session)
+  if (licenceForm14) {
+    if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
+    else if (!session) redirect(response, '/login')
+    else {
+      try {
+        const row = await backendApi(`/api/students/licences/${licenceForm14[1]}/`, { token: session.apiToken })
+        sendPage(response, 200, page('Form 14', renderForm14Preview(row), true))
+      } catch (error) {
+        if ([401, 403].includes(error.status)) redirect(response, '/login', cookie('', 0))
+        else sendPage(response, error.status === 404 ? 404 : 503, page('Form 14 unavailable', '<main class="panel"><h1>Could not open Form 14</h1><p>Return to Licence &amp; RTO and try again.</p><a href="/dashboard?tab=licences">Back to Licence &amp; RTO</a></main>', true))
+      }
+    }
+    return true
+  }
   if (session && pathname === '/dashboard') {
     try {
       const profile = await backendApi('/api/auth/me/', { token: session.apiToken })
@@ -418,12 +474,12 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
   }
-  if (licenceDocument || licenceForm14 || licenceExport || feeProofId || winnerPhotoId) {
+  if (licenceDocument || licenceForm14Pdf || licenceExport || feeProofId || winnerPhotoId) {
     if (request.method !== 'GET') response.writeHead(405, { Allow: 'GET' }).end()
     else if (!session) redirect(response, '/login')
     else {
       const query = new URL(request.url, 'http://localhost').searchParams
-      const path = winnerPhotoId ? `/api/catalog/winners/${winnerPhotoId}/photo/` : feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/` : licenceForm14 ? `/api/students/licences/${licenceForm14[1]}/form14.pdf`
+      const path = winnerPhotoId ? `/api/catalog/winners/${winnerPhotoId}/photo/` : feeProofId ? `/api/students/fee-proofs/${feeProofId}/` : licenceDocument ? `/api/students/licences/${licenceDocument[1]}/documents/${licenceDocument[2]}/` : licenceForm14Pdf ? `/api/students/licences/${licenceForm14Pdf[1]}/form14.pdf`
         : `/api/students/licences/export.${licenceExport[1]}?${query}`
       try {
         await sendLicenceDownload(response, path, session.apiToken)

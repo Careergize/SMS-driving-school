@@ -17,6 +17,7 @@
     { "source": "/vehicle-bills/:path*", "destination": "/api/portal?__sms_route=vehicle-bills/:path*" },
     { "source": "/assistant-reports/:path*", "destination": "/api/portal?__sms_route=assistant-reports/:path*" },
     { "source": "/licence-documents/:path*", "destination": "/api/portal?__sms_route=licence-documents/:path*" },
+    { "source": "/licence-form14/:path*", "destination": "/api/portal?__sms_route=licence-form14/:path*" },
     { "source": "/fee-proofs/:path*", "destination": "/api/portal?__sms_route=fee-proofs/:path*" },
     { "source": "/winner-photos/:id", "destination": "/api/portal?__sms_route=winner-photos/:id" },
     { "source": "/api/catalog/winners/public/", "destination": "/api/portal?__sms_route=api/catalog/winners/public/" },

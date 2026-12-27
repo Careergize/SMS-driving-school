@@ -169,7 +169,7 @@ function renderRecord(row, issue, saved) {
     <form method="post" enctype="multipart/form-data" action="${base}&amp;student=${row.id}">
       <section class="crm-card licence-panel"><h2>Form 14</h2><p>Prefilled from the student and licence record. Add the parent or spouse detail before downloading.</p>
         <div class="licence-fields">${input('Son / Wife / Daughter of', 'form14_parent_name')}</div>
-        <a class="student-action" href="/licence-form14/${row.id}" target="_blank" rel="noopener">Open / download Form 14 PDF ↗</a>
+        <a class="student-action" href="/licence-form14/${row.id}">Open Form 14 ↗</a>
       </section>
       <section class="crm-card licence-panel"><h2>RTO and admission</h2><div class="licence-fields">
         ${input('RTO office', 'office')}${input('Assigned RTO coordinator', 'coordinator')}${input('Admission completed on', 'admission_date', 'date')}
