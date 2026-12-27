@@ -396,7 +396,7 @@ async function renderDashboardContent(filters, api, username, issue) {
     if (['present', 'absent', 'late', 'scheduled'].includes(attendance)) branchParams.set('attendance', attendance)
     const lessons = await api(`/api/lessons/?${branchParams}`)
     const date = requestedDay && Number.isFinite(requestedDay.getTime()) ? requestedDate : (week === 0 ? today : branchParams.get('date_from'))
-    return dashboardShell(renderDrivingLessons(branches, selected, base, dateWeek, period, attendance, lessons, students.filter(student => student.status !== 'completed'), instructors, vehicles.filter(vehicle => vehicle.status === 'active'), date, issue), tab, query, username)
+    return roleDashboardMarkup(dashboardShell(renderDrivingLessons(branches, selected, base, dateWeek, period, attendance, lessons, students.filter(student => student.status !== 'completed'), instructors, vehicles.filter(vehicle => vehicle.status === 'active'), date, issue, role), tab, query, username), role)
   }
   const reportContent = await renderReports(filters, api, branches, selected)
   const notifications = api.role === 'manager' && (!tab || tab === 'overview') ? await renderImportantNotifications(api) : ''

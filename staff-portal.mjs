@@ -533,7 +533,7 @@ export async function handlePortal(pathname, request, response) {
     const requestedRegistration = filters.get(accessAction)
     const approvalId = pathname === '/dashboard' && (accessAction === 'issue-access' ? tab === 'student-keys' : ['students', 'enquiries'].includes(tab)) && /^\d+$/.test(requestedRegistration ?? '') ? requestedRegistration : null
     const scheduleLesson = pathname === '/dashboard' && tab === 'bookings' && filters.get('action') === 'schedule'
-    const markLesson = pathname === '/dashboard' && tab === 'bookings' && ['mark-attendance', 'update-lesson', 'delete-lesson'].includes(filters.get('action'))
+    const markLesson = pathname === '/dashboard' && tab === 'bookings' && ['mark-attendance', 'approve-attendance', 'update-lesson', 'delete-lesson'].includes(filters.get('action'))
       && /^[1-9]\d{0,17}$/.test(filters.get('lesson') ?? '')
     const assistant = pathname === '/dashboard' && filters.get('assistant') === 'ask'
     const isInstructor = tab === 'instructors'
@@ -699,13 +699,14 @@ export async function handlePortal(pathname, request, response) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       const deleting = filters.get('action') === 'delete-lesson'
       const editing = filters.get('action') === 'update-lesson'
+      const approving = filters.get('action') === 'approve-attendance'
       const lesson = filters.get('lesson')
       filters.delete('lesson')
       filters.delete('action')
       filters.delete('attendance')
       try {
         if (editing && !fields.getAll('students').length) throw new Error('Select at least one student for the lesson.')
-        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
+        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : approving ? { approve_attendance_student: fields.get('approve_attendance_student') } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
         redirect(response, `/dashboard?${filters}#lessons`)
       } catch (error) {
         const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || (error.status ? 'Could not save lesson changes. Check the details and try again.' : error.message)
