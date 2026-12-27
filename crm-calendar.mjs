@@ -136,7 +136,7 @@ export function drivingTestReminder(record, today) {
   if (!Number.isFinite(days) || days < 0 || days > 3) return null
   const formatted = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(testDate + 'T00:00:00Z'))
   return {
-    kind: 'attention',
+    kind: 'test-reminder',
     title: days === 0 ? 'Driving test today' : 'Driving test reminder',
     message: `Your driving test is on ${formatted}${days === 0 ? ' (today)' : ''}. Be ready, and don’t forget to bring your Aadhaar card. All the best!`,
     link: '#student-licence',
@@ -170,7 +170,7 @@ function renderStudentNotifications(profile, lessons, summary, licence, today) {
   else if (record.ll_test_date && record.ll_test_date >= today && record.ll_result === 'pending') notices.push({kind:'info',title:'Learner’s licence test scheduled',message:`Your test is recorded for ${studentLessonDay.format(new Date(record.ll_test_date))}.`,link:'#student-licence',action:'View test details'})
   if (!profile.emergency_contact_phone) notices.push({kind:'attention',title:'Add an emergency contact',message:'Keep a contact name and phone number in My Profile so the school knows whom to contact in an emergency.',link:'#student-profile',action:'Update profile'})
   const visible = notices.slice(0, 6)
-  const attention = visible.filter(item => item.kind === 'attention').length + messages.length
+  const attention = visible.filter(item => item.kind === 'attention' || item.kind === 'test-reminder').length + messages.length
   return `<section class="student-notifications crm-card" id="student-notifications" aria-labelledby="student-notifications-title">
     <div class="student-notifications-heading"><div><span class="student-notification-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><div><h2 id="student-notifications-title">Notifications</h2><p>Your lesson updates and reminders</p></div></div>${attention ? `<span class="student-notification-count">${attention} need attention</span>` : ''}</div>
     ${profile.message_error ? `<p class="error" role="alert">${escapeHtml(profile.message_error)}</p>` : ''}

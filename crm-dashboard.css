@@ -1271,3 +1271,17 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
   .payroll-period-fields { grid-template-columns:1fr; }
   .payroll-actions button { width:100%; }
 }
+
+/* Driving test reminder */
+.student-notification-item.notification-test-reminder {
+  background:#124b91;
+  color:#fff;
+  border:1px solid #124b91;
+  border-radius:12px;
+  padding:1rem 1.15rem;
+  margin:.25rem 0 .75rem;
+}
+.notification-test-reminder .student-notification-dot { background:#fff; }
+.student-notification-item.notification-test-reminder :is(h3,p,a) { color:#fff; }
+.student-notification-item.notification-test-reminder a { text-decoration:underline; text-underline-offset:3px; }
+.student-notification-item.notification-test-reminder a:focus-visible { outline:2px solid #fff; outline-offset:4px; }
