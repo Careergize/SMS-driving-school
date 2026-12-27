@@ -15,12 +15,14 @@ function validDate(value) {
 
 export function attendanceFilters(filters) {
   const kind = ['instructors', 'reception'].includes(filters.get('kind')) ? filters.get('kind') : 'students'
-  const period = filters.get('period') === 'month' ? 'month' : 'day'
+  const period = ['month','range'].includes(filters.get('period')) ? filters.get('period') : 'day'
   const month = filters.get('month')
   const value = period === 'month' && month ? month + '-01' : filters.get('date')
   const status = filters.get('status')
   return {
     kind, period, date: validDate(value) ? value : today(),
+    ...(period === 'range' ? { start: filters.get('start') || today(), end: filters.get('end') || today() } : {}),
+    name: (filters.get('name') || '').trim().slice(0,100),
     status: ['present', 'absent', 'leave', 'pending', 'rejected'].includes(status) || (period === 'day' && status === 'unmarked') ? status : '',
   }
 }
@@ -86,7 +88,7 @@ function renderTraining(rows, url) {
       if (!plan) return ''
       const display = value => value == null ? 'Not set' : count(value)
       return `<article class="instructor-card attendance-training-card"><div class="instructor-card-heading"><div><h3>${escapeHtml(row.name)}</h3><p>${escapeHtml(row.code)}</p></div></div>
-        <p>All courses: ${display(plan.planned)} planned · ${display(plan.completed)} completed</p>
+        <p>All courses: ${display(plan.planned)} planned ï¿½ ${display(plan.completed)} completed</p>
         ${(plan.courses?.length ? plan.courses : [plan]).map(part => `<section>
           ${part.label ? `<h4>${escapeHtml(part.label)}</h4>` : ''}
           <dl class="training-class-totals"><div><dt>Planned</dt><dd>${display(part.planned)}</dd></div><div><dt>Completed</dt><dd>${display(part.completed)}</dd></div><div><dt>Remaining</dt><dd>${display(part.remaining)}</dd></div></dl>
@@ -105,13 +107,14 @@ function renderTraining(rows, url) {
 export async function renderAttendance(filters, api, branches, selected, issue) {
   const options = attendanceFilters(filters)
   const { kind, period, date, status: filter } = options
-  const monthly = period === 'month'
+  const monthly = period !== 'day'
   const branch = selected?.id
   if (kind === 'reception') return renderReceptionAttendance(filters, api, branches, selected, issue, options, api.role)
   const url = (patch = {}) => escapeHtml(attendanceUrl({ ...options, ...patch }, branch))
-  const params = new URLSearchParams({ kind, period, date, branch_active: 'true' })
+  const params = new URLSearchParams({ kind, period, date, branch_active: 'true', ...(period === 'range' ? { start: options.start, end: options.end } : {}) })
   if (branch) params.set('branch', branch)
   const data = await api(`/api/attendance/?${params}`)
+  data.rows = data.rows.filter(row => (row.name + ' ' + row.code).toLowerCase().includes(options.name.toLowerCase()))
   const branchNames = new Map(branches.map(item => [item.id, item.label]))
   const marks = data.rows.flatMap(row => Object.values(row.marks))
   const present = marks.filter(status => status === 'present').length
@@ -122,8 +125,8 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
   ]
   if (!monthly) cards.push(['Unmarked', data.rows.length - marks.length, 'unmarked', 'â€“'])
   const heading = (monthly ? monthLabel : dateLabel).format(new Date(date))
-  const next = shiftDate(date, period, 1)
-  const previous = shiftDate(date, period, -1)
+  const next = shiftDate(date, monthly ? 'month' : 'day', 1)
+  const previous = shiftDate(date, monthly ? 'month' : 'day', -1)
   const nextVisible = monthly ? next.slice(0, 7) <= data.today.slice(0, 7) : next <= data.today
 
   return `<section class="booking-heading">
@@ -132,8 +135,8 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
     <nav class="attendance-options" aria-label="Attendance group and period">
       ${[['students', 'Students'], ['instructors', 'Instructors'], ...(api.role === 'manager' ? [['reception', 'Reception']] : [])].map(([value, label]) =>
         `<a href="${url({ kind: value })}"${kind === value ? ' aria-current="true"' : ''}>${label}</a>`).join('')}
-      ${[['day', 'Daily'], ['month', 'Monthly']].map(([value, label]) =>
-        `<a href="${url({ period: value, status: value === 'month' && filter === 'unmarked' ? '' : filter })}"${period === value ? ' aria-current="true"' : ''}>${label}</a>`).join('')}
+      ${[['day', 'Daily'], ['month', 'Monthly'], ['range', 'Date range']].map(([value, label]) =>
+        `<a href="${url({ period: value, status: value !== 'day' && filter === 'unmarked' ? '' : filter })}"${period === value ? ' aria-current="true"' : ''}>${label}</a>`).join('')}
     </nav>
     <form class="crm-filters" method="get" action="/dashboard">
       <input type="hidden" name="tab" value="attendance">
@@ -144,18 +147,19 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
         <option value="">All branches</option>
         ${branches.map(item => `<option value="${escapeHtml(item.id)}"${item.id === branch ? ' selected' : ''}>${branchNames.get(item.id)}</option>`).join('')}
       </select></div>
-      <div><label for="attendance-date">${monthly ? 'Month' : 'Date'}</label>
+      <div><label for="attendance-name">Name</label><input id="attendance-name" name="name" placeholder="Search name or code" value="${escapeHtml(options.name)}"></div>
+      ${period === 'range' ? `<div><label>Start date<input type="date" name="start" value="${escapeHtml(options.start)}" required></label></div><div><label>End date<input type="date" name="end" value="${escapeHtml(options.end)}" required></label></div>` : `<div><label for="attendance-date">${monthly ? 'Month' : 'Date'}</label>
         <input id="attendance-date" type="${monthly ? 'month' : 'date'}" name="${monthly ? 'month' : 'date'}" value="${monthly ? date.slice(0, 7) : date}" required>
-      </div><button type="submit">Apply filters</button>
+      </div>`}<button type="submit">Apply filters</button>
     </form>
     ${issue ? `<p class="error" role="alert">${escapeHtml(issue.message)}</p>` : ''}
     <div class="crm-section-title attendance-heading">
-      <h2>${heading}</h2>
-      <nav class="attendance-options" aria-label="Attendance dates">
+      <h2>${period === 'range' ? escapeHtml(options.start + ' to ' + options.end) : heading}</h2>
+      ${period === 'range' ? '' : `<nav class="attendance-options" aria-label="Attendance dates">
         <a href="${url({ date: previous })}">Previous ${period}</a>
         <a href="${url({ date: data.today })}">${monthly ? 'This month' : 'Today'}</a>
         ${nextVisible ? `<a href="${url({ date: next })}">Next ${period}</a>` : ''}
-      </nav>
+      </nav>`}
     </div>
     <section class="crm-summary-cards${monthly ? ' attendance-month-summary' : ''}" aria-label="${monthly ? 'Monthly attendance totals' : 'Daily attendance totals'}">
       ${cards.map(([label, total, status, icon]) => `<a class="crm-card crm-kpi crm-summary-card"
@@ -169,7 +173,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
     <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable attendance records">
       <table class="${monthly ? 'attendance-month' : ''}" aria-label="${kind === 'students' ? 'Student' : 'Instructor'} attendance">
         <thead><tr><th scope="col">Name</th><th scope="col">Branch</th>
-          ${monthly ? `<th scope="col">Present</th><th scope="col">Absent</th>${data.days.map(day =>
+          ${monthly ? `<th scope="col">Days present</th><th scope="col">Days absent</th>${data.days.map(day =>
             `<th scope="col" title="${dateLabel.format(new Date(day))}">${Number(day.slice(-2))}</th>`).join('')}` : '<th scope="col">Attendance</th><th scope="col">Mark attendance</th>'}
         </tr></thead>
         <tbody>${renderRows(data, options, branchNames, url())}</tbody>
