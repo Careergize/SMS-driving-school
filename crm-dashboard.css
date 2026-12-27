@@ -29,14 +29,14 @@
 .crm-section-title { margin: 1.6rem 0 .7rem; scroll-margin-top: 1rem; }
 .crm-section-title h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .crm-section-title span { text-align: right; font-size: .76rem; color: var(--muted); }
-.dashboard-notifications { margin: 1.25rem 0 1.5rem; padding: 1.25rem; border: 1px solid #d9e3f0; border-radius: .9rem; background: linear-gradient(135deg, #fff 0%, #f7faff 100%); box-shadow: 0 5px 18px rgb(23 62 112 / 5%); }
+.dashboard-notifications { margin: 1.25rem 0 1.5rem; padding: 1.25rem; border: 1px solid #ead8a6; border-radius: .9rem; background: linear-gradient(135deg, #fff8e5 0%, #fffdf6 100%); box-shadow: 0 5px 18px rgb(128 85 0 / 7%); }
 .dashboard-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; }
 .dashboard-notifications-heading h2 { margin: .2rem 0; color: #102d55; font-size: 1.18rem; }
 .dashboard-notifications-heading p { margin: 0; color: #64748b; font-size: .84rem; }
-.dashboard-notifications-eyebrow { color: #526d91; font-size: .65rem; font-weight: 800; letter-spacing: .12em; }
-.dashboard-notifications-count { display: grid; place-items: center; flex: 0 0 2.3rem; height: 2.3rem; border-radius: 50%; background: #e9f1ff; color: #17477d; font-size: .9rem; font-weight: 800; }
+.dashboard-notifications-eyebrow { color: #89600d; font-size: .65rem; font-weight: 800; letter-spacing: .12em; }
+.dashboard-notifications-count { display: grid; place-items: center; flex: 0 0 2.3rem; height: 2.3rem; border-radius: 50%; background: #ffe9b8; color: #805500; font-size: .9rem; font-weight: 800; }
 .dashboard-notification-list { display: grid; gap: .55rem; }
-.dashboard-notification { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .8rem .9rem; border: 1px solid #e3eaf3; border-radius: .65rem; background: #fff; }
+.dashboard-notification { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .8rem .9rem; border: 1px solid #eee1bf; border-radius: .65rem; background: rgb(255 255 255 / 82%); }
 .dashboard-notification-mark { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: #fff0d4; color: #825400; font-weight: 900; }
 .dashboard-notification-urgent { border-color: #f1c5ca; background: #fffafb; }
 .dashboard-notification-urgent .dashboard-notification-mark { background: #fae2e8; color: #a21b34; }
