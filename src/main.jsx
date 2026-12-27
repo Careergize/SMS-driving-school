@@ -441,6 +441,17 @@ const registrationBirthDateLabel = 'Date of birth: '
 const parivahanApplicationLabel = 'Parivahan application number: '
 
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
+  const registrationCourseGroups = [
+    { label: '4 Wheeler (LMV)', courses: offerings.filter(course => course.id !== 'two-wheeler').map(course => ({
+      id: course.id, label: course.name, programme: `4 Wheeler: ${course.name}`,
+    })) },
+    { label: '2 Wheeler', courses: [
+      { id: 'two-wheeler-gear', label: 'With Gear (MCWG)', programme: '2 Wheeler: With Gear (MCWG)' },
+      { id: 'two-wheeler-auto', label: 'Without Gear (MCWOG)', programme: '2 Wheeler: Without Gear (MCWOG)' },
+    ] },
+  ]
+  const registrationCourses = registrationCourseGroups.flatMap(group => group.courses)
+  const [selectedCourses, setSelectedCourses] = useState(() => selected ? [selected] : [])
   const [registrationBranches, setRegistrationBranches] = useState(branchWhatsAppGroups)
   useEffect(() => {
     if (!registration) return
@@ -501,7 +512,16 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   async function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
-    data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
+    if (registration) {
+      const selectedIds = new FormData(event.currentTarget).getAll('programme')
+      if (!selectedIds.length) {
+        setStatus('Choose at least one driving course to continue.')
+        return
+      }
+      data.programme = registrationCourses.filter(course => selectedIds.includes(course.id)).map(course => course.programme).join('; ')
+    } else {
+      data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
+    }
     if (registration) {
       const chosenBranch = registrationBranches.find(branch => branch.code === data.branch)
       if (!chosenBranch) { setStatus('Choose your branch before registering.'); return }
@@ -550,8 +570,21 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
       {registration && <label>Date of birth<input name="birthDate" type="date" autoComplete="bday" min="0001-01-01" max={latestBirthDate} required/></label>}
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="Your phone number"/></label>
       <label>Email address<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>
-      <label>{registration ? 'Driving course' : "I'm interested in"}<select name="programme" required={registration} value={selected} onChange={event => setSelected(event.target.value)}><option value="">{registration ? 'Choose a course' : 'General enquiry'}</option>{offerings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+      {!registration && <label>I'm interested in<select name="programme" value={selected} onChange={event => setSelected(event.target.value)}><option value="">General enquiry</option>{offerings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
     </div>
+    {registration && <fieldset className="registration-courses" aria-describedby="registration-course-help">
+      <legend>Driving courses</legend>
+      <p id="registration-course-help" className="form-note">Choose one or more courses. You can select both 4 wheeler and 2 wheeler training.</p>
+      <div className="registration-course-groups">
+        {registrationCourseGroups.map(group => <section className="registration-course-group" key={group.label} aria-label={group.label}>
+          <h3>{group.label}</h3>
+          {group.courses.map(course => <label className="registration-course-option" key={course.id}>
+            <input type="checkbox" name="programme" value={course.id} checked={selectedCourses.includes(course.id)} onChange={event => setSelectedCourses(current => event.target.checked ? [...current, course.id] : current.filter(id => id !== course.id))}/>
+            <span>{course.label}</span>
+          </label>)}
+        </section>)}
+      </div>
+    </fieldset>}
     {parivahanApplication && <p className="form-note">Parivahan application number: <strong>{parivahanApplication}</strong>{' '}<button type="button" className="text-link" onClick={() => setParivahanApplication('')}>Remove</button></p>}
     <label>Message<textarea name="message" rows="4" maxLength={maxNotes} placeholder="Preferred dates, driving experience or any questions"/></label>
     {!canSend && <p className="form-note">Online enquiries are being set up. You can prepare and download a draft here.</p>}
