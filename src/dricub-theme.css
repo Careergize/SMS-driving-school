@@ -182,12 +182,18 @@ dialog { border-radius: 3px; border-top: 5px solid var(--school-yellow); }
   .registration-page .enquiry { min-width: 0; padding: 22px 18px; border: 1px solid #e8eaf0; border-radius: 24px; background: #fff; box-shadow: 0 8px 30px #242d4210; }
   .registration-page .enquiry > .grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .registration-page .enquiry label { min-width: 0; gap: 8px; font-size: 12px; font-weight: 700; color: #50596c; }
-  .registration-page .enquiry input, .registration-page .enquiry select, .registration-page .enquiry textarea { display: block; box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid #e5e8ef; border-radius: 13px; background-color: #f8f9fc; color: #202636; font-size: 16px; line-height: 1.5; }
+  .registration-page .enquiry input:not([type="checkbox"]), .registration-page .enquiry select, .registration-page .enquiry textarea { display: block; box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; min-height: 52px; padding: 13px 14px; border: 1px solid #e5e8ef; border-radius: 13px; background-color: #f8f9fc; color: #202636; font-size: 16px; line-height: 1.5; }
   .registration-page .enquiry select { padding-right: 36px; }
   .registration-page .enquiry :is(input, select, textarea):focus-visible { outline: 3px solid #bd183025; border-color: #bd1830; outline-offset: 1px; }
   .registration-page .enquiry > .flex { display: grid; gap: 10px; }
   .registration-page .enquiry .button { width: 100%; min-height: 52px; border-radius: 14px; padding: 13px 12px; justify-content: center; font-size: 12px; letter-spacing: .2px; }
   .registration-page .enquiry .button.secondary { background: #fff; border: 1px solid #ebdce1; color: #a9152b; }
+  .registration-page .registration-course-groups { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .registration-page .registration-course-group { min-width: 0; padding: 12px; border-radius: 14px; }
+  .registration-page .enquiry .registration-course-option { box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 12px; border-radius: 10px; color: #202636; }
+  .registration-page .enquiry .registration-course-option input[type="checkbox"] { appearance: auto; -webkit-appearance: checkbox; display: block; box-sizing: border-box; flex: 0 0 20px; width: 20px; height: 20px; min-width: 20px; min-height: 20px; max-width: 20px; margin: 0; padding: 0; border: initial; border-radius: initial; background: initial; accent-color: #bd1830; }
+  .registration-page .registration-course-option span { min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+  .registration-page .registration-course-option:has(input:checked) { border-color: #bd1830; background: #fff0f3; }
   .registration-mobile-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: fixed; inset: auto 0 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #ffffffef; border-top: 1px solid #e8eaf0; backdrop-filter: blur(16px); }
   .registration-mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 48px; border-radius: 14px; color: #747b8a; font-size: 10px; font-weight: 600; }
   .registration-mobile-nav a[aria-current] { background: #fff0f3; color: #bd1830; }
