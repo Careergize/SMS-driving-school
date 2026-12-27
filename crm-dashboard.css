@@ -471,6 +471,9 @@
 .winner-admin-card details { margin-top: 1rem; }
 .winner-admin-card summary { cursor: pointer; font-weight: 700; }
 .winner-admin-card .winner-edit-form { margin-top: 1rem; }
+.winner-delete-form { margin-top: 1rem; }
+.winner-delete-form button { background: #991b1b; color: white; border: 0; border-radius: .45rem; padding: .65rem .9rem; font: inherit; font-weight: 700; cursor: pointer; }
+.winner-delete-form button:hover { background: #7f1d1d; }
 .course-selection { grid-column: 1 / -1; margin: 0; padding: .8rem; border: 1px solid var(--line); border-radius: .5rem; min-width: 0; }
 .course-selection legend { font-weight: 700; padding: 0 .3rem; }
 .course-selection p { margin: 0 0 .5rem; font-size: .8rem; }

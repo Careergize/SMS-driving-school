@@ -600,7 +600,7 @@ export async function handlePortal(pathname, request, response) {
     const tab = filters.get('tab')
     const staffAttendanceAction = request.method === 'POST' && pathname === '/dashboard' && tab === 'staff-attendance' && ['submit', 'review'].includes(filters.get('action')) ? filters.get('action') : null
     const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
-    const winner = pathname === '/dashboard' && tab === 'winners' ? winnerAction(filters) : null
+    const winner = request.method === 'POST' && pathname === '/dashboard' && tab === 'winners' ? winnerAction(filters) : null
     const studentMessage = pathname === '/dashboard' && tab === 'messages' && filters.get('action') === 'send'
     const enquiryId = pathname === '/dashboard' && tab === 'enquiries' && /^[1-9]\d{0,17}$/.test(filters.get('update-enquiry') ?? '') ? filters.get('update-enquiry') : null
     const licenceId = pathname === '/dashboard' && tab === 'licences' && /^[1-9]\d{0,17}$/.test(filters.get('student') ?? '') ? filters.get('student') : null
@@ -692,6 +692,11 @@ export async function handlePortal(pathname, request, response) {
         display_order: String(fields.get('display_order') || '0'), is_active: fields.get('is_active') === 'true',
       }
       try {
+        if (winner.action === 'delete') {
+          await api(`/api/catalog/winners/${winner.id}/`, { method: 'DELETE' })
+          redirect(response, '/dashboard?tab=winners&deleted=1')
+          return true
+        }
         const payload = new FormData()
         for (const [key, value] of Object.entries(values)) payload.set(key, String(value))
         const photo = fields.get('photo')
