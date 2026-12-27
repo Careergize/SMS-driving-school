@@ -11,13 +11,13 @@ const maintenanceKinds = {
   brakes: 'Brake inspection', engine: 'Engine maintenance', repair: 'General repair', accident: 'Accident repair',
 }
 const fieldNames = {
-  fleet: ['registration', 'name', 'branch', 'kind', 'status', 'odometer'],
+  fleet: ['registration', 'name', 'branch', 'kind', 'status', 'odometer', 'insurance_expiry', 'pollution_expiry'],
   assignments: ['vehicle', 'instructor', 'starts_on', 'ends_on', 'temporary', 'handed_over_at', 'handover_condition', 'returned_at', 'return_condition', 'notes'],
   reservations: ['vehicle', 'purpose', 'lesson', 'new_student', 'instructor', 'starts_at', 'ends_at', 'used_at', 'notes', 'reassignment_reason'],
   maintenance: ['vehicle', 'kind', 'scheduled_on', 'completed_on', 'service_provider', 'provider_contact', 'cost', 'service_odometer', 'next_due_on', 'next_due_km', 'notes'],
   fuel: ['vehicle', 'instructor', 'filled_on', 'litres', 'price_per_litre', 'odometer', 'full_tank'],
 }
-const nullable = new Set(['ends_on', 'handed_over_at', 'returned_at', 'lesson', 'new_student', 'instructor', 'starts_at', 'ends_at', 'used_at', 'completed_on', 'cost', 'service_odometer', 'next_due_on', 'next_due_km'])
+const nullable = new Set(['insurance_expiry', 'pollution_expiry', 'ends_on', 'handed_over_at', 'returned_at', 'lesson', 'new_student', 'instructor', 'starts_at', 'ends_at', 'used_at', 'completed_on', 'cost', 'service_odometer', 'next_due_on', 'next_due_km'])
 const timezone = 'Asia/Kolkata'
 const isoDate = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone })
 const isoTime = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' })
@@ -118,9 +118,10 @@ function fleetTable(fleet, assignments, filters) {
     names.add(assignment.instructor_name)
     current.set(assignment.vehicle, names)
   }
-  return table(['Registration / vehicle', 'Branch', 'Type', 'Status', 'Odometer', 'Currently assigned', 'Actions'], fleet.map(vehicle => row(
+  return table(['Registration / vehicle', 'Branch', 'Type', 'Status', 'Odometer', 'Insurance expiry', 'Pollution expiry', 'Currently assigned', 'Actions'], fleet.map(vehicle => row(
     `${text(vehicle.registration)}<small>${text(vehicle.name)}</small>`, [
       text(vehicle.branch_name), vehicleKinds[vehicle.kind], vehicleStatuses[vehicle.status], `${vehicle.odometer.toLocaleString('en-IN')} km`,
+      text(vehicle.insurance_expiry), text(vehicle.pollution_expiry),
       current.has(vehicle.id) ? [...current.get(vehicle.id)].map(escapeHtml).join(', ') : 'Unassigned',
       recordActions(filters, vehicle),
     ],
@@ -305,6 +306,8 @@ function renderForm(section, record, context, url, creating) {
       ${select('Branch', 'branch', [['', 'Select branch'], ...branches.map(item => [item.id, item.label])], true)}
       ${select('Type', 'kind', Object.entries(vehicleKinds), true)}
       ${select('Status', 'status', Object.entries(vehicleStatuses), true)}
+      ${day('Insurance expiry date', 'insurance_expiry')}
+      ${day('Pollution certificate expiry date', 'pollution_expiry')}
       ${number('Odometer (km)', 'odometer', true)}`
   } else if (section === 'assignments') {
     fields = `${vehicle()}${instructor(true)}
