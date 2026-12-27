@@ -1,3 +1,4 @@
+import { renderReceptionAttendance } from './crm-reception-attendance.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
 const labels = { present: 'Present', absent: 'Absent' }
@@ -13,14 +14,14 @@ function validDate(value) {
 }
 
 export function attendanceFilters(filters) {
-  const kind = filters.get('kind') === 'instructors' ? 'instructors' : 'students'
+  const kind = ['instructors', 'reception'].includes(filters.get('kind')) ? filters.get('kind') : 'students'
   const period = filters.get('period') === 'month' ? 'month' : 'day'
   const month = filters.get('month')
   const value = period === 'month' && month ? month + '-01' : filters.get('date')
   const status = filters.get('status')
   return {
     kind, period, date: validDate(value) ? value : today(),
-    status: Object.hasOwn(labels, status) || (period === 'day' && status === 'unmarked') ? status : '',
+    status: ['present', 'absent', 'leave', 'pending', 'rejected'].includes(status) || (period === 'day' && status === 'unmarked') ? status : '',
   }
 }
 
@@ -106,6 +107,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
   const { kind, period, date, status: filter } = options
   const monthly = period === 'month'
   const branch = selected?.id
+  if (kind === 'reception') return renderReceptionAttendance(filters, api, branches, selected, issue, options, api.role)
   const url = (patch = {}) => escapeHtml(attendanceUrl({ ...options, ...patch }, branch))
   const params = new URLSearchParams({ kind, period, date, branch_active: 'true' })
   if (branch) params.set('branch', branch)
@@ -128,7 +130,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
     <div><h1>Attendance</h1><p>Review daily attendance by branch or see the full month.</p></div>
     </section>
     <nav class="attendance-options" aria-label="Attendance group and period">
-      ${[['students', 'Students'], ['instructors', 'Instructors']].map(([value, label]) =>
+      ${[['students', 'Students'], ['instructors', 'Instructors'], ...(api.role === 'manager' ? [['reception', 'Reception']] : [])].map(([value, label]) =>
         `<a href="${url({ kind: value })}"${kind === value ? ' aria-current="true"' : ''}>${label}</a>`).join('')}
       ${[['day', 'Daily'], ['month', 'Monthly']].map(([value, label]) =>
         `<a href="${url({ period: value, status: value === 'month' && filter === 'unmarked' ? '' : filter })}"${period === value ? ' aria-current="true"' : ''}>${label}</a>`).join('')}

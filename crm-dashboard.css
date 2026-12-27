@@ -527,6 +527,9 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .crm-summary-card i.attendance-absent { background: #fbdada; color: #8b1923; }
 .crm-summary-card i.attendance-scheduled { background: #dbeaff; color: #173f74; }
 .crm-summary-card i.attendance-unmarked { background: #edf0f5; color: #4c566a; }
+.crm-summary-card i.attendance-leave { background: #fff0d9; color: #744b00; }
+.crm-summary-card i.attendance-pending { background: #e2ecff; color: #234785; }
+.crm-summary-card i.attendance-rejected { background: #fbdada; color: #8b1923; }
 @media (max-width: 480px) {
   .crm-summary-card { padding: .6rem; }
   .crm-summary-card i { display: none; }
@@ -663,6 +666,9 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .attendance-badge.attendance-present { background: #dff4e8; color: #165437; }
 .attendance-badge.attendance-absent { background: #fae2e8; color: #8e1a31; }
 .attendance-badge.attendance-unmarked { background: #edf0f5; color: #4c566a; }
+.attendance-badge.attendance-leave { background: #fff0d9; color: #744b00; }
+.attendance-badge.attendance-pending { background: #e2ecff; color: #234785; }
+.attendance-badge.attendance-rejected { background: #fbdada; color: #8b1923; }
 .attendance-month th, .attendance-month td { white-space: nowrap; }
 .attendance-month th:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
 .attendance-month td:nth-child(n + 3), .attendance-month th:nth-child(n + 3) { text-align: center; }
