@@ -129,6 +129,21 @@ function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
   }).join('')}</div>`
 }
 
+export function drivingTestReminder(record, today) {
+  const testDate = record?.dl_test_date
+  if (record?.dl_result !== 'pending' || !/^\d{4}-\d{2}-\d{2}$/.test(testDate || '') || !/^\d{4}-\d{2}-\d{2}$/.test(today || '')) return null
+  const days = (Date.parse(testDate + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000
+  if (!Number.isFinite(days) || days < 0 || days > 3) return null
+  const formatted = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(testDate + 'T00:00:00Z'))
+  return {
+    kind: 'attention',
+    title: days === 0 ? 'Driving test today' : 'Driving test reminder',
+    message: `Your driving test is on ${formatted}${days === 0 ? ' (today)' : ''}. Be ready, and don’t forget to bring your Aadhaar card. All the best!`,
+    link: '#student-licence',
+    action: 'View test details',
+  }
+}
+
 function renderStudentNotifications(profile, lessons, summary, licence, today) {
   const notices = []
   const messages = profile.messages || []
@@ -149,7 +164,9 @@ function renderStudentNotifications(profile, lessons, summary, licence, today) {
   if (inProgress) notices.unshift({kind:'info',title:'Driving lesson in progress',message:`Your lesson with ${inProgress.instructor} has started.`,link:'#lessons',action:'View lesson'})
   if (summary.pending_fees != null && Number(summary.pending_fees) > 0) notices.push({kind:'attention',title:'Fee balance pending',message:`Your outstanding balance is ${new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(summary.pending_fees))}. View your fee details or submit payment proof.`,link:'#student-fees',action:'View fees'})
   const record = licence?.record ?? {}
-  if (record.dl_test_date && record.dl_test_date >= today && record.dl_result === 'pending') notices.push({kind:'info',title:'Driving test scheduled',message:`Your driving test is recorded for ${studentLessonDay.format(new Date(record.dl_test_date))}. Check your Licence & RTO details.`,link:'#student-licence',action:'View test details'})
+  const reminder = drivingTestReminder(record, today)
+  if (reminder) notices.unshift(reminder)
+  else if (record.dl_test_date && record.dl_test_date >= today && record.dl_result === 'pending') notices.push({kind:'info',title:'Driving test scheduled',message:`Your driving test is recorded for ${studentLessonDay.format(new Date(record.dl_test_date))}. Check your Licence & RTO details.`,link:'#student-licence',action:'View test details'})
   else if (record.ll_test_date && record.ll_test_date >= today && record.ll_result === 'pending') notices.push({kind:'info',title:'Learner’s licence test scheduled',message:`Your test is recorded for ${studentLessonDay.format(new Date(record.ll_test_date))}.`,link:'#student-licence',action:'View test details'})
   if (!profile.emergency_contact_phone) notices.push({kind:'attention',title:'Add an emergency contact',message:'Keep a contact name and phone number in My Profile so the school knows whom to contact in an emergency.',link:'#student-profile',action:'Update profile'})
   const visible = notices.slice(0, 6)
