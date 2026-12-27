@@ -3,6 +3,7 @@ import { renderUsers } from './crm-users.mjs'
 import { renderMessages } from './crm-messages.mjs'
 import { renderWinners } from './crm-winners.mjs'
 import { renderReceptionFinance, renderFinance } from './crm-finance.mjs'
+import { renderPayroll } from './crm-payroll.mjs'
 import { renderPayments } from './crm-payments.mjs'
 import { readFileSync } from 'node:fs'
 import { lessonDate, renderDrivingLessons } from './crm-calendar.mjs'
@@ -249,6 +250,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=staff-attendance"${active('staff-attendance')}><span aria-hidden="true">◷</span> Attendance &amp; notifications</a>
         <a href="/dashboard?tab=students${query ? `&amp;${query}` : ''}"${active('students')}><span aria-hidden="true">♧</span> Students</a>
         <a href="/dashboard?tab=finance${query ? `&amp;${query}` : ''}"${active('finance')}><span aria-hidden="true">₹</span> Finance</a>
+        <a href="/dashboard?tab=payroll"${active('payroll')}><span aria-hidden="true">₹</span> Payroll</a>
         <a href="/dashboard?tab=instructors${query ? `&amp;${query}` : ''}"${active('instructors')}><span aria-hidden="true">♙</span> Instructors</a>
         <a href="/dashboard?tab=enquiries"${active('enquiries')}><span aria-hidden="true">✉</span> Enquiries</a>
         <a href="/dashboard?tab=student-keys"${active('student-keys')}><span aria-hidden="true">⚿</span> Student keys</a>
@@ -344,6 +346,7 @@ async function renderDashboardContent(filters, api, username, issue) {
     id: code, name: escapeHtml(name), label: [name, area].filter(Boolean).map(escapeHtml).join(' · '),
   }))
   const selected = branches.find(branch => branch.id === filters.get('branch'))
+  if (tab === 'payroll') return dashboardShell(await renderPayroll(filters, api, branches, selected, issue), tab, '', username)
   if (tab === 'vehicles') {
     const content = await renderVehicles(filters, api, branches, selected, issue)
     const query = selected ? 'branch=' + encodeURIComponent(selected.id) : ''

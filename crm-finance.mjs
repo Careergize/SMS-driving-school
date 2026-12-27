@@ -7,10 +7,11 @@ const sum = (rows, field) => rows.reduce((total, row) => total + cents(row[field
 
 export async function renderFinance(filters, api, branches, selected, issue) {
   const params = new URLSearchParams({ branch_active: 'true', ...(selected ? { branch: selected.id } : {}) })
-  const [students, fuelData, maintenance] = await Promise.all([
+  const [students, fuelData, maintenance, payroll] = await Promise.all([
     api('/api/students/?' + params),
     api('/api/vehicles/fuel/?' + params),
     api('/api/vehicles/maintenance/?' + params),
+    api('/api/payroll/' + (selected ? '?branch=' + encodeURIComponent(selected.id) : '')),
   ])
   const fuel = fuelData.entries
   // Share the same student snapshot with payment filtering and editing.
@@ -27,18 +28,20 @@ export async function renderFinance(filters, api, branches, selected, issue) {
     ['Fuel costs', fuelTotal],
     ['Maintenance costs', serviceTotal],
     ['Total vehicle costs', fuelTotal + serviceTotal],
+    ['Payroll paid', sum(payroll.payments, 'amount')],
   ]
   const expenses = [
     ...fuel.map(record => ({ date: record.filled_on, vehicle: record.registration, category: 'Fuel', detail: `${record.litres} litres · ${record.branch_name}`, amount: record.total_expense, section: 'fuel', id: record.id })),
     ...maintenance.map(record => ({ date: record.completed_on || record.scheduled_on, vehicle: record.registration, category: record.completed_on ? 'Maintenance · completed' : 'Maintenance · scheduled', detail: record.service_provider || record.kind, amount: record.cost, section: 'maintenance', id: record.id })),
   ].sort((a, b) => String(b.date).localeCompare(String(a.date)))
   return `<section class="crm-intro"><h1>Finance</h1><p>Student fees, collections, payment proofs, fuel, and maintenance in one place.</p></section>
-    <nav class="enquiry-tabs" aria-label="Finance sections"><a href="#finance-summary">Summary</a><a href="#finance-payments">Student payments</a><a href="#finance-expenses">Vehicle expenses</a></nav>
+    <nav class="enquiry-tabs" aria-label="Finance sections"><a href="#finance-summary">Summary</a><a href="#finance-payments">Student payments</a><a href="#finance-expenses">Vehicle expenses</a><a href="#finance-payroll">Payroll expenses</a></nav>
     <section id="finance-summary"><h2>Financial summary · ${selected ? selected.label : 'All active branches'}</h2><p>All recorded dates. Summary follows the branch filter; student search and payment status filter the payment table only. Collections are cumulative verified amounts entered on student records.</p>
     <div class="crm-summary-cards">${cards.map(([label, value]) => `<div class="crm-card crm-kpi"><div>${label}</div><strong>${money(value)}</strong></div>`).join('')}</div>
     ${incomplete ? `<p>${incomplete} student record(s) have incomplete fee details; their balances are excluded.</p>` : ''}
     <p>Maintenance totals include scheduled and completed records with a cost. ${maintenance.filter(record => record.cost == null).length} maintenance record(s) have no cost entered. Submitted payment proofs are available under Manage payment and require verification before updating collections.</p></section>
     <section id="finance-payments">${payments}</section>
+    <section id="finance-payroll"><div class="crm-section-title"><h2>Payroll expenses</h2><a class="student-action" href="/dashboard?tab=payroll">Manage payroll</a></div><div class="crm-card crm-table"><table><thead><tr><th>Paid on</th><th>Staff</th><th>Branch</th><th>Amount</th></tr></thead><tbody>${payroll.payments.map(p => `<tr><td>${escapeHtml(p.paid_on)}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.branch)}</td><td>${money(p.amount)}</td></tr>`).join('') || '<tr><td colspan="4">No payroll payments recorded.</td></tr>'}</tbody></table></div></section>
     <section id="finance-expenses"><div class="crm-section-title"><h2>Vehicle expenses</h2><a class="student-action" href="${vehicleLink('fuel', 'add')}">Add fuel expense</a><a class="student-action" href="${vehicleLink('maintenance', 'add')}">Add maintenance / bill</a></div>
     <div class="crm-card crm-table" tabindex="0"><table aria-label="Finance vehicle expenses"><thead><tr><th>Date</th><th>Vehicle</th><th>Category</th><th>Details</th><th>Cost</th><th>Actions</th></tr></thead><tbody>${expenses.map(record => `<tr><td>${escapeHtml(record.date || 'Not recorded')}</td><td>${escapeHtml(record.vehicle)}</td><td>${escapeHtml(record.category)}</td><td>${escapeHtml(record.detail)}</td><td>${money(record.amount)}</td><td><a class="student-action" href="${vehicleLink(record.section, 'edit', record.id)}">Manage expense</a></td></tr>`).join('') || '<tr><td colspan="6">No vehicle expenses recorded for this branch selection.</td></tr>'}</tbody></table></div></section>`
 }
