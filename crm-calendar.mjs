@@ -357,12 +357,15 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
     const parts = Object.fromEntries(localTime.formatToParts(new Date(record.starts_at)).map(({ type, value }) => [type, value]))
     const date = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day))
     return {
-      branch: branches.find(branch => branch.id === record.branch),
+      branch: branches.find(branch => String(branch.id) === String(record.branch)) ?? {
+        id: record.branch ?? '',
+        name: escapeHtml(record.branch || 'Unknown branch'),
+      },
       id: record.id,
       studentIds: record.students?.length ? record.students : [record.student],
       studentNames: record.student_names ?? [record.student_name],
       previousStudents: record.previous_students ?? [],
-      studentMarks: record.student_attendance ?? [{ student: record.student, name: record.student_name, attendance: record.attendance }],
+      studentMarks: record.student_attendance?.length ? record.student_attendance : [{ student: record.student, name: record.student_name, attendance: record.attendance }],
       vehicle: record.vehicle_registration,
       route: record.route ?? '',
       learnerCount: record.learner_count ?? 1,
@@ -385,7 +388,7 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
   const selectedStudents = issue?.values?.students ?? []
   const branchLabel = selected?.label ?? 'All branches'
 
-  return `<section class="booking-heading">
+  return `${issue?.bookingWarning ? `<p class="error" role="status">${escapeHtml(issue.bookingWarning)}</p>` : ''}<section class="booking-heading">
     <div><h1>Driving Lessons</h1><p>Weekly lesson schedule</p></div>
     <details class="branch-switch"><summary><span>Branch</span><strong>${branchLabel}</strong></summary>
       <nav aria-label="Switch branch">${[undefined, ...branches].map(branch => `<a href="${url(branch, week)}"${branch === selected ? ' aria-current="true"' : ''}>${branch?.label ?? 'All branches'}</a>`).join('')}</nav>

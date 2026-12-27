@@ -308,7 +308,7 @@ export async function renderDashboard(filters, api, username, issue) {
         <strong class="reception-card-count">${count(total)}</strong><p>${note}</p>
         <div class="reception-card-link"><span>${action}</span><span aria-hidden="true">↗</span></div>
       </a>`).join('')}</section>`, 'overview', '', username)
-  } else html = await renderDashboardContent(filters, roleApi, username, issue)
+  } else html = await renderDashboardContent(filters, roleApi, username, issue, role)
   if (role === 'reception') {
     html = html.replace(/<fieldset class="student-edit-section"><legend>Fees &amp; payment<\/legend>[\s\S]*?<\/fieldset>/g, '')
       .replace(/<section class="student-detail-section(?: student-payment-proofs)?"><h3>(?:Fees &amp; payment|Fee payment screenshots)<\/h3>[\s\S]*?<\/section>/g, '')
@@ -323,7 +323,7 @@ export async function renderDashboard(filters, api, username, issue) {
   return roleDashboardMarkup(html, role)
 }
 
-async function renderDashboardContent(filters, api, username, issue) {
+async function renderDashboardContent(filters, api, username, issue, role) {
   const tab = filters.get('tab')
   if (tab === 'users') return dashboardShell(await renderUsers(filters, api, issue), tab, '', username)
   if (tab === 'messages') return dashboardShell(await renderMessages(filters, api, issue), tab, '', username)
@@ -389,17 +389,24 @@ async function renderDashboardContent(filters, api, username, issue) {
     const requestedDay = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate ?? '') ? new Date(requestedDate) : null
     const dateWeek = requestedDay && Number.isFinite(requestedDay.getTime()) ? Math.floor((requestedDay - base) / 604800000) : week
     const attendance = filters.get('attendance')
-    const [students, instructors, vehicles] = await Promise.all([
-      api(`/api/students/?${branchParams}`),
-      api(`/api/instructors/?${branchParams}&status=active`),
-      api(`/api/vehicles/?${branchParams}`),
-    ])
+    const scheduleParams = new URLSearchParams(branchParams)
     branchParams.set('date_from', lessonDate(base, dateWeek, 0).toISOString().slice(0, 10))
     branchParams.set('date_to', lessonDate(base, dateWeek, 6).toISOString().slice(0, 10))
     if (['present', 'absent', 'late', 'scheduled'].includes(attendance)) branchParams.set('attendance', attendance)
-    const lessons = await api(`/api/lessons/?${branchParams}`)
+    const results = await Promise.allSettled([
+      api(`/api/students/?${scheduleParams}`),
+      api(`/api/instructors/?${scheduleParams}&status=active`),
+      api(`/api/vehicles/?${scheduleParams}`),
+      api(`/api/lessons/?${branchParams}`),
+    ])
+    const [students, instructors, vehicles, lessons] = results.map(result => result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [])
+    const bookingWarning = results[3].status === 'rejected'
+      ? 'The lesson schedule could not be loaded. Please reload to try again.'
+      : results.slice(0, 3).some(result => result.status === 'rejected')
+        ? 'Some scheduling options are temporarily unavailable. Please reload to try again.'
+        : ''
     const date = requestedDay && Number.isFinite(requestedDay.getTime()) ? requestedDate : (week === 0 ? today : branchParams.get('date_from'))
-    return roleDashboardMarkup(dashboardShell(renderDrivingLessons(branches, selected, base, dateWeek, period, attendance, lessons, students.filter(student => student.status !== 'completed'), instructors, vehicles.filter(vehicle => vehicle.status === 'active'), date, issue, role), tab, query, username), role)
+    return roleDashboardMarkup(dashboardShell(renderDrivingLessons(branches, selected, base, dateWeek, period, attendance, lessons, students.filter(student => student.status !== 'completed'), instructors, vehicles.filter(vehicle => vehicle.status === 'active'), date, { ...issue, bookingWarning }, role), tab, query, username), role)
   }
   const reportContent = await renderReports(filters, api, branches, selected)
   const notifications = api.role === 'manager' && (!tab || tab === 'overview') ? await renderImportantNotifications(api) : ''
