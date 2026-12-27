@@ -80,6 +80,44 @@ function pendingRegistration({ message, status }) {
   return message.startsWith('Student registration request\n') && ['new', 'contacted'].includes(status)
 }
 
+async function renderImportantNotifications(api) {
+  const [expiryResult, enquiryResult] = await Promise.allSettled([
+    api('/api/vehicles/expiries/'),
+    api('/api/enquiries/'),
+  ])
+  const expiry = expiryResult.status === 'fulfilled' ? expiryResult.value : null
+  const enquiries = enquiryResult.status === 'fulfilled' ? enquiryResult.value : []
+  const pending = enquiries.filter(pendingRegistration)
+  const notifications = []
+  if (pending.length) notifications.push({
+    level: 'attention', title: `${count(pending.length)} registration${pending.length === 1 ? '' : 's'} awaiting approval`,
+    detail: 'Review the student details and assign a branch.', href: '/dashboard?tab=enquiries', label: 'Review registrations',
+  })
+  for (const item of expiry?.notifications ?? []) {
+    const days = Number(item.days_remaining)
+    const when = days < 0 ? `Expired ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago`
+      : days === 0 ? 'Expires today' : `Expires in ${days} day${days === 1 ? '' : 's'}`
+    notifications.push({
+      level: item.status === 'Expired' ? 'urgent' : 'attention',
+      title: `${escapeHtml(item.kind)} ${item.status === 'Expired' ? 'expired' : 'expiry coming up'}`,
+      detail: `${escapeHtml(item.vehicle)} · ${escapeHtml(item.branch)} · ${when} (${displayDate(item.expiry)})`,
+      href: '/dashboard?tab=vehicles', label: 'Open vehicles',
+    })
+  }
+  if (!expiry && expiryResult.status === 'rejected') notifications.push({
+    level: 'attention', title: 'Vehicle expiry alerts are unavailable',
+    detail: 'Open the vehicle list to review document dates.', href: '/dashboard?tab=vehicles', label: 'Open vehicles',
+  })
+  return `<section class="dashboard-notifications" aria-labelledby="dashboard-notifications-title">
+    <header class="dashboard-notifications-heading"><div><span class="dashboard-notifications-eyebrow">NEEDS ATTENTION</span><h2 id="dashboard-notifications-title">Important notifications</h2><p>Items that may need action from your team.</p></div>
+      <span class="dashboard-notifications-count" aria-label="${notifications.length} notifications">${notifications.length}</span></header>
+    ${notifications.length ? `<div class="dashboard-notification-list">${notifications.map(item => `<article class="dashboard-notification dashboard-notification-${item.level}">
+      <span class="dashboard-notification-mark" aria-hidden="true">${item.level === 'urgent' ? '!' : '•'}</span><div class="dashboard-notification-copy"><h3>${item.title}</h3><p>${item.detail}</p></div>
+      <a href="${item.href}">${item.label}<span aria-hidden="true"> ↗</span></a></article>`).join('')}</div>`
+      : '<p class="dashboard-notifications-empty">You’re all caught up. No important notifications right now.</p>'}
+  </section>`
+}
+
 function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearchParams(), students = []) {
   const pending = enquiries.filter(pendingRegistration)
   const other = enquiries.filter(enquiry => !pendingRegistration(enquiry))
@@ -341,5 +379,7 @@ async function renderDashboardContent(filters, api, username, issue) {
     const date = requestedDay && Number.isFinite(requestedDay.getTime()) ? requestedDate : (week === 0 ? today : branchParams.get('date_from'))
     return dashboardShell(renderDrivingLessons(branches, selected, base, dateWeek, period, attendance, lessons, students.filter(student => student.status !== 'completed'), instructors, vehicles.filter(vehicle => vehicle.status === 'active'), date, issue), tab, query, username)
   }
-  return dashboardShell(await renderReports(filters, api, branches, selected), ['reports', 'operations'].includes(tab) ? 'reports' : 'overview', query, username)
+  const reportContent = await renderReports(filters, api, branches, selected)
+  const notifications = api.role === 'manager' && (!tab || tab === 'overview') ? await renderImportantNotifications(api) : ''
+  return dashboardShell(notifications + reportContent, ['reports', 'operations'].includes(tab) ? 'reports' : 'overview', query, username)
 }

@@ -301,14 +301,26 @@ function renderForm(section, record, context, url, creating) {
   let fields
   let hint = ''
   if (section === 'fleet') {
-    fields = `${input('Registration', 'registration', 'required maxlength="24"')}
-      ${input('Vehicle name / model', 'name', 'required maxlength="100"')}
-      ${select('Branch', 'branch', [['', 'Select branch'], ...branches.map(item => [item.id, item.label])], true)}
-      ${select('Type', 'kind', Object.entries(vehicleKinds), true)}
-      ${select('Status', 'status', Object.entries(vehicleStatuses), true)}
-      ${day('Insurance expiry date', 'insurance_expiry')}
-      ${day('Pollution certificate expiry date', 'pollution_expiry')}
-      ${number('Odometer (km)', 'odometer', true)}`
+    fields = `<fieldset class="vehicle-form-section">
+        <legend>Vehicle information</legend>
+        <p>Keep the registration and branch details up to date.</p>
+        <div class="student-edit-fields">
+          ${input('Registration number', 'registration', 'required maxlength="24"')}
+          ${input('Vehicle name / model', 'name', 'required maxlength="100"')}
+          ${select('Branch', 'branch', [['', 'Select branch'], ...branches.map(item => [item.id, item.label])], true)}
+          ${select('Vehicle type', 'kind', Object.entries(vehicleKinds), true)}
+          ${select('Status', 'status', Object.entries(vehicleStatuses), true)}
+          ${number('Odometer (km)', 'odometer', true)}
+        </div>
+      </fieldset>
+      <fieldset class="vehicle-form-section vehicle-compliance-section">
+        <legend>Documents &amp; expiry dates</legend>
+        <p>Add the dates printed on the current documents so the team can keep them renewed.</p>
+        <div class="student-edit-fields">
+          ${day('Insurance expiry date', 'insurance_expiry')}
+          ${day('Pollution certificate expiry date', 'pollution_expiry')}
+        </div>
+      </fieldset>`
   } else if (section === 'assignments') {
     fields = `${vehicle()}${instructor(true)}
       ${day('Start date', 'starts_on', true)}${day('End date', 'ends_on')}
@@ -346,10 +358,10 @@ function renderForm(section, record, context, url, creating) {
       <label>Service bill (PDF, PNG or JPEG)<input type="file" name="bill" accept=".pdf,.png,.jpg,.jpeg"></label>`
     hint = 'Bills can be up to 5 MB. Use Block time on a saved maintenance record to make the vehicle unavailable for its service appointment.'
   }
-  return `<form method="post" action="${escapeHtml(url)}" class="student-edit"${section === 'maintenance' ? ' enctype="multipart/form-data"' : ''}>
-    <div class="student-edit-fields">${fields}</div>
+  return `<form method="post" action="${escapeHtml(url)}" class="student-edit vehicle-edit-form${section === 'fleet' ? ' vehicle-fleet-form' : ''}"${section === 'maintenance' ? ' enctype="multipart/form-data"' : ''}>
+    ${section === 'fleet' ? fields : `<div class="student-edit-fields">${fields}</div>`}
     ${hint ? `<p class="student-form-note">${hint}</p>` : ''}
-    <button type="submit">${creating ? 'Add ' + nouns[section] : 'Save changes'}</button></form>`
+    <div class="vehicle-form-actions"><span>${section === 'fleet' ? 'Expiry dates are optional and can be updated later.' : 'Review the details before saving.'}</span><button type="submit">${creating ? 'Add ' + nouns[section] : 'Save changes'}</button></div></form>`
 }
 
 async function dialog(filters, api, context, selected, issue) {

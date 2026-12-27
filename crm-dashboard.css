@@ -29,6 +29,23 @@
 .crm-section-title { margin: 1.6rem 0 .7rem; scroll-margin-top: 1rem; }
 .crm-section-title h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.02em; }
 .crm-section-title span { text-align: right; font-size: .76rem; color: var(--muted); }
+.dashboard-notifications { margin: 1.25rem 0 1.5rem; padding: 1.25rem; border: 1px solid #d9e3f0; border-radius: .9rem; background: linear-gradient(135deg, #fff 0%, #f7faff 100%); box-shadow: 0 5px 18px rgb(23 62 112 / 5%); }
+.dashboard-notifications-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; }
+.dashboard-notifications-heading h2 { margin: .2rem 0; color: #102d55; font-size: 1.18rem; }
+.dashboard-notifications-heading p { margin: 0; color: #64748b; font-size: .84rem; }
+.dashboard-notifications-eyebrow { color: #526d91; font-size: .65rem; font-weight: 800; letter-spacing: .12em; }
+.dashboard-notifications-count { display: grid; place-items: center; flex: 0 0 2.3rem; height: 2.3rem; border-radius: 50%; background: #e9f1ff; color: #17477d; font-size: .9rem; font-weight: 800; }
+.dashboard-notification-list { display: grid; gap: .55rem; }
+.dashboard-notification { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr) auto; align-items: center; gap: .75rem; padding: .8rem .9rem; border: 1px solid #e3eaf3; border-radius: .65rem; background: #fff; }
+.dashboard-notification-mark { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; background: #fff0d4; color: #825400; font-weight: 900; }
+.dashboard-notification-urgent { border-color: #f1c5ca; background: #fffafb; }
+.dashboard-notification-urgent .dashboard-notification-mark { background: #fae2e8; color: #a21b34; }
+.dashboard-notification-copy { min-width: 0; }
+.dashboard-notification-copy h3 { margin: 0; color: #213b5e; font-size: .88rem; }
+.dashboard-notification-copy p { margin: .15rem 0 0; color: #64748b; font-size: .78rem; line-height: 1.5; }
+.dashboard-notification > a { padding: .4rem .65rem; border: 1px solid #d7e1ef; border-radius: .45rem; color: #17477d; font-size: .76rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.dashboard-notification > a:hover { background: #edf4ff; border-color: #9bb8db; }
+.dashboard-notifications-empty { margin: 0; padding: .85rem; border-radius: .6rem; background: #f0f8f3; color: #286342; font-size: .84rem; }
 .crm-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
 .crm-kpis > a.crm-kpi { color: #172b4d; text-decoration: none; }
 .crm-kpis > a.crm-kpi:hover { border-color: #155ed0; }
@@ -51,6 +68,7 @@
 .student-profile-actions .student-profile-message { display: inline-flex; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; text-decoration: none; }
 @media (max-width: 1100px) { .student-directory .student-directory-summary > div { flex-direction: column; align-items: start; gap: 6px; } .student-directory-filters { flex-wrap: wrap; } .student-directory-filters > div:first-of-type { flex-basis: 100%; } }
 @media (max-width: 650px) { .student-directory .student-directory-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 0; } .student-directory .student-directory-summary > div:nth-child(3) { border-left: 0; } .student-directory-filters > div:nth-of-type(3) { flex: 1; } .student-directory-filters select { min-width: 125px; } }
+@media (max-width: 600px) { .dashboard-notifications { padding: .9rem; } .dashboard-notification { grid-template-columns: 1.8rem minmax(0, 1fr); } .dashboard-notification > a { grid-column: 2; justify-self: start; } }
 .message-compose-layout { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; margin-bottom: 30px; }
 .message-compose, .message-guide { padding: 26px; }
 .message-compose h2, .message-guide h2 { margin: 0 0 10px; font-size: 21px; color: #172b4d; }
@@ -490,6 +508,24 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-edit-fields label { margin: 0; }
 .student-edit-fields input, .student-edit-fields select, .student-edit-fields textarea { display: block; width: 100%; padding: .5rem; border: 1px solid #81777c; border-radius: .3rem; font: inherit; }
 .student-form-note { font-size: .875rem; }
+.student-dialog:has(.vehicle-fleet-form) { width: min(58rem, calc(100% - 2rem)); max-height: min(90dvh, 52rem); padding: 0; overflow: auto; border-color: #dbe4f0; border-radius: 1rem; background: #f8faff; box-shadow: 0 24px 80px rgb(8 36 78 / 26%); }
+.student-dialog:has(.vehicle-fleet-form) .student-dialog-header { position: sticky; top: 0; z-index: 2; align-items: center; margin: 0; padding: 1.2rem 1.5rem; border-bottom: 1px solid #e1e8f2; background: #fff; }
+.student-dialog:has(.vehicle-fleet-form) .student-dialog-header h2 { color: #102d55; font-size: 1.2rem; }
+.student-dialog:has(.vehicle-fleet-form) .student-dialog-header .student-action { padding: .45rem .8rem; border-color: #dbe4f0; color: #39516f; text-decoration: none; }
+.vehicle-fleet-form { display: grid; gap: 1rem; padding: 1.25rem 1.5rem 1.5rem; }
+.vehicle-form-section { min-width: 0; margin: 0; padding: 1rem 1.1rem 1.15rem; border: 1px solid #e1e8f2; border-radius: .8rem; background: #fff; }
+.vehicle-form-section legend { padding: 0 .4rem; color: #102d55; font-size: .95rem; font-weight: 750; }
+.vehicle-form-section > p { margin: .1rem 0 .9rem; color: #64748b; font-size: .82rem; line-height: 1.5; }
+.vehicle-fleet-form .student-edit-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
+.vehicle-fleet-form .student-edit-fields label { display: grid; gap: .35rem; min-width: 0; color: #334966; font-size: .82rem; font-weight: 650; }
+.vehicle-fleet-form .student-edit-fields input, .vehicle-fleet-form .student-edit-fields select { min-width: 0; min-height: 2.8rem; padding: .65rem .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; color: #172b4d; font-size: .92rem; }
+.vehicle-fleet-form .student-edit-fields :is(input, select):focus-visible { border-color: #2163ca; outline: 3px solid #dbeafe; outline-offset: 1px; }
+.vehicle-compliance-section { border-color: #cfe0f4; background: #f1f7ff; }
+.vehicle-compliance-section legend { color: #16477d; }
+.vehicle-compliance-section .student-edit-fields input { background: #fff; }
+.vehicle-form-actions { position: sticky; bottom: -1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.5rem -1.5rem; padding: .95rem 1.5rem; border-top: 1px solid #e1e8f2; background: rgb(255 255 255 / 96%); }
+.vehicle-form-actions span { color: #64748b; font-size: .8rem; }
+.vehicle-form-actions button { min-height: 2.8rem; margin: 0; padding: .65rem 1.2rem; border-radius: .5rem; font-weight: 700; }
 .student-dialog:has(.student-profile-edit) { width: min(52rem, calc(100% - 2rem)); padding: 0; border-color: #dce3ee; border-radius: 1rem; box-shadow: 0 24px 80px rgb(8 36 78 / 24%); }
 .student-dialog:has(.student-profile-edit) .student-dialog-header { position: sticky; top: 0; z-index: 2; align-items: center; margin: 0; padding: 1.25rem 1.5rem; border-bottom: 1px solid #e5eaf2; background: #fff; }
 .student-dialog:has(.student-profile-edit) .student-dialog-header h2 { color: #08244e; font-size: 1.2rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -560,6 +596,14 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
   .student-dialog:has(.student-profile-edit) .student-dialog-header { padding: 1rem; }
   .student-profile-edit { padding: 0 1rem; }
   .student-profile-edit .student-edit-fields { grid-template-columns: minmax(0, 1fr); }
+  .student-dialog:has(.vehicle-fleet-form) { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+  .student-dialog:has(.vehicle-fleet-form) .student-dialog-header { padding: 1rem; }
+  .vehicle-fleet-form { gap: .75rem; padding: .9rem 1rem 1rem; }
+  .vehicle-form-section { padding: .8rem; }
+  .vehicle-fleet-form .student-edit-fields { grid-template-columns: minmax(0, 1fr); }
+  .vehicle-form-actions { bottom: -1rem; margin: 0 -1rem -1rem; padding: .8rem 1rem; }
+  .vehicle-form-actions span { display: none; }
+  .vehicle-form-actions button { width: 100%; }
   .student-edit-section { padding: .85rem; }
   .student-edit-footer { margin: 0 -1rem; padding: .85rem 1rem; }
   .student-edit-footer span { display: none; }
