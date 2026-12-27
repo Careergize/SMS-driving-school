@@ -27,7 +27,7 @@ export function renderLicenceJourney(record, { studentActions = false } = {}) {
     ['Learner’s licence test', results[record.ll_result], record.ll_test_date && date(record.ll_test_date)],
     ['Awareness class', record.awareness_completed_on ? 'Completed' : 'Not started', record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions && !record.awareness_completed_on],
     ['Driving practice', practice[record.practice_status], [record.practice_completed_on && date(record.practice_completed_on), record.instructor_approved && 'Instructor approved']],
-    ['Driving test booking', record.dl_test_date ? (record.dl_result === 'pending' ? 'Scheduled' : results[record.dl_result]) : 'Pending', record.dl_test_date && date(record.dl_test_date)],
+    ['Driving test booking', record.dl_test_date ? (record.dl_result === 'pending' ? 'Scheduled' : results[record.dl_result]) : 'Pending', [record.dl_booking_date && `Retest booked ${date(record.dl_booking_date)}`, record.dl_test_date && `Test ${date(record.dl_test_date)}`]],
     ['Driving licence issued', record.dl_number ? 'Completed' : 'Not started', [record.dl_number, record.dl_issue_date && date(record.dl_issue_date)]],
   ]
   return `<ol class="licence-journey">${stages.map(([label, status, details, canComplete]) => `<li>
@@ -161,7 +161,7 @@ function renderRecord(row, issue, saved) {
   return `<section class="crm-intro"><a href="${base}">← Back to Licence &amp; RTO</a><h1>${text(row.name)}</h1><p>Student licence record</p></section>
     <section class="crm-card licence-panel"><h2>Student information</h2><dl class="licence-details">
       ${[['Student ID', row.code], ['Mobile', row.phone], ['Branch', row.branch], ['Course', row.course_label],
-          ['Admission date', date(row.enrolled_on)], ['Assigned instructor', row.instructor]].map(([label, item]) => `<div><dt>${label}</dt><dd>${text(item)}</dd></div>`).join('')}
+          ['Admission date', date(row.enrolled_on)], ['Date of birth', date(row.birth_date)], ['Assigned instructor', row.instructor]].map(([label, item]) => `<div><dt>${label}</dt><dd>${text(item)}</dd></div>`).join('')}
     </dl></section>
     <section class="crm-card licence-panel"><h2>Licence journey</h2>${renderLicenceJourney(record)}</section>
     ${issue?.licence ? `<p class="error" role="alert">${escapeHtml(issue.licence)}</p>` : ''}
@@ -182,8 +182,9 @@ function renderRecord(row, issue, saved) {
         <label class="licence-checkbox"><input type="checkbox" value="true" name="instructor_approved"${value('instructor_approved') === true || value('instructor_approved') === 'true' ? ' checked' : ''}> Instructor approval recorded</label>
       </div></section>
       <section class="crm-card licence-panel"><h2>Driving licence</h2><div class="licence-fields">
-        ${input('DL application number', 'dl_application')}${input('DL application date', 'dl_application_date', 'date')}
-        ${input('DL test booking date', 'dl_booking_date', 'date')}${input('Driving test date', 'dl_test_date', 'date')}
+        ${input('DL application number', 'dl_application')}
+        <label>Date of birth<input type="date" value="${escapeHtml(row.birth_date || '')}" readonly aria-readonly="true"><small>From the student’s profile</small></label>
+        ${input('Retest booking date', 'dl_booking_date', 'date')}${input('Driving test date', 'dl_test_date', 'date')}
         ${select('Driving test result', 'dl_result', results, value('dl_result'))}
         ${input('DL number', 'dl_number')}${input('DL issue date', 'dl_issue_date', 'date')}${upload('dl')}
       </div></section>
