@@ -464,6 +464,8 @@
 .awareness-completion p { margin:0; color:#254b76; font-size:.86rem; }
 .awareness-completion label { align-items:center; min-height:40px; color:#173e70; }
 .awareness-completion input[type="checkbox"] { width:20px; height:20px; min-height:20px; margin:0; padding:0; accent-color:#174d8b; }
+.awareness-completion label:has(select) { display:grid; gap:.35rem; justify-items:start; }
+.awareness-completion select { min-width:160px; }
 .winner-upload { margin-bottom: 1.5rem; max-width: 50rem; }
 .winner-edit-form { display: grid; gap: .85rem; }
 .winner-edit-form label { margin: 0; display: grid; gap: .35rem; }

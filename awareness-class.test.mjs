@@ -13,11 +13,13 @@ test('awareness follows the learner test and only students see completion contro
   assert.match(staff, /Awareness class[\s\S]*?Pending/)
   assert.doesNotMatch(staff, /awareness-complete/)
   const student = renderStudentLicence({ record, documents: {} })
-  assert.match(student, /value="awareness-complete"/)
-  assert.match(student, /name="completed" value="true" required/)
+  assert.match(student, /value="awareness-status"/)
+  assert.match(student, /value="false" selected>Pending/)
+  assert.match(student, /value="true">Completed/)
   const completed = renderStudentLicence({ record: { ...record, awareness_completed_on: '2026-12-20' }, documents: {} })
   assert.match(completed, /Marked completed by student/)
-  assert.doesNotMatch(completed, /Mark awareness class completed/)
+  assert.match(completed, /value="true" selected>Completed/)
+  assert.match(completed, /Save awareness status/)
 })
 
 test('student portal forwards completion without accepting a different student identifier', async () => {
@@ -33,12 +35,12 @@ test('student portal forwards completion without accepting a different student i
   const base = `http://127.0.0.1:${server.address().port}`
   try {
     const headers = { Origin: process.env.SMS_PUBLIC_ORIGIN, Cookie: 'sms_student=student-session', 'Content-Type': 'application/x-www-form-urlencoded' }
-    const response = await realFetch(base + '/student-login', { method: 'POST', headers, redirect: 'manual', body: new URLSearchParams({ action: 'awareness-complete', completed: 'true', student: '99' }) })
+    const response = await realFetch(base + '/student-login', { method: 'POST', headers, redirect: 'manual', body: new URLSearchParams({ action: 'awareness-status', completed: 'false', student: '99' }) })
     assert.equal(response.status, 303)
     assert.equal(response.headers.get('location'), '/student-login?awareness=saved#student-licence')
-    assert.ok(calls[0].url.endsWith('/api/auth/student-portal/?action=awareness-complete'))
+    assert.ok(calls[0].url.endsWith('/api/auth/student-portal/?action=awareness-status'))
     assert.equal(calls[0].options.headers.Authorization, 'Token student-session')
-    assert.deepEqual(JSON.parse(calls[0].options.body), { completed: true })
+    assert.deepEqual(JSON.parse(calls[0].options.body), { completed: false })
     const unauthorized = await realFetch(base + '/student-login', { method: 'POST', headers: { Origin: headers.Origin }, redirect: 'manual', body: 'action=awareness-complete&completed=true' })
     assert.equal(unauthorized.headers.get('location'), '/student-login')
     assert.equal(calls.length, 1)

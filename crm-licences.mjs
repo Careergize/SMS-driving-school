@@ -26,7 +26,7 @@ export function renderLicenceJourney(record, { studentActions = false } = {}) {
     ['Admission completed', 'Completed', date(record.admission_date)],
     ['Learner’s licence application', record.ll_application ? 'Completed' : 'Pending', [record.ll_application, record.ll_application_date && date(record.ll_application_date)]],
     ['Learner’s licence test', results[record.ll_result], record.ll_test_date && date(record.ll_test_date)],
-    ['Awareness class', awarenessStatus(record), record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions && !record.awareness_completed_on],
+    ['Awareness class', awarenessStatus(record), record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions],
     ['Driving practice', practice[record.practice_status], [record.practice_completed_on && date(record.practice_completed_on), record.instructor_approved && 'Instructor approved']],
     ['Driving test booking', record.dl_test_date ? (record.dl_result === 'pending' ? 'Scheduled' : results[record.dl_result]) : 'Pending', [record.dl_booking_date && `Retest booked ${date(record.dl_booking_date)}`, record.dl_test_date && `Test ${date(record.dl_test_date)}`]],
     ['Driving licence issued', record.dl_number ? 'Completed' : 'Not started', [record.dl_number, record.dl_issue_date && date(record.dl_issue_date)]],
@@ -35,10 +35,13 @@ export function renderLicenceJourney(record, { studentActions = false } = {}) {
     <div><strong>${label}</strong><span>${escapeHtml([details].flat().filter(Boolean).join(' · '))}</span></div>
     <span class="enquiry-status">${escapeHtml(status)}</span>
     ${canComplete ? `<form method="post" action="/student-login" class="awareness-completion">
-      <p>After attending, confirm completion here. Your school can see the date and status.</p>
-      <input type="hidden" name="action" value="awareness-complete">
-      <label><input type="checkbox" name="completed" value="true" required> I have completed the awareness class</label>
-      <button type="submit">Mark awareness class completed</button>
+      <p>Update your awareness class status. Your school can see this status.</p>
+      <input type="hidden" name="action" value="awareness-status">
+      <label>Awareness class status <select name="completed" required>
+        <option value="false"${record.awareness_completed_on ? '' : ' selected'}>Pending</option>
+        <option value="true"${record.awareness_completed_on ? ' selected' : ''}>Completed</option>
+      </select></label>
+      <button type="submit">Save awareness status</button>
     </form>` : ''}
   </li>`).join('')}</ol>`
 }
