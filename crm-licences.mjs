@@ -8,6 +8,7 @@ const documentLabels = { ll: 'Learner’s licence', dl: 'Driving licence', suppo
 const format = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' })
 const text = value => escapeHtml(value || '—')
 const date = value => value ? format.format(new Date(value)) : '—'
+const awarenessStatus = record => record.awareness_completed_on ? 'Completed' : 'Pending'
 
 function select(label, key, choices, value, empty = '') {
   return `<label>${label}<select name="${key}">
@@ -25,15 +26,16 @@ export function renderLicenceJourney(record, { studentActions = false } = {}) {
     ['Admission completed', 'Completed', date(record.admission_date)],
     ['Learner’s licence application', record.ll_application ? 'Completed' : 'Pending', [record.ll_application, record.ll_application_date && date(record.ll_application_date)]],
     ['Learner’s licence test', results[record.ll_result], record.ll_test_date && date(record.ll_test_date)],
-    ['Awareness class', record.awareness_completed_on ? 'Completed' : 'Not started', record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions && !record.awareness_completed_on],
+    ['Awareness class', awarenessStatus(record), record.awareness_completed_on && ['Marked completed by student', date(record.awareness_completed_on)], studentActions && !record.awareness_completed_on],
     ['Driving practice', practice[record.practice_status], [record.practice_completed_on && date(record.practice_completed_on), record.instructor_approved && 'Instructor approved']],
     ['Driving test booking', record.dl_test_date ? (record.dl_result === 'pending' ? 'Scheduled' : results[record.dl_result]) : 'Pending', [record.dl_booking_date && `Retest booked ${date(record.dl_booking_date)}`, record.dl_test_date && `Test ${date(record.dl_test_date)}`]],
     ['Driving licence issued', record.dl_number ? 'Completed' : 'Not started', [record.dl_number, record.dl_issue_date && date(record.dl_issue_date)]],
   ]
-  return `<ol class="licence-journey">${stages.map(([label, status, details, canComplete]) => `<li>
+  return `<ol class="licence-journey">${stages.map(([label, status, details, canComplete]) => `<li${label === 'Awareness class' ? ' class="awareness-stage"' : ''}>
     <div><strong>${label}</strong><span>${escapeHtml([details].flat().filter(Boolean).join(' · '))}</span></div>
     <span class="enquiry-status">${escapeHtml(status)}</span>
     ${canComplete ? `<form method="post" action="/student-login" class="awareness-completion">
+      <p>After attending, confirm completion here. Your school can see the date and status.</p>
       <input type="hidden" name="action" value="awareness-complete">
       <label><input type="checkbox" name="completed" value="true" required> I have completed the awareness class</label>
       <button type="submit">Mark awareness class completed</button>
@@ -102,10 +104,25 @@ export async function renderLicenceAdmin(filters, api, issue) {
   ]
   const indicators = ['ll-application-pending', 'll-test-pending', 'practice-in-progress', 'dl-test-scheduled', 'dl-test-failed', 'documents-pending']
   const current = key => filters.get(key) || ''
+  const awarenessUrl = status => {
+    const params = new URLSearchParams(query)
+    if (status) params.set('awareness', status)
+    else params.delete('awareness')
+    params.set('tab', 'licences')
+    return '/dashboard?' + escapeHtml(params.toString())
+  }
   return `<section class="crm-intro"><h1>Licence &amp; RTO Management</h1><p>Track student applications, tests and licence documents.</p></section>
     <div class="crm-kpis">${mainCards.map(([label, key, description]) => `<a class="crm-card crm-kpi licence-kpi" href="${base}${key === 'total' ? '' : '&amp;status=' + key}">
       <div>${label}</div><strong>${summary[key]}</strong><small>${description}</small></a>`).join('')}</div>
     <div class="licence-indicators">${indicators.map(key => `<a class="enquiry-status" href="${base}&amp;status=${key}">${statuses[key]} <strong>${summary[key]}</strong></a>`).join('')}</div>
+    <section class="crm-card licence-panel awareness-summary"><h2>Awareness class tracking</h2>
+      <p>Completion is recorded when a student confirms it in their portal.</p>
+      <div class="licence-indicators">
+        <a class="enquiry-status" href="${awarenessUrl('')}">All <strong>${summary.awareness_pending != null ? summary.awareness_pending + summary.awareness_completed : summary.total}</strong></a>
+        <a class="enquiry-status" href="${awarenessUrl('pending')}">Pending <strong>${summary.awareness_pending ?? '—'}</strong></a>
+        <a class="enquiry-status licence-card-status-complete" href="${awarenessUrl('completed')}">Completed <strong>${summary.awareness_completed ?? '—'}</strong></a>
+      </div>
+    </section>
     <section class="crm-card licence-panel">
       <h2>Student RTO register</h2>
       ${filterError ? `<p class="error" role="alert">${escapeHtml(filterError)}</p>` : ''}
@@ -115,6 +132,7 @@ export async function renderLicenceAdmin(filters, api, issue) {
         ${select('Course', 'course', courses, current('course'), 'All courses')}
         ${field('Student name, ID or mobile', 'q', current('q'))}
         ${select('Licence status', 'status', statuses, current('status'), 'All statuses')}
+        ${select('Awareness class', 'awareness', { pending: 'Pending', completed: 'Completed' }, current('awareness'), 'All awareness statuses')}
         <details class="licence-advanced"${['office', 'coordinator', 'll_result', 'dl_result', 'application_from', 'application_to', 'test_from', 'test_to'].some(current) ? ' open' : ''}>
           <summary>Advanced filters</summary><div class="licence-fields">
             ${field('RTO office', 'office', current('office'))}${field('Coordinator', 'coordinator', current('coordinator'))}
@@ -145,6 +163,7 @@ export async function renderLicenceAdmin(filters, api, issue) {
           <div class="licence-card-statuses" aria-label="Current licence status">${row.statuses.map(key => `<span class="licence-card-status${key === 'dl-issued' || key === 'll-completed' ? ' licence-card-status-complete' : key === 'dl-test-failed' ? ' licence-card-status-failed' : ''}">${text(statuses[key])}</span>`).join('') || '<span class="licence-card-status">Not started</span>'}</div>
           <section class="licence-card-section"><h4>RTO &amp; coordinator</h4>${details([['RTO office', text(row.record.office)], ['Coordinator', text(row.record.coordinator)]])}</section>
           <section class="licence-card-section"><h4>Learner’s licence</h4>${details([['Application', text(row.record.ll_application)], ['LL number', text(row.record.ll_number)], ['Applied on', date(row.record.ll_application_date)], ['Test date', date(row.record.ll_test_date)]])}</section>
+          <section class="licence-card-section"><h4>Awareness class</h4>${details([['Status', awarenessStatus(row.record)], ['Completed on', date(row.record.awareness_completed_on)]])}</section>
           <section class="licence-card-section"><h4>Driving licence</h4>${details([['Application', text(row.record.dl_application)], ['DL number', text(row.record.dl_number)], ['Test date', date(row.record.dl_test_date)], ['Test result', text(results[row.record.dl_result])]])}</section>
           <div class="instructor-card-actions licence-card-footer"><small>Updated ${date(row.record.updated_at)}</small><a class="student-action" href="${detailUrl}" aria-label="View licence details for ${escapeHtml(row.name)}">View Details <span aria-hidden="true">&#8594;</span></a></div>
         </article>`

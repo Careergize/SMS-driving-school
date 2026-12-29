@@ -440,9 +440,9 @@ export async function handlePortal(pathname, request, response) {
           <label for="student-birth-date">Date of birth</label>
           <input id="student-birth-date" name="birthDate" type="date" autocomplete="bday" max="${latestBirthDate}" aria-describedby="student-age-limit" required>
           <small id="student-age-limit">You must be at least 18 years old.</small>
-          <label for="student-access-code">Private access code</label>
-          <input id="student-access-code" name="accessCode" type="password" autocomplete="current-password" minlength="24" maxlength="24" required>
-          <small>Get your code from the driving school after approval.</small>
+          <label for="student-access-code">Student access code</label>
+          <input id="student-access-code" name="accessCode" type="password" autocomplete="current-password" minlength="5" maxlength="24" autocapitalize="none" spellcheck="false" required>
+          <small>Enter your name and four digits, such as Akhil4821. Existing long codes also work.</small>
           <button type="submit">Submit</button>
         </form>
         <p class="login-register">New to the driving school? <a href="/register">Register here</a></p>

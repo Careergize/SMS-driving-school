@@ -217,7 +217,7 @@ function renderStudentKeys(students, branches, filters, issue) {
   const search = (filters.get('search') || '').trim()
   const visible = students.filter(student => (!branch || student.branch === branch)
     && (!search || [student.name, student.code, student.phone].some(value => String(value || '').toLowerCase().includes(search.toLowerCase()))))
-  return `<header class="crm-intro"><h1>Student keys</h1><p>Issue student login codes for registered students, including students added manually. Share codes privately. Issuing a new code replaces the previous one.</p></header>
+  return `<header class="crm-intro"><h1>Student keys</h1><p>Issue a short code using the student’s first name and four random digits, such as Akhil4821. Share it privately. Issuing a new code replaces the previous one.</p></header>
     ${issue?.approval ? `<p class="error" role="alert">${escapeHtml(issue.approval)}</p>` : ''}
     <form class="crm-filters" method="get" action="/dashboard"><input type="hidden" name="tab" value="student-keys">
       <div><label for="key-branch">Branch</label><select id="key-branch" name="branch"><option value="">All branches</option>${branches.map(item => `<option value="${escapeHtml(item.code)}"${branch === item.code ? ' selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select></div>
