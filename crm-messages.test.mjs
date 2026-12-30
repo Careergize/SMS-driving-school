@@ -6,13 +6,15 @@ import { renderStudentLessons } from './crm-calendar.mjs'
 import { canAccessDashboard } from './staff-roles.mjs'
 import { sealSession } from './staff-session.mjs'
 import { handlePortal } from './staff-portal.mjs'
+import { matchesRecipient } from './public/dricub-assets/recipient-picker.mjs'
 
 test('every staff role can compose an individual message with a fee reminder template', async () => {
   for (const role of ['manager', 'instructor', 'reception']) {
     const api = async path => {
       if (path === '/api/auth/me/') return { role, branch_id: 'one' }
-      if (path.startsWith('/api/students/?')) return [{ id: 7, name: '<Learner>', code: 'S7' }]
+      if (path.startsWith('/api/students/?')) return [{ id: 7, name: '<Learner>', code: 'S7', branch: 'one' }]
       if (path === '/api/students/messages/') return []
+      if (path === '/api/branches/?is_active=true') return [{ code: 'one', name: 'Kulathoor' }]
       if (path === '/api/staff-attendance/') return { records: [], today: '2026-12-30' }
       throw new Error(path)
     }
@@ -21,9 +23,18 @@ test('every staff role can compose an individual message with a fee reminder tem
     assert.match(html, /Fee payment pending/)
     assert.match(html, /name="students" value="7" checked/)
     assert.match(html, /Select all students/)
+    assert.match(html, /Select all shown/)
+    assert.match(html, /Kulathoor/)
     assert.match(html, /&lt;Learner&gt;/)
     assert.match(html, /Send notification/)
   }
+})
+
+test('recipient filters combine branch and search without including other branches', () => {
+  assert.equal(matchesRecipient('kulathoor', 'Anu S7', 'kulathoor', 'anu'), true)
+  assert.equal(matchesRecipient('vanchiyoor', 'Anu S7', 'kulathoor', 'anu'), false)
+  assert.equal(matchesRecipient('vanchiyoor', 'Anu S7', '', 's7'), true)
+  assert.equal(matchesRecipient('kulathoor', 'Anu S7', 'kulathoor', 'other'), false)
 })
 
 test('direct staff messages appear as escaped notifications with mark-as-read controls', () => {

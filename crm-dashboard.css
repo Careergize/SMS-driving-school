@@ -130,6 +130,20 @@
 .recipient-option[hidden] { display: none !important; }
 .recipient-option small { display: block; color: #627087; }
 .message-compose-form :is(.recipient-option, .recipient-tools) input[type="checkbox"] { width: 19px; height: 19px; min-height: 19px; padding: 0; margin: 0; flex: none; accent-color: #155ed0; }
+.message-recipient-picker { padding: 18px; background: #f7faff; border-color: #cbdcf1; }
+.recipient-filters { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; margin-top: 14px; }
+.recipient-filters label { min-width: 0; }
+.recipient-tools { padding: 10px 0 4px; margin: 6px 0; }
+.recipient-tools span { background: #e1edff; color: #174d91; border-radius: 20px; padding: 5px 10px; font-weight: 700; white-space: nowrap; }
+.recipient-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 9px; }
+.message-compose-form .recipient-actions button { background: #fff; color: #24568f; border: 1px solid #b9cee9; padding: 7px 11px; min-height: 36px; font-size: 12px; }
+.message-compose-form .recipient-actions button:disabled { opacity: .5; cursor: default; }
+.recipient-options { background: white; border: 1px solid #dbe5f2; border-radius: 9px; padding: 6px; max-height: 320px; }
+.message-compose-form .recipient-option { background: white; border-color: transparent; padding: 9px 10px; }
+.message-compose-form .recipient-option:has(input:checked) { background: #eaf3ff; border-color: #8eb5e9; }
+.recipient-option strong { display: block; color: #213b5e; font-size: 14px; }
+.message-compose-form .recipient-hint { margin: 0 0 8px; color: #52647b; }
+@media (max-width: 560px) { .recipient-filters { grid-template-columns: minmax(0, 1fr); } .message-recipient-picker { padding: 12px; } }
 .message-guide dl { margin: 24px 0 0; display: grid; gap: 20px; }
 .message-guide dt { color: #344964; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
 .message-guide dd { margin: 0; }
