@@ -70,3 +70,14 @@
   .sms-story-cta { flex-direction:column; align-items:flex-start; }
 }
 @media(prefers-reduced-motion:reduce) { .sms-story * { scroll-behavior:auto; } }
+.sms-story-enquiry { background:var(--story-paper); padding:48px 0; scroll-margin-top:110px; }
+.sms-story-enquiry-inner { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; }
+.sms-story-enquiry address { font-style:normal; display:grid; gap:12px; padding:24px; border:1px solid #172b3026; border-radius:14px; background:#fff; line-height:1.6; }
+.sms-story-enquiry address strong { font-size:20px; }
+.sms-story-phones { display:flex; flex-wrap:wrap; gap:10px 20px; }
+.sms-story-phones a { color:var(--story-red); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:640px) {
+  .sms-story-enquiry { padding:32px 0; }
+  .sms-story-enquiry-inner { grid-template-columns:1fr; gap:12px; }
+  .sms-story-enquiry address { padding:18px; }
+}
