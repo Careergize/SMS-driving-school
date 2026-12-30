@@ -12,11 +12,14 @@ test('Users remains manager-only and passwords are never populated in forms', as
     if (path === '/api/auth/me/') return { role: 'manager' }
     if (path === '/api/auth/users/') return []
     if (path === '/api/branches/') return [{code: 'kulathoor', name: 'Kulathoor'}]
+    if (path === '/api/instructors/') return [{id: 7, name: 'Vivek'}]
     throw new Error(path)
   }
   const html = await renderDashboard(new URLSearchParams('tab=users&action=add'), api, 'admin', { message: 'Invalid password', values: { username: 'staff', password: 'never-echo-this' } })
   assert.match(html, /Create staff user/)
   assert.match(html, /Assigned branch/)
+  assert.match(html, /Linked instructor/)
+  assert.match(html, /value="7">Vivek/)
   assert.match(html, /value="kulathoor"/)
   assert.match(html, /name="password" required minlength="8"/)
   assert.doesNotMatch(html, /never-echo-this/)
@@ -31,6 +34,7 @@ test('user management forwards account operations and requires matching password
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith('/api/auth/me/')) return Response.json({ role: 'manager' })
     if (String(url).endsWith('/api/branches/')) return Response.json([{code: 'kulathoor', name: 'Kulathoor'}])
+    if (String(url).endsWith('/api/instructors/')) return Response.json([{id: 7, name: 'Vivek'}])
     assert.ok(String(url).includes('/api/auth/users/'))
     if (options.method !== 'GET') {
       writes.push({ method: options.method, data: options.body ? JSON.parse(options.body) : null })
