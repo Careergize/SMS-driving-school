@@ -24,3 +24,21 @@ test('payroll explains payment dates and preserves form field names', async () =
   assert.ok(html.includes('Test &lt;staff&gt;'))
   for (const label of ['Balance left', 'Incentives paid', 'Salary balance after payment', 'value="incentive"']) assert.ok(html.includes(label))
 })
+
+test('staff filter limits balances, settings and history to the selected person', async () => {
+  const profiles = [
+    { id: 1, name: 'Anil', role: 'Instructor', branch: 'A', active: true, frequency: 'monthly', monthly_salary: 10000 },
+    { id: 2, name: 'Bina', role: 'Reception', branch: 'A', active: true, frequency: 'monthly', monthly_salary: 12000 }
+  ]
+  const data = {
+    profiles, summaries: profiles.map(p => ({ profile: p.id, name: p.name, salary: p.monthly_salary })),
+    payments: profiles.map(p => ({ profile: p.id, name: p.name, reference: p.name + '-receipt' })),
+    available: { instructors: [], reception: [] }
+  }
+  const html = await renderPayroll(new URLSearchParams('staff=1&month=2026-12'), async () => data, [], null)
+  assert.match(html, /name="staff"/)
+  assert.match(html, /value="1" selected/)
+  assert.match(html, /Anil-receipt/)
+  assert.doesNotMatch(html, /Bina-receipt/)
+  assert.match(html, /name="staff_filter" value="1"/)
+})

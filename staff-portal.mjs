@@ -673,6 +673,8 @@ export async function handlePortal(pathname, request, response) {
         const query = new URLSearchParams({ tab: 'payroll', saved: '1' })
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '')) query.set('month', month)
         if (branch) query.set('branch', branch)
+        const staff = fields.get('staff_filter')
+        if (/^[1-9]\d*$/.test(staff || '')) query.set('staff', staff)
         redirect(response, '/dashboard?' + query)
       } catch (error) {
         const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not save payroll.'
