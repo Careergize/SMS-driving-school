@@ -4,7 +4,7 @@ import { backendApi, backendFetch, escapeHtml, isAllowedOrigin } from './backend
 import { dashboardStyles, renderDashboard } from './crm-dashboard.mjs'
 import { renderStudentLessons } from './crm-calendar.mjs'
 import { answerQuestion, renderAssistantConversation, renderAssistantWidget } from './crm-assistant.mjs'
-import { attendanceFilters, attendanceUrl } from './crm-attendance.mjs'
+import { attendanceFilters, attendanceUrl, trainingPlanFields, classHistoryCsv } from './crm-attendance.mjs'
 import { readVehicleFields, vehicleAction, vehicleListUrl, vehiclePayload } from './crm-vehicles.mjs'
 import { instructorAction, instructorListUrl, readInstructorFields } from './crm-instructors.mjs'
 import { readStudentFields, studentAction, studentListUrl } from './crm-students.mjs'
@@ -555,6 +555,13 @@ export async function handlePortal(pathname, request, response) {
     }
     try {
       const filters = new URL(request.url, 'http://localhost').searchParams
+      const historyId = filters.get('class-history')
+      if (filters.get('tab') === 'attendance' && filters.get('download') === 'csv' && /^[1-9]\d{0,17}$/.test(historyId || '')) {
+        const history = await backendApi(`/api/attendance/class-history/${historyId}/`, { token: session.apiToken })
+        response.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="class-history-${historyId}.csv"`, 'Cache-Control': 'no-store' })
+        response.end(classHistoryCsv(history))
+        return true
+      }
       if (filters.get('tab') === 'assistant') {
         filters.delete('tab')
         filters.set('assistant', 'open')
@@ -825,7 +832,7 @@ export async function handlePortal(pathname, request, response) {
       filters.delete('attendance')
       try {
         if (editing && !fields.getAll('students').length) throw new Error('Select at least one student for the lesson.')
-        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), ...lessonTimeFields(fields.get('date'), fields.get('start_time'), fields.get('end_time')) } : approving ? { approve_attendance_student: fields.get('approve_attendance_student') } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
+        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), ...lessonTimeFields(fields.get('date'), fields.get('start_time'), fields.get('end_time')) } : approving ? { approve_attendance_student: fields.get('approve_attendance_student') } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}), ...(fields.get('class_type') ? { class_type: fields.get('class_type') } : {}), ...(fields.get('class_course') ? { class_course: fields.get('class_course') } : {}) } })
         redirect(response, `/dashboard?${filters}#lessons`)
       } catch (error) {
         const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || (error.status ? 'Could not save lesson changes. Check the details and try again.' : error.message)
@@ -985,7 +992,7 @@ export async function handlePortal(pathname, request, response) {
         if (attendance) {
           await api('/api/attendance/', {
             method: 'POST',
-            data: filters.get('action') === 'training-plan' ? { action: 'training-plan', person: fields.get('person'), ...(fields.has('planned_classes') ? { planned_classes: fields.get('planned_classes') || null } : { course_plans: Object.fromEntries([...fields.entries()].filter(([key]) => key.startsWith('course_plan:')).map(([key, value]) => [key.slice(12), value || null])) }) } : { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
+            data: filters.get('action') === 'training-plan' ? { action: 'training-plan', person: fields.get('person'), ...trainingPlanFields(fields) } : { kind: attendance.kind, date: attendance.date, person: fields.get('person'), status: fields.get('status') },
           })
           redirect(response, attendanceUrl(attendance, filters.get('branch')))
           return true

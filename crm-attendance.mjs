@@ -34,6 +34,31 @@ export function attendanceUrl({ status, ...filters }, branch) {
   return '/dashboard?' + query
 }
 
+export function trainingPlanFields(fields) {
+  if (fields.has('planned_classes')) return { planned_classes: fields.get('planned_classes') || null }
+  const entries = [...fields.entries()]
+  const course_plans = Object.fromEntries(entries.filter(([key]) => key.startsWith('course_plan:')).map(([key, value]) => [key.slice(12), value || null]))
+  const class_type_plans = {}
+  for (const [key, value] of entries) {
+    const match = /^class_(road|h):(.+)$/.exec(key)
+    if (match && value !== '') (class_type_plans[match[2]] ??= {})[match[1]] = Number(value)
+  }
+  return { course_plans, ...(Object.keys(class_type_plans).length ? { class_type_plans } : {}) }
+}
+
+export function classHistoryCsv(history) {
+  const cell = value => {
+    let text = String(value ?? '')
+    if (/^[\s]*[=+@-]/.test(text)) text = "'" + text
+    return '"' + text.replaceAll('"', '""') + '"'
+  }
+  const rows = [['Student', 'Student code', 'Date', 'Course', 'Class type', 'Instructor', 'Attendance', 'Approved'],
+    ...history.entries.map(e => [history.name, history.code, e.date, e.course,
+      ({ road: 'Road class', h: 'H class', general: 'General class' })[e.class_type] || 'Not recorded',
+      e.instructor, e.attendance, e.approved ? 'Yes' : 'No'])]
+  return '\uFEFF' + rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n'
+}
+
 function shiftDate(value, period, offset) {
   const date = new Date(value)
   if (period === 'month') {
@@ -93,12 +118,19 @@ function renderTraining(rows, url) {
           ${part.label ? `<h4>${escapeHtml(part.label)}</h4>` : ''}
           <dl class="training-class-totals"><div><dt>Planned</dt><dd>${display(part.planned)}</dd></div><div><dt>Completed</dt><dd>${display(part.completed)}</dd></div><div><dt>Remaining</dt><dd>${display(part.remaining)}</dd></div></dl>
           ${part.progress != null ? `<progress aria-label="${escapeHtml(part.label || 'Course')} progress" value="${part.progress}" max="100">${part.progress}%</progress>` : ''}
+          ${part.class_types ? `<div class="training-class-notes">${[['road','Road'],['h','H class']].map(([key, label]) => {
+            const planned = part.class_types.planned?.[key]
+            const completed = part.class_types[key]
+            return `<span>${label}: ${count(completed)} completed${planned == null ? '' : ` / ${count(planned)} planned · ${count(Math.max(0, planned - completed))} left`}</span>`
+          }).join('')}${part.class_types.unclassified ? `<span>${count(part.class_types.unclassified)} older classes without a type</span>` : ''}</div>` : ''}
           <div class="training-class-notes"><span>${count(part.upcoming)} upcoming / in progress</span><span>${count(part.absent)} absent classes</span><span>${count(part.awaiting_mark)} awaiting attendance</span></div>
         </section>`).join('')}
         ${plan.unassigned && ['completed', 'upcoming', 'absent', 'awaiting_mark'].some(key => plan.unassigned[key] > 0) ? `<p class="attendance-training-note">Course not identified: ${count(plan.unassigned.completed)} completed, ${count(plan.unassigned.upcoming)} upcoming, ${count(plan.unassigned.absent)} absent, ${count(plan.unassigned.awaiting_mark)} awaiting attendance. Included only in overall totals. Assign a matching vehicle to identify the course.</p>` : ''}
-        <details class="training-plan-editor"><summary>Edit planned classes</summary><form method="post" action="${url}&amp;action=training-plan"><input type="hidden" name="person" value="${row.id}">
-        ${(plan.courses?.length ? plan.courses : [plan]).map(part => `<label>${escapeHtml(part.label || 'Total classes planned')}<input type="number" name="${part.course ? `course_plan:${escapeHtml(part.course)}` : 'planned_classes'}" min="1" max="32767" step="1" value="${part.planned ?? ''}" placeholder="${part.course?.startsWith('two-wheeler') ? 'e.g. 10' : 'e.g. 20'}"></label>`).join('')}
-        <button type="submit">Save plan</button><small>Set classes separately for each course. Leave blank if not decided.</small></form></details>
+        <div class="training-plan-actions"><details class="training-plan-editor"><summary>Edit planned classes</summary><form method="post" action="${url}&amp;action=training-plan"><input type="hidden" name="person" value="${row.id}">
+        ${(plan.courses?.length ? plan.courses : [plan]).map(part => `<label>${escapeHtml(part.label || 'Total classes planned')}<input type="number" name="${part.course ? `course_plan:${escapeHtml(part.course)}` : 'planned_classes'}" min="1" max="32767" step="1" value="${part.planned ?? (part.class_types?.planned ? 25 : '')}" placeholder="Total classes"></label>
+          ${part.class_types ? ['road', 'h'].map(type => `<label>${type === 'road' ? 'Road classes' : 'H classes'}<input type="number" name="class_${type}:${escapeHtml(part.course)}" min="0" max="32767" step="1" value="${part.class_types.planned?.[type] ?? ''}"></label>`).join('') : ''}`).join('')}
+        <button type="submit">Save plan</button><small>Road and H classes must add up to the car course total. Leave both blank if not decided.</small></form></details>
+        <a href="${url}&amp;class-history=${row.id}#class-history">View class history</a></div>
       </article>`
     }).join('') || '<p class="crm-card">No students match this branch and date selection.</p>'}</div>
   </section>`
@@ -111,6 +143,17 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
   const branch = selected?.id
   if (kind === 'reception') return renderReceptionAttendance(filters, api, branches, selected, issue, options, api.role)
   const url = (patch = {}) => escapeHtml(attendanceUrl({ ...options, ...patch }, branch))
+  const historyId = filters.get('class-history')
+  if (/^[1-9]\d{0,17}$/.test(historyId || '') && kind === 'students') {
+    const history = await api('/api/attendance/class-history/' + historyId + '/')
+    const download = `${url()}&amp;class-history=${historyId}&amp;download=csv`
+    const typeLabel = { road: 'Road class', h: 'H class', general: 'General class' }
+    return `<section class="crm-card crm-table" id="class-history"><div class="crm-section-title"><h1>Class history · ${escapeHtml(history.name)}</h1></div>
+      <p>${escapeHtml(history.code)} · Only instructor-approved Present or Late lessons count as completed.</p>
+      <div class="training-plan-actions"><a href="${url()}">Back to attendance</a><a href="${download}">Download CSV</a></div>
+      <table><thead><tr><th>Date</th><th>Course</th><th>Class type</th><th>Instructor</th><th>Attendance</th><th>Approval</th></tr></thead><tbody>
+      ${history.entries.map(entry => `<tr><td>${escapeHtml(entry.date)}</td><td>${escapeHtml(entry.course)}</td><td>${escapeHtml(typeLabel[entry.class_type] || 'Not recorded')}</td><td>${escapeHtml(entry.instructor)}</td><td>${escapeHtml(entry.attendance)}</td><td>${['present','late'].includes(entry.attendance) ? (entry.approved ? 'Approved' : 'Pending') : '–'}</td></tr>`).join('') || '<tr><td colspan="6">No lessons recorded.</td></tr>'}</tbody></table></section>`
+  }
   const params = new URLSearchParams({ kind, period, date, branch_active: 'true', ...(period === 'range' ? { start: options.start, end: options.end } : {}) })
   if (branch) params.set('branch', branch)
   const data = await api(`/api/attendance/?${params}`)
