@@ -121,6 +121,15 @@
 .message-compose-form input, .message-compose-form select, .message-compose-form textarea { box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid #cdd8e6; border-radius: 8px; background: white; color: #172b4d; padding: 11px 13px; font: inherit; resize: vertical; }
 .message-compose-form button { justify-self: start; background: #155ed0; border-radius: 8px; padding: 12px 20px; font-size: 14px; margin: 0; }
 .message-compose-form p { margin: 0; font-size: 13px; }
+.message-recipient-picker { min-width: 0; margin: 0; padding: 14px; border: 1px solid #d4deec; border-radius: 10px; }
+.message-recipient-picker legend { font-weight: 700; color: #172b4d; padding: 0 5px; }
+.recipient-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0; color: #344964; font-size: 13px; }
+.message-compose-form .recipient-tools label, .message-compose-form .recipient-option { display: flex; align-items: center; gap: 9px; margin: 0; }
+.recipient-options { max-height: 260px; overflow: auto; display: grid; gap: 5px; }
+.message-compose-form .recipient-option { padding: 8px; border: 1px solid #e0e7f1; border-radius: 6px; cursor: pointer; }
+.recipient-option[hidden] { display: none !important; }
+.recipient-option small { display: block; color: #627087; }
+.message-compose-form :is(.recipient-option, .recipient-tools) input[type="checkbox"] { width: 19px; height: 19px; min-height: 19px; padding: 0; margin: 0; flex: none; accent-color: #155ed0; }
 .message-guide dl { margin: 24px 0 0; display: grid; gap: 20px; }
 .message-guide dt { color: #344964; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
 .message-guide dd { margin: 0; }

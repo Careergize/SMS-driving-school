@@ -10,15 +10,17 @@ import { handlePortal } from './staff-portal.mjs'
 test('every staff role can compose an individual message with a fee reminder template', async () => {
   for (const role of ['manager', 'instructor', 'reception']) {
     const api = async path => {
-      if (path === '/api/auth/me/') return { role }
+      if (path === '/api/auth/me/') return { role, branch_id: 'one' }
       if (path.startsWith('/api/students/?')) return [{ id: 7, name: '<Learner>', code: 'S7' }]
       if (path === '/api/students/messages/') return []
+      if (path === '/api/staff-attendance/') return { records: [], today: '2026-12-30' }
       throw new Error(path)
     }
     assert.equal(canAccessDashboard(role, new URLSearchParams('tab=messages&action=send'), 'POST'), true)
     const html = await renderDashboard(new URLSearchParams('tab=messages&template=fee&student=7'), api, 'staff')
     assert.match(html, /Fee payment pending/)
-    assert.match(html, /value="7" selected/)
+    assert.match(html, /name="students" value="7" checked/)
+    assert.match(html, /Select all students/)
     assert.match(html, /&lt;Learner&gt;/)
     assert.match(html, /Send notification/)
   }
@@ -42,7 +44,9 @@ test('staff send forwards one recipient and student read forwards only the messa
   const writes = []
   globalThis.fetch = async (url, options) => {
     if (String(url).endsWith('/api/auth/me/')) return Response.json({ role: 'instructor' })
-    writes.push({ url: String(url), body: JSON.parse(options.body), token: options.headers.Authorization })
+    const body = JSON.parse(options.body)
+    writes.push({ url: String(url), body, token: options.headers.Authorization })
+    if (body.students) return Response.json({ sent_count: body.students.length }, { status: 201 })
     return new Response(null, { status: 204 })
   }
   const server = createServer((request, response) => handlePortal(request.url.startsWith('/student-login') ? '/student-login' : '/dashboard', request, response).catch(error => response.writeHead(500).end(error.message)))
@@ -59,6 +63,9 @@ test('staff send forwards one recipient and student read forwards only the messa
     assert.equal(read.headers.get('location'), '/student-login#student-notifications')
     assert.deepEqual(writes[1].body, { message: '21' })
     assert.equal(writes[1].token, 'Token student-message-token')
+    const bulk = await realFetch(base + '/dashboard?tab=messages&action=send', { method: 'POST', headers, body: new URLSearchParams([['students', '7'], ['students', '8'], ['title', 'Notice'], ['body', 'Check schedule']]), redirect: 'manual' })
+    assert.equal(bulk.headers.get('location'), '/dashboard?tab=messages&sent=2')
+    assert.deepEqual(writes[2].body, { students: ['7', '8'], title: 'Notice', body: 'Check schedule' })
   } finally {
     globalThis.fetch = realFetch
     await new Promise(resolve => server.close(resolve))

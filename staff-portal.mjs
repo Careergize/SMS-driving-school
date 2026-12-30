@@ -634,7 +634,7 @@ export async function handlePortal(pathname, request, response) {
 
     let fields
     const multipart = (winner || vehicle?.section === 'maintenance' || licenceId) && request.headers['content-type']?.startsWith('multipart/form-data;')
-    const bodyLimit = multipart ? (winner ? 3 : licenceId ? 15 : 5) * 1024 * 1024 + 65_536 : target || vehicle || licenceId ? 32768 : 8192
+    const bodyLimit = multipart ? (winner ? 3 : licenceId ? 15 : 5) * 1024 * 1024 + 65_536 : studentMessage ? 262144 : target || vehicle || licenceId ? 32768 : 8192
     const chunks = []
     let length = 0
     try {
@@ -741,13 +741,19 @@ export async function handlePortal(pathname, request, response) {
     }
     if (studentMessage) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
-      const values = Object.fromEntries(['student', 'title', 'body'].map(key => [key, (fields.get(key) || '').trim()]))
+      const students = fields.getAll('students').map(value => String(value).trim())
+      const values = { students, title: (fields.get('title') || '').trim(), body: (fields.get('body') || '').trim() }
       try {
-        await api('/api/students/messages/', { method: 'POST', data: values })
-        redirect(response, '/dashboard?tab=messages&sent=1')
+        if (students.length) {
+          const result = await api('/api/students/messages/', { method: 'POST', data: values, timeout: 30000 })
+          redirect(response, `/dashboard?tab=messages&sent=${result.sent_count}`)
+        } else if (fields.get('student')) {
+          await api('/api/students/messages/', { method: 'POST', data: { student: fields.get('student'), title: values.title, body: values.body } })
+          redirect(response, '/dashboard?tab=messages&sent=1')
+        } else throw new Error('Select at least one student.')
       } catch (error) {
         if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
-        const issue = { message: error.details ? Object.values(error.details).flat().join(' ') : 'The message could not be sent. Please try again.', values }
+        const issue = { message: error.details ? Object.values(error.details).flat().join(' ') : error.status ? 'The message could not be sent. Please try again.' : error.message, values }
         try { sendPage(response, error.status || 503, page('Messages', await renderDashboard(filters, api, escapeHtml(session.username), issue), true)) }
         catch { sendPage(response, 503, page('Messages unavailable', '<main class="panel"><h1>Messages unavailable</h1><a href="/dashboard?tab=messages">Back to Messages</a></main>')) }
       }
