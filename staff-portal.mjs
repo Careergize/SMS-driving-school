@@ -277,6 +277,7 @@ export async function handlePortal(pathname, request, response) {
       licence.awareness_message = { saved: 'Awareness class status saved.', failed: 'Could not save the awareness class status. Please try again.' }[studentQuery.get('awareness')] || ''
       profile.message_error = studentQuery.get('message') === 'failed' ? 'Could not mark the message as read. Please try again.' : ''
       summary.availability_message = { saved: 'Your availability was saved. Your instructor can see your response.', failed: 'Could not update availability. The lesson may have changed or started. Refresh and try again.' }[studentQuery.get('availability')] || ''
+      summary.attendance_message = { saved: 'Attendance saved. Your instructor will review it.', failed: 'Attendance could not be saved. Check the course and class type, then try again.' }[studentQuery.get('attendance')] || ''
       summary.proof_message = { saved: 'Payment screenshot submitted. Awaiting staff verification; your balance has not changed.', invalid: 'Enter the amount paid and choose a PNG or JPEG screenshot up to 5 MB.', failed: 'Screenshot could not be uploaded. Please try again.' }[studentQuery.get('proof')] || ''
       const uploadMessage = { saved: 'Document uploaded.', invalid: 'Choose a PDF, PNG or JPEG file up to 5 MB.', failed: 'Upload failed. Try again.' }[studentQuery.get('upload')] ?? ''
       sendPage(response, status, page('Student Dashboard', renderStudentLessons(profile, { upcoming: lessons, history }, summary, profileError, saved, attendance, instructors, licence, uploadMessage), true))
@@ -370,6 +371,21 @@ export async function handlePortal(pathname, request, response) {
         } catch (failure) {
           if (failure.status === 401) redirect(response, '/student-login', studentCookie('', 0))
           else redirect(response, '/student-login?message=failed#student-notifications')
+        }
+        return true
+      }
+      if (fields.get('action') === 'lesson-attendance') {
+        if (!studentSession) { redirect(response, '/student-login'); return true }
+        const [class_course, class_type] = (fields.get('class_choice') || '').split(':')
+        try {
+          await backendApi(portalPath + '?action=attendance', {token: studentSession, method: 'POST', data: {
+            lesson: fields.get('lesson'), starts_at: fields.get('starts_at'), attendance: fields.get('attendance'),
+            ...(fields.get('attendance') === 'present' && class_course ? {class_course, class_type} : {}),
+          }})
+          redirect(response, '/student-login?attendance=saved#lessons')
+        } catch (failure) {
+          if (failure.status === 401) redirect(response, '/student-login', studentCookie('', 0))
+          else redirect(response, '/student-login?attendance=failed#lessons')
         }
         return true
       }
