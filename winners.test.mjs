@@ -18,7 +18,22 @@ test('Today’s Winners has its own manager tab with upload and publication cont
   assert.match(html, /name="photo" accept="image\/jpeg,image\/png,image\/webp" required/)
   assert.match(html, /Published on the homepage/)
   assert.match(html, /&lt;Winner&gt;/)
-  for (const role of ['reception', 'instructor']) assert.equal(canAccessDashboard(role, new URLSearchParams('tab=winners')), false)
+  assert.equal(canAccessDashboard('reception', new URLSearchParams('tab=winners')), true)
+  assert.equal(canAccessDashboard('instructor', new URLSearchParams('tab=winners')), false)
+  assert.equal(canAccessDashboard('reception', new URLSearchParams('tab=winners&action=add'), 'POST'), true)
+  for (const action of ['edit', 'delete']) assert.equal(canAccessDashboard('reception', new URLSearchParams(`tab=winners&action=${action}&id=7`), 'POST'), false)
+})
+
+test('reception sees the upload form without manager controls', async () => {
+  const html = await renderDashboard(new URLSearchParams('tab=winners'), async path => {
+    if (path === '/api/auth/me/') return { role: 'reception', branch_id: 1 }
+    if (path === '/api/catalog/winners/') return [{ id: 7, name: 'Winner', is_active: true }]
+    if (path.includes('staff-attendance')) return { records: [], today: '2026-12-28' }
+    throw new Error(path)
+  }, 'reception')
+  assert.match(html, /Add winner/)
+  assert.match(html, /tab=winners" aria-current="page"/)
+  assert.doesNotMatch(html, /Delete winner|Edit photo, caption or publication/)
 })
 
 test('admin upload forwards the image; public listing and photos use same-origin routes', async () => {
