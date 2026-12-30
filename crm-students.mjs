@@ -5,8 +5,9 @@ export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 
 export const studentCourseCodes = student => student.courses?.length ? student.courses : [student.course].filter(Boolean)
 export const studentCourseNames = student => studentCourseCodes(student).map(code => courseLabels[code] || code).join(', ')
 export function renderCourseChoices(selected = []) {
-  return `<fieldset class="course-selection"><legend>Courses and vehicle types</legend><p>Select one or more courses.</p><input type="hidden" name="courses_present" value="true">
-    ${Object.entries(courseLabels).filter(([code]) => code !== 'two-wheeler' || selected.includes(code)).map(([code, name]) => `<label><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}> ${name}${code === 'two-wheeler' ? ' (existing enrolment; gear type not recorded)' : ['manual', 'automatic'].includes(code) ? ' (4-wheeler)' : ''}</label>`).join('')}
+  const types = { manual: '4-wheeler', automatic: '4-wheeler', 'two-wheeler': 'Existing enrolment', 'two-wheeler-gear': '2-wheeler', 'two-wheeler-auto': '2-wheeler', refresher: 'Additional course' }
+  return `<fieldset class="course-selection"><legend>Courses and vehicle types</legend><p>Select all courses that apply to this student.</p><input type="hidden" name="courses_present" value="true">
+    <div class="course-selection-options">${Object.entries(courseLabels).filter(([code]) => code !== 'two-wheeler' || selected.includes(code)).map(([code, name]) => `<label class="course-selection-option"><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}><span><strong>${name}</strong><small>${types[code]}</small></span></label>`).join('')}</div>
     ${selected.includes('two-wheeler') ? '<p>Choose a gear option to update the existing two-wheeler enrolment.</p>' : ''}
   </fieldset>`
 }
