@@ -1,46 +1,72 @@
-.sms-story { --story-ink:#172b30; --story-red:#b31c2e; color:var(--story-ink); background:#fff; font-family:'Lexend',Arial,sans-serif; }
+.sms-story {
+  --story-ink:#172b30;
+  --story-red:#b31c2e;
+  --story-muted:#526268;
+  --story-paper:#f5f3ed;
+  color:var(--story-ink);
+  background:#fff;
+  font-family:'Lexend',Arial,sans-serif;
+}
 .sms-story *, .sms-story *::before, .sms-story *::after { box-sizing:border-box; }
 .sms-story-wrap { width:min(1180px,calc(100% - 64px)); margin-inline:auto; }
 .sms-story h1,.sms-story h2,.sms-story h3 { color:var(--story-ink); font-family:inherit; letter-spacing:-.045em; }
-.sms-story h1 { font-size:clamp(42px,5.5vw,76px); line-height:1.08; margin:18px 0 28px; max-width:1050px; }
-.sms-story h2 { font-size:clamp(30px,3.5vw,48px); line-height:1.18; margin:16px 0 28px; }
-.sms-story h3 { font-size:23px; line-height:1.3; margin:20px 0 14px; }
-.sms-story p { font-size:16px; line-height:1.85; color:#536366; margin:0 0 20px; }
-.sms-story .sms-story-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.16em; color:var(--story-red); margin:0; }
-.sms-story-intro { padding:90px 0 58px; background:#f5f4f0; }
-.sms-story .sms-story-lead { max-width:790px; font-size:19px; }
-.sms-story-milestones { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; border-top:1px solid #172b3026; margin-top:46px; padding-top:30px; }
-.sms-story-milestones span { display:flex; flex-direction:column; gap:10px; font-size:13px; color:#536366; }
-.sms-story-milestones strong { font-size:42px; line-height:1.1; font-weight:500; color:var(--story-red); letter-spacing:-.05em; }
-.sms-story-founder { display:grid; grid-template-columns:1.1fr 1fr; gap:64px; align-items:center; padding-block:90px; }
-.sms-story-founder figure { margin:0; }
-.sms-story-founder img { display:block; width:100%; height:auto; border-radius:4px; }
-.sms-story-founder figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:15px; padding-top:18px; font-weight:600; }
-.sms-story-founder figcaption span { color:#647274; font-size:12px; font-weight:400; }
-.sms-story-journey { padding:78px 0; background:var(--story-ink); }
-.sms-story-journey h2,.sms-story-journey h3 { color:#fff; }
-.sms-story-journey .sms-story-label { color:#ff9aa4; }
-.sms-story-timeline { display:grid; grid-template-columns:repeat(3,1fr); gap:38px; margin-top:48px; }
-.sms-story-timeline article { border-top:1px solid #ffffff40; padding-top:26px; }
-.sms-story-year { color:#ff9aa4; font-size:22px; }
-.sms-story-timeline p { color:#c6d0d0; font-size:15px; }
-.sms-story-impact { padding-block:90px; }
-.sms-story-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:40px; }
-.sms-story-cards article { padding:32px; background:#f5f4f0; border-radius:4px; }
-.sms-story-cards article>span { color:var(--story-red); font-size:12px; }
-.sms-story-cards p { font-size:15px; margin-bottom:0; }
-.sms-story-team { background:#f5f4f0; padding:78px 0; }
-.sms-story-team-intro { max-width:660px; }
-.sms-story-team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; margin-top:36px; }
-.sms-story-photo-space { aspect-ratio:4/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; background:#e8e7e1; border:1px dashed #172b3033; border-radius:4px; }
-.sms-story-photo-space span { font-size:48px; font-weight:700; letter-spacing:-.05em; color:#172b3026; }
-.sms-story-photo-space small { font-size:12px; color:#647274; }
-.sms-story-team-slot h3 { font-size:21px; }
-.sms-story-team-slot p { font-size:14px; }
-.sms-story-cta { padding-block:66px; display:flex; align-items:center; justify-content:space-between; gap:32px; }
-.sms-story-cta h2 { font-size:clamp(28px,3vw,40px); margin-bottom:0; }
-.sms-story-cta a { display:inline-flex; align-items:center; gap:32px; background:var(--story-red); color:#fff; border-radius:3px; padding:18px 26px; font-size:14px; text-decoration:none; white-space:nowrap; }
-.sms-story-cta a:hover { background:#8e1423; }
-.sms-story a:focus-visible { outline:3px solid var(--story-ink); outline-offset:5px; }
-@media(max-width:900px) { .sms-story-founder { grid-template-columns:1fr; gap:36px; } .sms-story-founder figure { max-width:700px; } .sms-story-cards { gap:16px; } .sms-story-cards article { padding:24px; } }
-@media(max-width:640px) { .sms-story-wrap { width:calc(100% - 40px); } .sms-story-intro { padding:56px 0 38px; } .sms-story .sms-story-lead { font-size:17px; } .sms-story-milestones { gap:16px; } .sms-story-milestones strong { font-size:32px; } .sms-story-milestones span { font-size:11px; line-height:1.6; } .sms-story-founder,.sms-story-impact { padding-block:56px; } .sms-story-journey,.sms-story-team { padding-block:56px; } .sms-story-timeline,.sms-story-cards,.sms-story-team-grid { grid-template-columns:1fr; gap:24px; } .sms-story-team-slot { max-width:440px; } .sms-story-cta { flex-direction:column; align-items:flex-start; padding-block:48px; } }
+.sms-story h1 { font-size:clamp(42px,5.3vw,76px); line-height:1.06; margin:18px 0 22px; }
+.sms-story h2 { font-size:clamp(32px,3.8vw,50px); line-height:1.15; margin:14px 0 18px; }
+.sms-story h3 { font-size:clamp(22px,2vw,27px); line-height:1.25; margin:10px 0; }
+.sms-story p { font-size:16px; line-height:1.75; color:var(--story-muted); margin:0 0 18px; }
+.sms-story .sms-story-label { font-size:12px; line-height:1.5; font-weight:600; text-transform:uppercase; letter-spacing:.15em; color:var(--story-red); margin:0; }
+.sms-story-intro { background:var(--story-paper); padding:64px 0; }
+.sms-story-hero { display:grid; grid-template-columns:.9fr 1.1fr; align-items:center; gap:clamp(28px,5vw,72px); }
+.sms-story .sms-story-lead { font-size:clamp(17px,1.5vw,20px); }
+.sms-story figure { margin:0; }
+.sms-story img { display:block; width:100%; object-fit:cover; }
+.sms-story-hero-photo img { aspect-ratio:4/3; border-radius:18px; box-shadow:0 14px 36px #172b3020; }
+.sms-story figcaption { font-size:13px; color:var(--story-muted); padding-top:12px; }
+.sms-story .sms-story-link,.sms-story-cta a {
+  display:inline-flex; align-items:center; justify-content:center; gap:24px;
+  background:var(--story-red); color:#fff; border-radius:8px; padding:15px 22px;
+  font-size:15px; text-decoration:none; font-weight:600;
+}
+.sms-story .sms-story-link:hover,.sms-story-cta a:hover { background:#8e1423; color:#fff; }
+.sms-story-impact,.sms-story-gallery { padding-block:76px; }
+.sms-story-section-lead { max-width:720px; }
+.sms-training-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:32px; }
+.sms-training-grid article { border:1px solid #172b301a; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 6px 22px #172b300b; }
+.sms-training-grid img { height:clamp(210px,23vw,330px); object-position:center 40%; }
+.sms-training-grid article>div { padding:22px; }
+.sms-training-grid article p:last-child { font-size:15px; margin:0; }
+.sms-story-founder-section { background:var(--story-paper); }
+.sms-story-founder { display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px,5vw,72px); align-items:center; padding-block:70px; }
+.sms-story-founder img { aspect-ratio:4/3; border-radius:14px; }
+.sms-story-founder figcaption { font-weight:600; display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.sms-story-founder figcaption span { font-weight:400; }
+.sms-story-journey { padding:66px 0; background:var(--story-ink); }
+.sms-story-journey h2 { color:#fff; }
+.sms-story-journey .sms-story-label,.sms-story-year { color:#ffabb3; }
+.sms-story-timeline { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:32px; }
+.sms-story-timeline article { border-top:1px solid #ffffff50; padding-top:20px; }
+.sms-story-year { font-size:20px; font-weight:600; }
+.sms-story-timeline p { color:#d3dcdc; margin:10px 0 0; font-size:15px; }
+.sms-gallery-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:28px; }
+.sms-gallery-grid img { aspect-ratio:4/3; border-radius:12px; }
+.sms-gallery-grid figure:nth-child(n+3) img { aspect-ratio:4/3; object-position:50% 35%; }
+.sms-story-cta { border-top:1px solid #172b3020; padding-block:40px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.sms-story-cta h2 { margin-bottom:0; }
+.sms-story a:focus-visible { outline:3px solid var(--story-ink); outline-offset:4px; }
+@media(max-width:850px) {
+  .sms-story-hero,.sms-story-founder { grid-template-columns:1fr; }
+  .sms-training-grid { gap:14px; }
+  .sms-training-grid article>div { padding:16px; }
+  .sms-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:640px) {
+  .sms-story-wrap { width:calc(100% - 36px); }
+  .sms-story-intro { padding:36px 0; }
+  .sms-story-impact,.sms-story-gallery,.sms-story-founder { padding-block:42px; }
+  .sms-story-journey { padding:42px 0; }
+  .sms-training-grid,.sms-story-timeline { grid-template-columns:1fr; gap:16px; }
+  .sms-training-grid img { height:auto; aspect-ratio:4/3; }
+  .sms-gallery-grid { gap:12px; }
+  .sms-story-cta { flex-direction:column; align-items:flex-start; }
+}
+@media(prefers-reduced-motion:reduce) { .sms-story * { scroll-behavior:auto; } }
