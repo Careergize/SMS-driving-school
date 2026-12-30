@@ -12,6 +12,7 @@ import { branchAction, branchListUrl, readBranchFields } from './crm-branches.mj
 import { canAccessDashboard } from './staff-roles.mjs'
 import { userAction, userListUrl, readUserFields } from './crm-users.mjs'
 import { winnerAction } from './crm-winners.mjs'
+import { lessonTimeFields } from './lesson-times.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -811,7 +812,7 @@ export async function handlePortal(pathname, request, response) {
       filters.delete('attendance')
       try {
         if (editing && !fields.getAll('students').length) throw new Error('Select at least one student for the lesson.')
-        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), starts_at: `${fields.get('date')}T${String(fields.get('hour')).padStart(2, '0')}:00:00+05:30` } : approving ? { approve_attendance_student: fields.get('approve_attendance_student') } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
+        await api(`/api/lessons/${lesson}/`, { method: deleting ? 'DELETE' : 'PATCH', data: deleting ? undefined : editing ? { route: fields.get('route'), students: fields.getAll('students'), ...lessonTimeFields(fields.get('date'), fields.get('start_time'), fields.get('end_time')) } : approving ? { approve_attendance_student: fields.get('approve_attendance_student') } : { attendance: fields.get('attendance'), ...(fields.get('attendance_student') ? { attendance_student: fields.get('attendance_student') } : {}) } })
         redirect(response, `/dashboard?${filters}#lessons`)
       } catch (error) {
         const attendanceMark = Object.values(error.details ?? {}).flat().filter(value => typeof value === 'string').join(' ') || (error.status ? 'Could not save lesson changes. Check the details and try again.' : error.message)
@@ -827,16 +828,13 @@ export async function handlePortal(pathname, request, response) {
     if (scheduleLesson) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       const values = { ...Object.fromEntries(fields), students: fields.getAll('students') }
-      const { students, instructor, vehicle, date, hour, route, branch_id } = values
+      const { students, instructor, vehicle, date, route, branch_id } = values
       try {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || !/^(?:[0-9]|1[0-9]|2[0-3])$/.test(hour ?? '')) {
-          throw new Error('Choose a valid lesson date and start time.')
-        }
-        const starts_at = `${date}T${hour.padStart(2, '0')}:00:00+05:30`
+        const timing = lessonTimeFields(date, values.start_time, values.end_time)
         if (!students.length) throw new Error('Select at least one student for this lesson.')
         if (!branch_id || branch_id !== filters.get('branch')) throw new Error('Choose a branch before scheduling.')
         await api('/api/lessons/', { method: 'POST', data: {
-          students, instructor, starts_at, route, branch_id, ...(vehicle ? { vehicle } : {}),
+          students, instructor, ...timing, route, branch_id, ...(vehicle ? { vehicle } : {}),
         } })
         const next = new URLSearchParams({ tab: 'bookings', date })
         if (filters.has('branch')) next.set('branch', filters.get('branch'))

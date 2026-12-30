@@ -2,11 +2,12 @@ import { escapeHtml } from './backend-api.mjs'
 import { branchWhatsAppGroup } from './branch-whatsapp.mjs'
 import { renderStudentLicence } from './crm-licences.mjs'
 import { renderStudentFees } from './crm-student-fees.mjs'
+import { lessonClock } from './lesson-times.mjs'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const formatHour = hour => `${hour % 12 || 12}:00 ${hour < 12 ? 'AM' : 'PM'}`
 const localTime = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
+  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 })
 const dayMs = 24 * 60 * 60 * 1000
 const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
@@ -25,7 +26,7 @@ function lessonRow(lesson, base, week, calendarUrl, students) {
     params.set('purpose', 'lesson')
     params.set('lesson', lesson.id)
   }
-  return `<li><div class="lesson-date"><span>${dateLabel.formatToParts(date).find(part => part.type === 'month').value}</span><strong>${date.getUTCDate()}</strong><small>${formatHour(lesson.hour)}</small></div>
+  return `<li><div class="lesson-date"><span>${dateLabel.formatToParts(date).find(part => part.type === 'month').value}</span><strong>${date.getUTCDate()}</strong><small>${lesson.startTime} – ${lesson.endTime}</small></div>
     <div class="lesson-info"><strong>${lesson.name}</strong><span>${lesson.duration} min · Driving lesson · ${lesson.learnerCount} learner(s)</span><small>Route: ${escapeHtml(lesson.route || 'Not set')}</small><small>${lesson.instructor} · ${lesson.branch.name}</small>
       <a href="/dashboard?${escapeHtml(params.toString())}">${lesson.vehicle ? escapeHtml(lesson.vehicle) : 'Reserve vehicle'}</a></div>
     <span class="lesson-status attendance-${lesson.attendance}">${lesson.studentMarks.filter(mark => mark.attendance !== 'scheduled').length}/${lesson.studentMarks.length} marked</span>
@@ -40,7 +41,8 @@ function lessonRow(lesson, base, week, calendarUrl, students) {
         <div class="lesson-editor-route"><label for="route-${lesson.id}">Driving route <span>Optional</span></label><input id="route-${lesson.id}" name="route" maxlength="240" value="${escapeHtml(lesson.route)}" placeholder="e.g. School to town centre"></div>
         <fieldset class="lesson-student-picker lesson-editor-students"><legend>Students in this lesson</legend><p>Select the names to include. Uncheck an unavailable or absent student and select their replacement. Attendance already recorded as Present or Late is protected.</p><div class="lesson-student-options">${choices.map(student => `<label class="lesson-student-option"><input type="checkbox" name="students" value="${student.id}"${selectedIds.has(String(student.id)) ? ' checked' : ''}><span><strong>${escapeHtml(student.name)}</strong><small>${escapeHtml(student.code)}</small></span></label>`).join('')}</div></fieldset>
         <div><label for="date-${lesson.id}">Lesson date</label><input id="date-${lesson.id}" name="date" type="date" value="${date.toISOString().slice(0, 10)}" required></div>
-        <div><label for="hour-${lesson.id}">Start time (IST)</label><select id="hour-${lesson.id}" name="hour">${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${hour === lesson.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
+        <div><label for="start-${lesson.id}">Start time (IST)</label><input id="start-${lesson.id}" name="start_time" type="time" value="${lesson.startTime}" required></div>
+        <div><label for="end-${lesson.id}">End time (IST)</label><input id="end-${lesson.id}" name="end_time" type="time" value="${lesson.endTime}" required></div>
         <div class="lesson-editor-actions"><span>All times are in IST</span><button type="submit">Save changes <span aria-hidden="true">&#8594;</span></button></div>
       </form>
     </details>
@@ -371,6 +373,8 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
       learnerCount: record.learner_count ?? 1,
       day: (date - lessonDate(base, week, 0).getTime()) / dayMs,
       hour: Number(parts.hour),
+      startTime: lessonClock(Number(parts.hour) * 60 + Number(parts.minute)),
+      endTime: lessonClock(Number(parts.hour) * 60 + Number(parts.minute) + (record.duration_minutes ?? 60)),
       name: escapeHtml(record.student_name),
       instructor: escapeHtml(record.instructor_name),
       duration: record.duration_minutes,
@@ -412,7 +416,8 @@ export function renderDrivingLessons(branches, selected, base, week, period, att
         </select></div>
         <div><label for="lesson-route">Route (optional)</label><input id="lesson-route" name="route" maxlength="240" value="${escapeHtml(issue?.values?.route ?? '')}" placeholder="e.g. School to Town centre"></div>
         <div><label for="lesson-day">Lesson date</label><input type="date" id="lesson-day" name="date" min="${today}" value="${escapeHtml(formDate < today ? today : formDate)}" required></div>
-        <div><label for="lesson-hour">Start time (IST)</label><select id="lesson-hour" name="hour" required><option value="">Choose time</option>${Array.from({ length: 24 }, (_, hour) => `<option value="${hour}"${String(hour) === issue?.values?.hour ? ' selected' : ''}>${formatHour(hour)}</option>`).join('')}</select></div>
+        <div><label for="lesson-start">Start time (IST)</label><input type="time" id="lesson-start" name="start_time" value="${escapeHtml(issue?.values?.start_time ?? '09:00')}" required></div>
+        <div><label for="lesson-end">End time (IST)</label><input type="time" id="lesson-end" name="end_time" value="${escapeHtml(issue?.values?.end_time ?? '10:00')}" required></div>
         <button type="submit">Schedule lesson</button>
       </form>` : selected ? '<p>Add a student and an active instructor in this branch to schedule a lesson.</p>' : '<p class="lesson-branch-hint">Choose a branch and load its students to continue.</p>'}
     </details>
