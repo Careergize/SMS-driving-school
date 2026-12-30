@@ -15,12 +15,13 @@ const api = async path => {
 }
 
 test('pending registrations require a rejection reason and completed history preserves it safely', async () => {
-  for (const tab of ['students', 'enquiries']) {
-    const html = await renderDashboard(new URLSearchParams({ tab }), api, 'staff')
-    assert.match(html, /reject=7/)
-    assert.match(html, /name="reason" required maxlength="1000"/)
-    assert.doesNotMatch(html, /reject=8/)
-  }
+  const students = await renderDashboard(new URLSearchParams({ tab: 'students' }), api, 'staff')
+  assert.match(students, /tab=enquiries/)
+  assert.doesNotMatch(students, /reject=7/)
+  const enquiries = await renderDashboard(new URLSearchParams({ tab: 'enquiries' }), api, 'staff')
+  assert.match(enquiries, /reject=7/)
+  assert.match(enquiries, /name="reason" required maxlength="1000"/)
+  assert.doesNotMatch(enquiries, /reject=8/)
   const completed = await renderDashboard(new URLSearchParams('tab=enquiries&enquiry-view=completed'), api, 'staff')
   assert.match(completed, /Rejected/)
   assert.match(completed, /Rejection reason:<\/strong> &lt;Duplicate&gt;/)

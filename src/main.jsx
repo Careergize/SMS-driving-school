@@ -443,7 +443,6 @@ const parivahanApplicationLabel = 'Parivahan application number: '
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
   const [registrationBranches, setRegistrationBranches] = useState(branchWhatsAppGroups)
   useEffect(() => {
-    if (!registration) return
     const controller = new AbortController()
     fetch('/api/branches/public/', { signal: controller.signal }).then(response => {
       if (!response.ok) throw new Error('Branches unavailable')
@@ -512,8 +511,8 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
       const registrationNotes = [`Preferred branch: ${chosenBranch.name} (${chosenBranch.code})`, parivahanApplication && parivahanApplicationLabel + parivahanApplication, data.message.trim()].filter(Boolean)
       data.message = [registrationPrefix + registrationBirthDateLabel + data.birthDate, ...registrationNotes].join('\n\n')
       delete data.birthDate
-      delete data.branch
     }
+    if (!data.branch) delete data.branch
     const message = [registration ? 'Student registration for SMS Motor Driving School' : 'Enquiry for SMS Motor Driving School', '', ...Object.entries(data).map(([key, value]) => key[0].toUpperCase() + key.slice(1) + ': ' + value)].join('\n')
     setStatus('')
     if (!school.endpoint) {
@@ -551,6 +550,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     <div className="grid gap-4 sm:grid-cols-2">
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
       {registration && <label>Your branch<select name="branch" required defaultValue=""><option value="" disabled>Choose your branch</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
+      {!registration && <label>Preferred branch (optional)<select name="branch" defaultValue=""><option value="">No preference</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
       {registration && <label>Date of birth<input name="birthDate" type="date" autoComplete="bday" min="0001-01-01" max={latestBirthDate} required/></label>}
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="Your phone number"/></label>
       <label>Email address (optional)<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>

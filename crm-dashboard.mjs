@@ -28,7 +28,7 @@ function branchSelect(branches, selected) {
 const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const displayDate = value => dateLabel.format(new Date(value))
 
-function renderStudents(branches, selected, filters, students) {
+function renderStudents(branches, selected, filters, students, enquiries) {
   const search = (filters.get('student-search') || '').trim()
   const status = Object.hasOwn(studentStatuses, filters.get('student-status')) ? filters.get('student-status') : ''
   const list = escapeHtml(studentListUrl(filters))
@@ -43,7 +43,15 @@ function renderStudents(branches, selected, filters, students) {
       <div class="student-directory-actions"><a class="student-view-button" href="${list}&amp;student=${student.id}&amp;action=view" aria-label="View ${escapeHtml(student.name)}">View profile</a><a class="student-message-button" href="/dashboard?tab=messages&amp;student=${student.id}" aria-label="Message ${escapeHtml(student.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M7 9h10M7 13h7"/></svg> Message</a><a href="${list}&amp;student=${student.id}&amp;action=edit" aria-label="Edit ${escapeHtml(student.name)}">Edit</a><a class="student-delete-link" href="${list}&amp;student=${student.id}&amp;action=delete" aria-label="Delete ${escapeHtml(student.name)}">Delete</a></div></article>`
   }).join('')
   return `<section class="branch-directory student-directory"><header class="branch-directory-hero"><div><span class="branch-directory-eyebrow">STUDENT MANAGEMENT</span><h1 id="students-title">Students</h1><p>Follow each learner's progress and stay in touch.</p></div><a class="branch-add-link" href="${list}&amp;action=add"><span aria-hidden="true">+</span> Add student</a></header>
-    <div class="branch-directory-summary student-directory-summary" aria-label="Student summary">${[['Total students', students.length], ['Enrolled', students.filter(student => student.status === 'enrolled').length], ['In training', students.filter(student => student.status === 'in-training').length], ['Completed', students.filter(student => student.status === 'completed').length]].map(([label, total]) => `<div><strong>${total}</strong><span>${label}</span></div>`).join('')}</div>
+    <div class="branch-directory-summary student-directory-summary" aria-label="Student summary">${[
+      ['Total students', students.length, ''], ['Enrolled', students.filter(student => student.status === 'enrolled').length, 'enrolled'],
+      ['In training', students.filter(student => student.status === 'in-training').length, 'in-training'],
+      ['Completed', students.filter(student => student.status === 'completed').length, 'completed'],
+      ['Enquiries', enquiries.filter(item => ['new', 'contacted'].includes(item.status)).length, null],
+    ].map(([label, total, status]) => {
+      const params = new URLSearchParams({ tab: status === null ? 'enquiries' : 'students', ...(selected ? { branch: selected.id } : {}), ...(status ? { 'student-status': status } : {}) })
+      return `<a href="/dashboard?${escapeHtml(params.toString())}"><strong>${total}</strong><span>${label}</span></a>`
+    }).join('')}</div>
     <form class="branch-directory-filters student-directory-filters" method="get" action="/dashboard"><input type="hidden" name="tab" value="students"><div><label for="student-name-search">Find a student</label><input id="student-name-search" name="student-search" type="search" value="${escapeHtml(search)}" placeholder="Search name, student ID, phone or email"></div><div>${branchSelect(branches, selected)}</div><div><label for="student-status-filter">Training status</label><select id="student-status-filter" name="student-status"><option value="">All statuses</option>${Object.entries(studentStatuses).map(([key, label]) => `<option value="${key}"${status === key ? ' selected' : ''}>${label}</option>`).join('')}</select></div><button>Apply filters</button>${search || status ? `<a href="/dashboard?tab=students${selected ? '&amp;branch=' + encodeURIComponent(selected.id) : ''}">Clear</a>` : ''}</form>
     <div class="crm-section-title"><h2>Student directory</h2><span>${visible.length} of ${students.length} students</span></div><div class="user-profile-grid student-directory-grid">${cards || '<section class="branch-directory-empty"><h3>No matching students</h3><p>Try a different search, branch, or training status.</p></section>'}</div></section>`
 }
@@ -128,6 +136,12 @@ async function renderImportantNotifications(api) {
 }
 
 function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearchParams(), students = []) {
+  const enquiryUrl = (view = '') => {
+    const params = new URLSearchParams({ tab: 'enquiries' })
+    if (filters.get('branch')) params.set('branch', filters.get('branch'))
+    if (view) params.set('enquiry-view', view)
+    return escapeHtml('/dashboard?' + params)
+  }
   const pending = enquiries.filter(pendingRegistration)
   const other = enquiries.filter(enquiry => !pendingRegistration(enquiry))
   const completedTab = filters.get('enquiry-view') === 'completed'
@@ -161,12 +175,13 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
         ${email ? `<div><dt>Email</dt><dd>${escapeHtml(email)}</dd></div>` : ''}
         ${birthDate ? `<div><dt>Date of birth</dt><dd>${displayDate(birthDate)}</dd></div>` : ''}
         <div><dt>Received</dt><dd>${displayDate(created_at)}</dd></div>
-        ${studentByCode.has(`registration-${id}`) ? `<div><dt>Branch</dt><dd>${escapeHtml(branches.find(branch => branch.code === studentByCode.get(`registration-${id}`).branch)?.name || studentByCode.get(`registration-${id}`).branch)}</dd></div>` : ''}
+        ${enquiry.branch ? `<div><dt>Branch</dt><dd>${escapeHtml(branches.find(branch => branch.code === enquiry.branch)?.name || enquiry.branch)}</dd></div>` : studentByCode.has(`registration-${id}`) ? `<div><dt>Branch</dt><dd>${escapeHtml(branches.find(branch => branch.code === studentByCode.get(`registration-${id}`).branch)?.name || studentByCode.get(`registration-${id}`).branch)}</dd></div>` : '<div><dt>Branch</dt><dd>Unassigned</dd></div>'}
       </dl>
       ${(birthDate ? notes : message) ? `<p class="enquiry-message">${escapeHtml(birthDate ? notes : message)}</p>` : ''}
       ${status === 'rejected' ? `<p class="enquiry-message"><strong>Rejection reason:</strong> ${escapeHtml(enquiry.rejection_reason || 'Not recorded')}</p>` : ''}
       ${review && status !== 'closed' ? '<button class="enquiry-processing" type="button" disabled>Processing</button>' : ''}
       ${!message.startsWith('Student registration request\n') ? `<form class="enquiry-update" method="post" action="/dashboard?tab=enquiries&amp;update-enquiry=${id}">
+        ${!enquiry.branch ? `<label>Assign branch<select name="branch"><option value="">Unassigned</option>${branchOptions}</select></label>` : ''}
         <label>Status<select name="status" aria-label="Enquiry status for ${escapeHtml(name)}">
           ${[['new', 'New'], ['contacted', 'Processing'], ['closed', 'Enquiry done']].map(([value, label]) => `<option value="${value}"${status === value ? ' selected' : ''}>${label}</option>`).join('')}
         </select></label>
@@ -197,8 +212,8 @@ function renderEnquiries(enquiries, branches, tab, issue, filters = new URLSearc
     </section>
     ${tab === 'enquiries' ? `<section aria-labelledby="other-enquiries">
       <nav class="enquiry-tabs" aria-label="Enquiry status">
-        <a href="/dashboard?tab=enquiries"${!completedTab ? ' aria-current="page"' : ''}>Other enquiries (${other.filter(enquiry => !['closed', 'rejected'].includes(enquiry.status)).length})</a>
-        <a href="/dashboard?tab=enquiries&amp;enquiry-view=completed"${completedTab ? ' aria-current="page"' : ''}>Completed (${other.filter(enquiry => ['closed', 'rejected'].includes(enquiry.status)).length})</a>
+        <a href="${enquiryUrl()}"${!completedTab ? ' aria-current="page"' : ''}>Other enquiries (${other.filter(enquiry => !['closed', 'rejected'].includes(enquiry.status)).length})</a>
+        <a href="${enquiryUrl('completed')}"${completedTab ? ' aria-current="page"' : ''}>Completed (${other.filter(enquiry => ['closed', 'rejected'].includes(enquiry.status)).length})</a>
       </nav>
       <div class="enquiry-section-heading"><h2 id="other-enquiries">${completedTab ? 'Completed enquiries' : 'Other enquiries'}</h2></div>
       ${completedTab ? `<form class="crm-filters" method="get" action="/dashboard">
@@ -339,8 +354,10 @@ async function renderDashboardContent(filters, api, username, issue, role) {
     return dashboardShell(await renderLicenceAdmin(filters, api, issue), tab, '', username)
   }
   if (tab === 'enquiries') {
-    const [enquiries, branches, students] = await Promise.all([api('/api/enquiries/'), api('/api/branches/'), api('/api/students/')])
-    return dashboardShell(renderEnquiries(enquiries, branches, tab, issue, filters, students), tab, '', username)
+    const enquiryBranch = filters.get('branch')
+    const branchQuery = enquiryBranch ? '?branch=' + encodeURIComponent(enquiryBranch) : ''
+    const [enquiries, branches, students] = await Promise.all([api('/api/enquiries/' + branchQuery), api('/api/branches/'), api('/api/students/' + branchQuery)])
+    return dashboardShell(renderEnquiries(enquiries, branches, tab, issue, filters, students), tab, filters.get('branch') ? 'branch=' + encodeURIComponent(filters.get('branch')) : '', username)
   }
   const branches = (await api('/api/branches/?is_active=true')).map(({ code, name, area }) => ({
     id: code, name: escapeHtml(name), label: [name, area].filter(Boolean).map(escapeHtml).join(' · '),
@@ -370,9 +387,8 @@ async function renderDashboardContent(filters, api, username, issue, role) {
       api(`/api/students/?${branchParams}`),
       renderStudentDialog(filters, api, branches, selected, issue),
     ])
-    const registrations = (await api('/api/enquiries/')).filter(pendingRegistration)
-    const pending = renderEnquiries(registrations, branches.map(({ id, label }) => ({ code: id, name: label })), tab, issue)
-    return dashboardShell(renderStudents(branches, selected, filters, students) + pending + dialog, tab, query, username)
+    const enquiries = await api('/api/enquiries/' + (selected ? '?branch=' + encodeURIComponent(selected.id) : ''))
+    return dashboardShell(renderStudents(branches, selected, filters, students, enquiries) + dialog, tab, query, username)
   }
   if (tab === 'instructors') {
     const [instructors, dialog] = await Promise.all([

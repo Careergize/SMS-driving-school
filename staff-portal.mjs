@@ -871,7 +871,8 @@ export async function handlePortal(pathname, request, response) {
         if (!['new', 'contacted', 'closed'].includes(status)) throw new Error('Choose a valid enquiry status.')
         const enquiry = await api(`/api/enquiries/${enquiryId}/`)
         if (enquiry.message.startsWith('Student registration request\n')) throw new Error('Use Approve to complete a student registration.')
-        await api(`/api/enquiries/${enquiryId}/`, { method: 'PATCH', data: { status } })
+        const branch = fields.get('branch')
+        await api(`/api/enquiries/${enquiryId}/`, { method: 'PATCH', data: { status, ...(branch ? { branch } : {}) } })
         redirect(response, '/dashboard?tab=enquiries')
       } catch (error) {
         try {
