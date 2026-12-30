@@ -1,13 +1,15 @@
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
-export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', 'two-wheeler-gear': 'Two-wheeler with gear', 'two-wheeler-auto': 'Two-wheeler without gear', refresher: 'Refresher' }
+export const courseLabels = { manual: 'Manual car', automatic: 'Automatic car', 'two-wheeler': 'Two-wheeler', 'two-wheeler-gear': 'Two-wheeler with gear', 'two-wheeler-auto': 'Two-wheeler without gear', 'practice-manual': 'Practice · Manual', 'practice-auto': 'Practice · Automatic', refresher: 'Practice (type not recorded)' }
 export const studentCourseCodes = student => student.courses?.length ? student.courses : [student.course].filter(Boolean)
 export const studentCourseNames = student => studentCourseCodes(student).map(code => courseLabels[code] || code).join(', ')
 export function renderCourseChoices(selected = []) {
-  const types = { manual: '4-wheeler', automatic: '4-wheeler', 'two-wheeler': 'Existing enrolment', 'two-wheeler-gear': '2-wheeler', 'two-wheeler-auto': '2-wheeler', refresher: 'Additional course' }
+  const types = { manual: '4-wheeler', automatic: '4-wheeler', 'two-wheeler': 'Existing enrolment', 'two-wheeler-gear': '2-wheeler', 'two-wheeler-auto': '2-wheeler', refresher: 'Existing enrolment' }
+  const option = (code, name, type) => `<label class="course-selection-option"><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}><span><strong>${name}</strong><small>${type}</small></span></label>`
   return `<fieldset class="course-selection"><legend>Courses and vehicle types</legend><p>Select all courses that apply to this student.</p><input type="hidden" name="courses_present" value="true">
-    <div class="course-selection-options">${Object.entries(courseLabels).filter(([code]) => code !== 'two-wheeler' || selected.includes(code)).map(([code, name]) => `<label class="course-selection-option"><input type="checkbox" name="courses" value="${code}"${selected.includes(code) ? ' checked' : ''}><span><strong>${name}</strong><small>${types[code]}</small></span></label>`).join('')}</div>
+    <div class="course-selection-options">${Object.entries(courseLabels).filter(([code]) => !code.startsWith('practice-') && (!['two-wheeler', 'refresher'].includes(code) || selected.includes(code))).map(([code, name]) => option(code, name, types[code])).join('')}</div>
+    <h4>Practice</h4><div class="course-selection-options">${option('practice-manual', 'Manual', 'Practice · 4-wheeler')}${option('practice-auto', 'Automatic', 'Practice · 4-wheeler')}</div>
     ${selected.includes('two-wheeler') ? '<p>Choose a gear option to update the existing two-wheeler enrolment.</p>' : ''}
   </fieldset>`
 }

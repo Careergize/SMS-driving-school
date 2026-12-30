@@ -1,4 +1,13 @@
 import test from 'node:test'
+
+test('Practice offers separate manual and automatic selections and preserves legacy records', () => {
+  const choices = renderCourseChoices(['practice-auto', 'refresher'])
+  assert.match(choices, /<h4>Practice<\/h4>/)
+  assert.match(choices, /value="practice-manual"/)
+  assert.match(choices, /value="practice-auto" checked/)
+  assert.match(choices, /value="refresher" checked/)
+  assert.doesNotMatch(renderCourseChoices(), /value="refresher"/)
+})
 import assert from 'node:assert/strict'
 import { readStudentFields, renderCourseChoices, renderStudentDialog, studentCourseNames } from './crm-students.mjs'
 import { renderDashboard } from './crm-dashboard.mjs'

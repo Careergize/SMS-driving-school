@@ -87,7 +87,7 @@ function renderInstructors(branches, selected, filters, instructors) {
 }
 
 function pendingRegistration({ message, status }) {
-  return message.startsWith('Student registration request\n') && ['new', 'contacted'].includes(status)
+  return typeof message === 'string' && message.startsWith('Student registration request\n') && ['new', 'contacted'].includes(status)
 }
 
 async function renderImportantNotifications(api) {
