@@ -17,6 +17,7 @@ test('finance combines branch financial records without treating missing balance
     ]
     if (path.startsWith('/api/vehicles/fuel/')) return { entries: [{ id: 3, filled_on: '2026-12-15', registration: 'CAR', litres: '10', total_expense: '1000.50', branch_name: 'School' }], summary: { total_expense: '1000.50', count: 1 } }
     if (path.startsWith('/api/vehicles/maintenance/')) return [{ id: 4, scheduled_on: '2026-12-16', registration: 'CAR', cost: '500', service_provider: '<Garage>' }]
+    if (path.startsWith('/api/payroll/')) return { payments: [] }
     throw new Error(path)
   }
   const html = await renderDashboard(new URLSearchParams('tab=finance&branch=one'), api, 'admin')
@@ -43,6 +44,7 @@ test('reception finance uses server scope and has no branch switching or payment
   const api = async path => {
     calls.push(path)
     if (path === '/api/auth/me/') return { role: 'reception', branch_id: 'kulathoor' }
+    if (path === '/api/staff-attendance/') return { records: [], today: '2026-12-20' }
     assert.equal(path, '/api/auth/finance/')
     return { branch: { id: 'kulathoor', name: 'Kulathoor' }, students: [{ id: 1, code: 'S1', name: '<Learner>', total_fee: '10000', amount_paid: '2000' }], expenses: [{ date: '2026-12-20', vehicle: 'CAR', category: 'Fuel', cost: '1000' }] }
   }
@@ -51,5 +53,5 @@ test('reception finance uses server scope and has no branch switching or payment
   assert.match(html, /8,000.00/)
   assert.match(html, /&lt;Learner&gt;/)
   assert.doesNotMatch(html, /All branches|name="branch"|Manage payment|Save payment|Manage expense|Add fuel/)
-  assert.deepEqual(calls, ['/api/auth/me/', '/api/auth/finance/'])
+  assert.deepEqual(calls, ['/api/auth/me/', '/api/auth/finance/', '/api/staff-attendance/'])
 })

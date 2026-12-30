@@ -30,10 +30,20 @@ if (typeof document !== 'undefined') {
     const start = form.elements.period_start
     const end = form.elements.period_end
     const help = form.querySelector('[data-period-help]')
+    const balanceHelp = form.querySelector('[data-balance-help]')
+    const profile = form.elements.profile
+    const kind = form.elements.kind
+    const month = form.elements.month.value
     let edited = false
     const validate = () => {
       end.min = start.value
-      end.setCustomValidity(end.value && start.value && end.value < start.value ? 'Last day must be on or after the first day.' : '')
+      end.setCustomValidity(end.value && start.value && end.value < start.value ? 'Last day must be on or after the first day.' :
+        end.value && start.value && end.value.slice(0, 7) !== start.value.slice(0, 7) ? 'Record separate payments for each month.' : '')
+      const balance = profile.selectedOptions[0]?.dataset.balance
+      balanceHelp.textContent = kind.value === 'incentive' ? 'Incentives are extra pay and do not reduce salary.' :
+        !profile.value ? 'Select a staff member to see their salary balance.' :
+        start.value.slice(0, 7) !== month ? 'Select the matching salary month above to view its balance.' :
+        'Salary balance left: ' + new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(Number(balance || 0))
     }
     const suggest = () => {
       const period = defaultPaymentPeriod(paid.value)
@@ -44,6 +54,7 @@ if (typeof document !== 'undefined') {
     }
     paid.addEventListener('change', suggest)
     for (const field of [start, end]) field.addEventListener('change', () => { edited = true; suggest() })
-    suggest()
+    for (const field of [profile, kind]) field.addEventListener('change', validate)
+    validate()
   }
 }

@@ -16,9 +16,11 @@ test('suggests editable coverage dates for each pay frequency', () => {
 test('payroll explains payment dates and preserves form field names', async () => {
   const html = await renderPayroll(new URLSearchParams(), async () => ({
     profiles: [{ id: 1, name: 'Test <staff>', role: 'Instructor', branch: 'A', active: true, frequency: 'weekly', monthly_salary: 12000 }],
-    payments: [], available: { instructors: [], reception: [] }
+    summaries: [{ profile: 1, name: 'Test <staff>', salary: '12000', salary_paid: '4000', balance: '8000', incentives_paid: '500', total_paid: '4500' }],
+    payments: [{ name: 'Test <staff>', kind: 'incentive', amount: '500', balance_after: '8000' }], available: { instructors: [], reception: [] }
   }), [{ id: 'A', label: 'Branch A' }], null)
-  for (const field of ['profile', 'amount', 'paid_on', 'period_start', 'period_end']) assert.ok(html.includes('name="' + field + '"'))
+  for (const field of ['profile', 'kind', 'amount', 'paid_on', 'period_start', 'period_end', 'month']) assert.ok(html.includes('name="' + field + '"'))
   assert.ok(html.includes('Dates covered by this payment'))
   assert.ok(html.includes('Test &lt;staff&gt;'))
+  for (const label of ['Balance left', 'Incentives paid', 'Salary balance after payment', 'value="incentive"']) assert.ok(html.includes(label))
 })

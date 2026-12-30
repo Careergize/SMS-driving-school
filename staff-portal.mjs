@@ -664,11 +664,16 @@ export async function handlePortal(pathname, request, response) {
         if (!['instructor', 'reception'].includes(type) || !/^[1-9]\d*$/.test(id || '')) { response.writeHead(400).end(); return true }
         data = { action, ...(fields.get('id') ? { id: fields.get('id') } : {}), [type]: id, branch: fields.get('branch'), monthly_salary: fields.get('monthly_salary'), frequency: fields.get('frequency'), active: fields.get('active') !== 'false' }
       } else if (action === 'payment') {
-        data = Object.fromEntries(['action','profile','amount','paid_on','period_start','period_end','reference','notes'].map(key => [key, fields.get(key) || '']))
+        data = Object.fromEntries(['action','profile','kind','amount','paid_on','period_start','period_end','reference','notes'].map(key => [key, fields.get(key) || '']))
       } else { response.writeHead(400).end(); return true }
       try {
         await api('/api/payroll/', { method: 'POST', data })
-        redirect(response, '/dashboard?tab=payroll&saved=1')
+        const month = fields.get('month')
+        const branch = fields.get('branch_filter')
+        const query = new URLSearchParams({ tab: 'payroll', saved: '1' })
+        if (/^\d{4}-(0[1-9]|1[0-2])$/.test(month || '')) query.set('month', month)
+        if (branch) query.set('branch', branch)
+        redirect(response, '/dashboard?' + query)
       } catch (error) {
         const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not save payroll.'
         try { sendPage(response, error.status || 503, page('Payroll', await renderDashboard(filters, api, session.username, { message }), true)) }
