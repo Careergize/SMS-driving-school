@@ -745,7 +745,6 @@ export async function handlePortal(pathname, request, response) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       api.role = session.role
       const data = { decision: fields.get('decision'), note: fields.get('note') || '' }
-      if (['true', 'false'].includes(fields.get('legacy_credit'))) data.legacy_credit = fields.get('legacy_credit') === 'true'
       try {
         await api(`/api/students/payment-reviews/${paymentReview}/`, { method: 'POST', data })
         const status = data.decision === 'approve' ? 'approved' : 'rejected'
