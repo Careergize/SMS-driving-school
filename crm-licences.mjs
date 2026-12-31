@@ -183,7 +183,7 @@ function renderRecord(row, issue, saved) {
   return `<section class="crm-intro"><a href="${base}">← Back to Licence &amp; RTO</a><h1>${text(row.name)}</h1><p>Student licence record</p></section>
     <section class="crm-card licence-panel"><h2>Student information</h2><dl class="licence-details">
       ${[['Student ID', row.code], ['Mobile', row.phone], ['Branch', row.branch], ['Course', row.course_label],
-          ['Admission date', date(row.enrolled_on)], ['Date of birth', date(row.birth_date)], ['Assigned instructor', row.instructor]].map(([label, item]) => `<div><dt>${label}</dt><dd>${text(item)}</dd></div>`).join('')}
+          ['Admission date', date(row.enrolled_on)], ['Date of birth', date(row.birth_date)], ['Parivahan application number', row.parivahan_application_number], ['Assigned instructor', row.instructor]].map(([label, item]) => `<div><dt>${label}</dt><dd>${text(item)}</dd></div>`).join('')}
     </dl></section>
     <section class="crm-card licence-panel"><h2>Licence journey</h2>${renderLicenceJourney(record)}</section>
     ${issue?.licence ? `<p class="error" role="alert">${escapeHtml(issue.licence)}</p>` : ''}
@@ -198,6 +198,7 @@ function renderRecord(row, issue, saved) {
       </div></section>
       <section class="crm-card licence-panel"><h2>Learner’s licence</h2><div class="licence-fields">
         ${input('LL application number', 'll_application')}${input('LL application date', 'll_application_date', 'date')}
+        <small>Defaults to the Parivahan application number from the student profile.</small>
         ${input('LL test date', 'll_test_date', 'date')}${select('LL test result', 'll_result', results, value('ll_result'))}
         ${input('LL number', 'll_number')}${input('LL issue date', 'll_issue_date', 'date')}${input('LL expiry date', 'll_expiry_date', 'date')}
         ${upload('ll')}
