@@ -76,6 +76,11 @@ function page(title, content, isDashboard = false, isLogin = false) {
     @media print { @page { size: A4; margin: 10mm; } body { background: #fff; } .form14-page { width: 100%; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; } .form14-actions { display: none; } .form14-table th, .form14-table td { border-color: #000; } }
     ul { padding-left: 1.25rem; margin-bottom: 0; }
     li + li { margin-top: .4rem; }
+    .password-field { position: relative; display: block; }
+    .password-field input { padding-right: 3.4rem; }
+    .password-field .password-toggle { position: absolute; top: 50%; right: .4rem; transform: translateY(-50%); display: grid; place-items: center; width: 2.5rem; height: 2.5rem; min-height: 0; margin: 0; padding: .5rem; border: 0; border-radius: .4rem; background: transparent; color: #46546a; box-shadow: none; }
+    .password-field .password-toggle:hover { background: #e5eaf1; color: #172c4b; }
+    .password-toggle svg { width: 1.3rem; height: 1.3rem; }
     ${isDashboard ? dashboardStyles : ''}
     ${isLogin ? loginStyles : ''}
   </style>
@@ -83,6 +88,7 @@ function page(title, content, isDashboard = false, isLogin = false) {
 <body>
   ${isDashboard || isLogin ? '' : '<header><a href="/"><img src="/sms-logo.jpg" alt=""> SMS Motor Driving School</a></header>'}
   ${content}
+  ${/type="password"/.test(content) ? '<script type="module" src="/password-visibility.mjs"></script>' : ''}
 </body>
 </html>`
 }
@@ -207,7 +213,7 @@ function signIn(error = '') {
 function sendPage(response, status, html) {
   const widget = html.includes('src="/assistant-widget.mjs"')
   const hazardPractice = html.includes('src="/hazard-practice.mjs"')
-  const scripts = hazardPractice ? "script-src 'self' https://www.youtube.com https://s.ytimg.com; " : widget || html.includes('src="/student-dialog.mjs"') || html.includes('src="/learner-test.mjs"') || html.includes('src="/payroll-ui.js"') ? "script-src 'self'; " : ''
+  const scripts = hazardPractice ? "script-src 'self' https://www.youtube.com https://s.ytimg.com; " : "script-src 'self'; "
   const connections = widget ? "connect-src 'self'; " : ''
   response.writeHead(status, {
     'Content-Type': 'text/html; charset=utf-8',
