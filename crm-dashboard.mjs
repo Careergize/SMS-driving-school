@@ -308,7 +308,7 @@ export async function renderDashboard(filters, api, username, issue) {
     return roleDashboardMarkup(dashboardShell(renderStaffAttendance(data, role, issue), 'staff-attendance', '', username), role)
   }
   if (role === 'reception' && filters.get('tab') === 'finance') {
-    html = dashboardShell(renderReceptionFinance(await api('/api/auth/finance/')), 'finance', '', username)
+    html = dashboardShell(renderReceptionFinance(await api('/api/auth/finance/'), issue, filters.get('saved')), 'finance', '', username)
   } else if (role === 'reception' && (!filters.get('tab') || filters.get('tab') === 'overview')) {
     const [students, instructors, branches, enquiries] = await Promise.all(['/api/students/', '/api/instructors/', '/api/branches/', '/api/enquiries/'].map(path => api(path)))
     const cards = [

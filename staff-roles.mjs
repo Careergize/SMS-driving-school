@@ -8,7 +8,8 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (tab === 'messages') return method === 'GET' || (method === 'POST' && filters.get('action') === 'send')
   if (tab === 'staff-attendance') return method === 'GET' || (method === 'POST' && (role === 'manager' ? filters.get('action') === 'review' : filters.get('action') === 'submit'))
   if (role === 'reception' && tab === 'branches') return method === 'GET' && !filters.has('action')
-  if (role === 'reception' && tab === 'finance') return method === 'GET' && !filters.has('action') && !filters.has('assistant')
+  if (role === 'reception' && tab === 'finance') return !filters.has('action') && !filters.has('assistant') &&
+    (method === 'GET' || (method === 'POST' && /^[1-9]\d{0,17}$/.test(filters.get('fee-student') ?? '')))
   if (filters.has('assistant') || ['reports', 'operations', 'finance', 'assistant'].includes(tab)) return false
   if (tab === 'vehicles' && ['fuel', 'maintenance'].includes(filters.get('section'))) return false
   if (role === 'reception') return ['overview', 'students', 'student-keys', 'licences', 'instructors', 'branches', 'enquiries', 'vehicles', 'bookings', 'attendance', 'staff-attendance'].includes(tab)

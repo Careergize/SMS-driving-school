@@ -625,6 +625,7 @@ export async function handlePortal(pathname, request, response) {
 
     const filters = new URL(request.url, 'http://localhost').searchParams
     const tab = filters.get('tab')
+    const receptionFeeStudent = pathname === '/dashboard' && tab === 'finance' && session?.role === 'reception' && /^[1-9]\d{0,17}$/.test(filters.get('fee-student') ?? '') ? filters.get('fee-student') : null
     const payrollAction = request.method === 'POST' && pathname === '/dashboard' && tab === 'payroll' && session?.role === 'manager'
     const staffAttendanceAction = request.method === 'POST' && pathname === '/dashboard' && tab === 'staff-attendance' && ['submit', 'review'].includes(filters.get('action')) ? filters.get('action') : null
     const staffUser = pathname === '/dashboard' && tab === 'users' ? userAction(filters) : null
@@ -646,7 +647,7 @@ export async function handlePortal(pathname, request, response) {
     const target = pathname === '/dashboard' && ['students', 'payments', 'finance', 'instructors', 'branches'].includes(tab) && (!['payments', 'finance'].includes(tab) || filters.get('action') === 'edit') && recordAction(filters)
     const paymentProof = target?.action === 'edit' && ['payments', 'finance'].includes(tab) && /^[1-9]\d{0,17}$/.test(filters.get('proof') ?? '') ? filters.get('proof') : null
     const attendance = pathname === '/dashboard' && filters.get('tab') === 'attendance' ? attendanceFilters(filters) : null
-    if (pathname === '/dashboard' && !payrollAction && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && !staffAttendanceAction && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
+    if (pathname === '/dashboard' && !receptionFeeStudent && !payrollAction && !winner && !studentMessage && !staffUser && !enquiryId && !assistant && !approvalId && !scheduleLesson && !markLesson && !licenceId && !staffAttendanceAction && ((!vehicle && !attendance && (!target || target.action === 'view')) || (attendance?.period === 'month' && filters.get('action') !== 'training-plan'))) {
       response.writeHead(405, { Allow: 'GET' }).end()
       return true
     }
@@ -723,6 +724,19 @@ export async function handlePortal(pathname, request, response) {
       return true
     }
 
+    if (receptionFeeStudent) {
+      const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
+      const values = { student: receptionFeeStudent, total_fee: fields.get('total_fee'), amount_paid: fields.get('amount_paid') }
+      try {
+        await api('/api/auth/finance/', { method: 'PATCH', data: values })
+        redirect(response, '/dashboard?tab=finance&saved=payment')
+      } catch (error) {
+        if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not save fee details.'
+        sendPage(response, error.status || 503, page('Fee details', await renderDashboard(filters, api, session.username, { message }), true))
+      }
+      return true
+    }
     if (paymentProof) {
       const api = (path, options) => backendApi(path, { ...options, token: session.apiToken })
       const values = Object.fromEntries(['amount', 'payment_method', 'reference'].map(key => [key, String(fields.get(key) ?? '').trim()]))
