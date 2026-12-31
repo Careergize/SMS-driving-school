@@ -529,6 +529,12 @@
 .payment-edit-section { margin: 1rem 0; padding: .85rem; border: 1px solid var(--line); border-radius: .5rem; }
 .payment-edit-section summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 .payment-edit-section form { margin-top: .8rem; }
+.reception-accounts h2 { padding: 1rem; margin: 0; }
+.reception-accounts .payment-edit-section { margin: 0; min-width: 14rem; white-space: normal; }
+.reception-accounts .student-profile-form { display: grid; gap: .65rem; margin-bottom: 0; }
+.reception-accounts .student-profile-form label { display: grid; gap: .3rem; font-weight: 600; }
+.reception-accounts .student-profile-form input { width: 100%; min-width: 0; }
+.reception-accounts .student-profile-form button { justify-self: start; }
 .payment-proof-list { list-style: none; padding: 0; }
 .payment-proof-list > li { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
 .payment-proof-edit { display: grid; gap: .75rem; }
