@@ -1,6 +1,10 @@
 import { escapeHtml } from './backend-api.mjs'
 
-export function renderStudentFees(summary) {
+export function renderStudentFees(summary, branch) {
+  const kulathoor = String(branch ?? '').trim().toLowerCase() === 'kulathoor'
+  const payment = kulathoor
+    ? { image: '/student-fee-qr-kulathoor.jpeg', name: 'Sumi M', upi: 'sumisms87-2@okicici' }
+    : { image: '/student-fee-qr.jpeg', name: 'Varun Vasanthan', upi: 'varun.124150-2@okicici' }
   const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
   const amount = value => value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Number(value)
   const balance = amount(summary.pending_fees)
@@ -25,10 +29,10 @@ export function renderStudentFees(summary) {
     ${balance !== null && balance > 0 ? `<dialog id="student-fee-dialog" class="student-fee-dialog" aria-labelledby="fee-dialog-title">
       <div class="student-fee-dialog-heading"><h2 id="fee-dialog-title">Pay online</h2><button type="button" data-fee-close aria-label="Close payment popup">Close</button></div>
       <p>Pending balance: <strong>${escapeHtml(money.format(balance))}</strong></p>
-      <div class="student-payment-qr-frame"><img class="student-payment-qr" src="/student-fee-qr.jpeg" alt="Payment QR code for Varun Vasanthan, UPI ID varun.124150-2@okicici"></div>
-      <p class="student-qr-original"><a href="/student-fee-qr.jpeg" target="_blank" rel="noopener noreferrer">Open full-size QR image</a></p>
-      <p>Payee: <strong>Varun Vasanthan</strong><br>UPI ID: <strong>varun.124150-2@okicici</strong></p>
-      <a class="student-fee-pay" href="upi://pay?pa=varun.124150-2%40okicici&amp;cu=INR">Open UPI app</a>
+      <div class="student-payment-qr-frame"><img class="student-payment-qr" src="${payment.image}" alt="Payment QR code for ${escapeHtml(payment.name)}, UPI ID ${escapeHtml(payment.upi)}"></div>
+      <p class="student-qr-original"><a href="${payment.image}" target="_blank" rel="noopener noreferrer">Open full-size QR image</a></p>
+      <p>Payee: <strong>${escapeHtml(payment.name)}</strong><br>UPI ID: <strong>${escapeHtml(payment.upi)}</strong></p>
+      <a class="student-fee-pay" href="upi://pay?pa=${encodeURIComponent(payment.upi)}&amp;cu=INR">Open UPI app</a>
       <p>Scan the QR code using your UPI app, or save it to open from your app’s gallery. After paying, upload your screenshot below.</p>
       <form method="post" action="/student-login?action=fee-proof#student-fees" enctype="multipart/form-data" class="student-proof-form">
         <label for="fee-amount">Amount paid (₹)</label><input id="fee-amount" name="amount" type="number" min="0.01" step="0.01" max="99999999.99" value="${escapeHtml(String(balance))}" required>

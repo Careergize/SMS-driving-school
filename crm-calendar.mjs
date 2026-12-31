@@ -255,7 +255,7 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
         </div>
       </section>
       ${renderStudentAttendance(summary.total, attendance, format)}
-      ${renderStudentFees(summary)}
+      ${renderStudentFees(summary, profile.branch)}
       <section id="learner-test" class="student-learner-test" aria-labelledby="learner-test-title">
         <div class="crm-intro"><span class="practice-eyebrow">LEARN • PRACTISE • IMPROVE</span><h1 id="learner-test-title">Learner’s Licence Practice</h1><p>Build confidence with road signs, traffic rules and safe driving questions.</p></div>
         <div class="crm-card learner-test-card" data-learner-test>
