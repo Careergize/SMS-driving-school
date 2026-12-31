@@ -22,7 +22,7 @@ test('payroll explains payment dates and preserves form field names', async () =
   for (const field of ['profile', 'kind', 'amount', 'paid_on', 'period_start', 'period_end', 'month']) assert.ok(html.includes('name="' + field + '"'))
   assert.ok(html.includes('Dates covered by this payment'))
   assert.ok(html.includes('Test &lt;staff&gt;'))
-  for (const label of ['Balance left', 'Incentives paid', 'Salary balance after payment', 'value="incentive"']) assert.ok(html.includes(label))
+  for (const label of ['Monthly balance', 'Incentives paid', 'Salary balance after payment', 'value="incentive"']) assert.ok(html.includes(label))
 })
 
 test('staff filter limits balances, settings and history to the selected person', async () => {
@@ -41,4 +41,13 @@ test('staff filter limits balances, settings and history to the selected person'
   assert.match(html, /Anil-receipt/)
   assert.doesNotMatch(html, /Bina-receipt/)
   assert.match(html, /name="staff_filter" value="1"/)
+})
+
+test('instructor payroll offers a dated daily paid action', async () => {
+  const html = await renderPayroll(new URLSearchParams('month=2026-12'), async () => ({
+    profiles: [{ id: 3, instructor: 4, name: 'Vivek', role: 'Instructor', branch: 'A', active: true, daily_rate: '800' }],
+    summaries: [{ profile: 3, name: 'Vivek', role: 'Instructor', daily_rate: '800', paid_days: 1, paid_dates: ['2026-12-25'], balance: null }],
+    payments: [], available: { instructors: [], reception: [] }
+  }), [], null)
+  for (const text of ['Mark instructor salary paid', 'name="daily_date"', '25 Dec 2026', 'name="daily_rate"', 'value="incentive"']) assert.ok(html.includes(text))
 })

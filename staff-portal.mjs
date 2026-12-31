@@ -709,7 +709,14 @@ export async function handlePortal(pathname, request, response) {
       if (action === 'profile') {
         const [type, id] = (fields.get('person') || '').split(':')
         if (!['instructor', 'reception'].includes(type) || !/^[1-9]\d*$/.test(id || '')) { response.writeHead(400).end(); return true }
-        data = { action, ...(fields.get('id') ? { id: fields.get('id') } : {}), [type]: id, branch: fields.get('branch'), monthly_salary: fields.get('monthly_salary'), frequency: fields.get('frequency'), active: fields.get('active') !== 'false' }
+        data = { action, ...(fields.get('id') ? { id: fields.get('id') } : {}), [type]: id, branch: fields.get('branch'),
+          monthly_salary: type === 'reception' ? fields.get('monthly_salary') : '0',
+          daily_rate: type === 'instructor' ? fields.get('daily_rate') : null,
+          frequency: type === 'instructor' ? 'daily' : 'monthly', active: fields.get('active') !== 'false' }
+      } else if (action === 'daily') {
+        const day = fields.get('daily_date') || ''
+        data = { action: 'payment', profile: fields.get('profile'), kind: 'salary', amount: fields.get('amount'),
+          paid_on: fields.get('paid_on'), period_start: day, period_end: day, reference: '', notes: '' }
       } else if (action === 'payment') {
         data = Object.fromEntries(['action','profile','kind','amount','paid_on','period_start','period_end','reference','notes'].map(key => [key, fields.get(key) || '']))
       } else { response.writeHead(400).end(); return true }
