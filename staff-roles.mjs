@@ -4,6 +4,7 @@ export function canAccessDashboard(role, filters, method = 'GET') {
   if (!Object.hasOwn(staffRoles, role)) return false
   if (role === 'manager') return true
   const tab = filters.get('tab') || 'overview'
+  if (tab === 'payment-reviews') return role === 'reception' && (method === 'GET' || (method === 'POST' && /^[1-9]\d{0,17}$/.test(filters.get('review') ?? '')))
   if (role === 'reception' && tab === 'winners') return method === 'GET' ? !filters.has('action') : method === 'POST' && filters.get('action') === 'add'
   if (tab === 'messages') return method === 'GET' || (method === 'POST' && filters.get('action') === 'send')
   if (tab === 'staff-attendance') return method === 'GET' || (method === 'POST' && (role === 'manager' ? filters.get('action') === 'review' : filters.get('action') === 'submit'))

@@ -5,6 +5,7 @@ import { renderWinners } from './crm-winners.mjs'
 import { renderReceptionFinance, renderFinance } from './crm-finance.mjs'
 import { renderPayroll } from './crm-payroll.mjs'
 import { renderPayments } from './crm-payments.mjs'
+import { renderPaymentReviews } from './crm-payment-reviews.mjs'
 import { readFileSync } from 'node:fs'
 import { lessonDate, renderDrivingLessons } from './crm-calendar.mjs'
 import { renderLicenceAdmin } from './crm-licences.mjs'
@@ -265,6 +266,7 @@ function dashboardShell(content, tab, query, username) {
         <a href="/dashboard?tab=staff-attendance"${active('staff-attendance')}><span aria-hidden="true">◷</span> Attendance &amp; notifications</a>
         <a href="/dashboard?tab=students${query ? `&amp;${query}` : ''}"${active('students')}><span aria-hidden="true">♧</span> Students</a>
         <a href="/dashboard?tab=finance${query ? `&amp;${query}` : ''}"${active('finance')}><span aria-hidden="true">₹</span> Finance</a>
+        <a href="/dashboard?tab=payment-reviews"${active('payment-reviews')}><span aria-hidden="true">▤</span> Payments</a>
         <a href="/dashboard?tab=payroll"${active('payroll')}><span aria-hidden="true">₹</span> Payroll</a>
         <a href="/dashboard?tab=instructors${query ? `&amp;${query}` : ''}"${active('instructors')}><span aria-hidden="true">♙</span> Instructors</a>
         <a href="/dashboard?tab=enquiries"${active('enquiries')}><span aria-hidden="true">✉</span> Enquiries</a>
@@ -340,6 +342,7 @@ export async function renderDashboard(filters, api, username, issue) {
 
 async function renderDashboardContent(filters, api, username, issue, role) {
   const tab = filters.get('tab')
+  if (tab === 'payment-reviews') return dashboardShell(await renderPaymentReviews(filters, api, issue), tab, '', username)
   if (tab === 'users') return dashboardShell(await renderUsers(filters, api, issue), tab, '', username)
   if (tab === 'messages') return dashboardShell(await renderMessages(filters, api, issue), tab, '', username)
   if (tab === 'winners') return dashboardShell(await renderWinners(filters, api, issue), tab, '', username)
