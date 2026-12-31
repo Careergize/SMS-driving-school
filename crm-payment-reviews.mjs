@@ -14,6 +14,20 @@ export function paymentNotice(count) {
     <a href="/dashboard?tab=payment-reviews&status=pending">Review payments ↗</a></section>`
 }
 
+export function paymentHistory(payments, search = '') {
+  const query = search.trim().toLowerCase()
+  const approved = payments.filter(payment => payment.status === 'approved' &&
+    (!query || [payment.student, payment.student_code].some(value => String(value ?? '').toLowerCase().includes(query))))
+  const date = value => value ? new Date(value).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'
+  return `<section class="crm-card crm-table" tabindex="0" aria-label="Approved student payments">
+    <h2>Student payment history</h2><p>Approved payments from student submissions appear here.</p>
+    <table><thead><tr><th>Student</th><th>Branch</th><th>Approved on</th><th>Amount paid</th><th>Reference</th><th>Receipt</th></tr></thead>
+    <tbody>${approved.map(payment => `<tr><th>${escapeHtml(payment.student)}<small style="display:block">${escapeHtml(payment.student_code)}</small></th>
+      <td>${escapeHtml(payment.branch)}</td><td>${escapeHtml(date(payment.reviewed_at))}</td><td>${money(payment.amount)}</td>
+      <td>${escapeHtml(payment.reference || '—')}</td><td><a class="student-action" href="/fee-proofs/${Number(payment.id)}" target="_blank" rel="noopener">View receipt ↗</a></td></tr>`).join('') ||
+      '<tr><td colspan="6">No approved payments match this student filter.</td></tr>'}</tbody></table></section>`
+}
+
 export async function renderPaymentReviews(filters, api, issue) {
   const branch = filters.get('branch') || ''
   const status = filters.get('status') || 'pending'
@@ -34,5 +48,14 @@ export async function renderPaymentReviews(filters, api, issue) {
       ${['pending','legacy'].includes(p.status) ? `<form method="post" action="/dashboard?tab=payment-reviews&amp;review=${p.id}" class="student-profile-form">
         <label>Review note (required for rejection)<input name="note" maxlength="300"></label>
         <div class="licence-actions"><button name="decision" value="approve">Approve payment</button><button name="decision" value="reject">Reject payment</button></div>
-      </form>` : ''}</article>`).join('') || '<p>No payments match this filter.</p>'}</section>`
+      </form>` : ''}</article>`).join('') || '<p>No payments match this filter.</p>'}</section>
+    <form class="crm-filters" action="/dashboard" method="get">
+      <input type="hidden" name="tab" value="payment-reviews">
+      <input type="hidden" name="status" value="${escapeHtml(status)}">
+      <input type="hidden" name="branch" value="${escapeHtml(branch)}">
+      <label>Filter payment history by student name or ID<input type="search" name="history-search" value="${escapeHtml(filters.get('history-search') || '')}"></label>
+      <button>Search history</button>
+      <a href="${escapeHtml('/dashboard?' + new URLSearchParams({tab:'payment-reviews', status, ...(branch ? {branch} : {})}))}">Clear search</a>
+    </form>
+    ${paymentHistory(data.payments, filters.get('history-search') || '')}`
 }
