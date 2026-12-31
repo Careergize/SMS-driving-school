@@ -747,7 +747,8 @@ export async function handlePortal(pathname, request, response) {
       if (['true', 'false'].includes(fields.get('legacy_credit'))) data.legacy_credit = fields.get('legacy_credit') === 'true'
       try {
         await api(`/api/students/payment-reviews/${paymentReview}/`, { method: 'POST', data })
-        redirect(response, '/dashboard?tab=payment-reviews&saved=1')
+        const status = data.decision === 'approve' ? 'approved' : 'rejected'
+        redirect(response, `/dashboard?tab=payment-reviews&status=${status}&saved=1`)
       } catch (error) {
         const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not review payment.'
         const filters = new URLSearchParams({ tab: 'payment-reviews' })
