@@ -1,8 +1,11 @@
 import { escapeHtml } from './backend-api.mjs'
 
 export function renderStudentFees(summary, branch) {
-  const usesSharedQr = ['kulathoor', 'manacaud', 'manakkadu'].includes(String(branch ?? '').trim().toLowerCase())
-  const payment = usesSharedQr
+  const branchName = String(branch ?? '').trim().toLowerCase()
+  const usesSharedQr = ['kulathoor', 'manacaud', 'manakkadu'].includes(branchName)
+  const payment = branchName === 'peroorkada' || branchName === 'peroorkkada'
+    ? { image: '/student-fee-qr-peroorkada.jpeg', name: 'SMS Moter driving school', upi: 'smsperoorkadabranch.86@oksbi' }
+    : usesSharedQr
     ? { image: '/student-fee-qr-kulathoor.jpeg', name: 'Sumi M', upi: 'sumisms87-2@okicici' }
     : { image: '/student-fee-qr.jpeg', name: 'Varun Vasanthan', upi: 'varun.124150-2@okicici' }
   const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
