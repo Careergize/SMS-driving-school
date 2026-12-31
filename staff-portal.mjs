@@ -13,6 +13,7 @@ import { canAccessDashboard } from './staff-roles.mjs'
 import { userAction, userListUrl, readUserFields } from './crm-users.mjs'
 import { winnerAction } from './crm-winners.mjs'
 import { lessonTimeFields } from './lesson-times.mjs'
+import { pendingPaymentCount } from './crm-payment-reviews.mjs'
 
 const sessionLifetime = 8 * 60 * 60
 const sessionCookie = 'sms_staff'
@@ -482,8 +483,8 @@ export async function handlePortal(pathname, request, response) {
   if (pathname === '/payment-notifications') {
     if (request.method !== 'GET' || !session) { response.writeHead(403).end(); return true }
     try {
-      const data = await backendApi('/api/students/payment-reviews/?count=1', { token: session.apiToken })
-      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(data))
+      const data = await backendApi('/api/students/payment-reviews/', { token: session.apiToken })
+      response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ pending_count: pendingPaymentCount(data) }))
     } catch (error) { response.writeHead(error.status || 503).end() }
     return true
   }
@@ -595,7 +596,7 @@ export async function handlePortal(pathname, request, response) {
       const api = path => backendApi(path, { token: session.apiToken })
       let content = await renderDashboard(filters, api, escapeHtml(session.username))
       if (['manager', 'reception'].includes(session.role)) {
-        const paymentCount = await api('/api/students/payment-reviews/?count=1').then(data => data.pending_count).catch(() => 0)
+        const paymentCount = await api('/api/students/payment-reviews/').then(pendingPaymentCount).catch(() => 0)
         const notice = `<section class="staff-attendance-notice staff-attendance-attention" data-payment-notice aria-label="Payment notifications"${paymentCount ? '' : ' hidden'}>
           <span class="staff-attendance-notice-icon" aria-hidden="true">₹</span><div><strong data-payment-count>${paymentCount} student payment submissions need review</strong><p>Check uploaded receipts before approving payments.</p></div>
           <a href="/dashboard?tab=payment-reviews&amp;status=pending">Review payments ↗</a></section><script type="module" src="/payment-notifications.mjs"></script>`
