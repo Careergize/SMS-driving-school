@@ -6,6 +6,7 @@
     { id: 'automatic', word: 'EFFORTLESS', color: '#273344', size: 198 },
     { id: 'two-wheeler', word: 'FREEDOM', color: '#285a61', size: 265 },
     { id: 'refresher', word: 'CONFIDENT', color: '#702938', size: 225 },
+    { id: 'motorcycle-photo', color: '#273344' },
   ]
   const sceneRoot = hero.querySelector('.sms-hero-scenes')
   const syncNavbar = index => document.documentElement.style.setProperty('--sms-nav-bg', courses[index].color)
@@ -25,6 +26,13 @@
   const scenes = courses.map((course, index) => {
     const scene = document.createElement('div')
     scene.className = 'sms-hero-scene' + (index === 0 ? ' is-current' : '')
+    if (course.id === 'motorcycle-photo') {
+      scene.classList.add('sms-hero-motorcycle-photo')
+      scene.style.setProperty('--bg', course.color)
+      scene.innerHTML = '<div class="sms-hero-layer sms-hero-photo-image"></div><div class="sms-hero-layer sms-hero-photo-shade"></div><div class="sms-hero-layer"></div><div class="sms-hero-layer"></div>'
+      sceneRoot.append(scene)
+      return scene
+    }
     if (course.id !== 'two-wheeler') scene.classList.add('sms-hero-car-photo')
     scene.style.setProperty('--bg', course.color)
     scene.style.setProperty('--sheet', `url('/dricub-assets/hero/${course.id}.png')`)
@@ -33,13 +41,13 @@
     return scene
   })
   // Preload every sprite sheet so a transition never reveals an empty vehicle.
-  courses.forEach(course => { const img = new Image(); img.src = `/dricub-assets/hero/${course.id}.png` })
+  courses.forEach(course => { const img = new Image(); img.src = course.id === 'motorcycle-photo' ? '/dricub-assets/hero/motorcycle-hero.jpeg' : `/dricub-assets/hero/${course.id}.png` })
   function updateTabs(index) {
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === index)))
     const tab = tabs[index]
     underline.style.width = tab.offsetWidth + 'px'
     underline.style.transform = `translateX(${tab.offsetLeft}px)`
-    hero.querySelector('.sms-hero-pagination').textContent = `0${index + 1} / 04`
+    hero.querySelector('.sms-hero-pagination').textContent = `0${index + 1} / 0${courses.length}`
   }
   function layout() {
     const width = document.documentElement.clientWidth
@@ -51,6 +59,7 @@
     unit = width <= 900 ? Math.min(width / 950, (height - 140) / 900) : Math.min(width / 1440, height / 900)
     hero.style.setProperty('--hero-unit', unit + 'px')
     scenes.forEach((scene, index) => {
+      if (courses[index].id === 'motorcycle-photo') return
       const word = scene.querySelector('.sms-hero-word')
       const vehicle = scene.querySelector('.sms-hero-vehicle')
       if (width <= 540) {
@@ -99,7 +108,7 @@
       current = index
       busy = false
       hero.style.setProperty('--scene-bg', courses[index].color)
-      hero.querySelector('.sms-hero-status').textContent = `${tabs[index].textContent} driving course, slide ${index + 1} of 4`
+      hero.querySelector('.sms-hero-status').textContent = `${tabs[index].textContent}, slide ${index + 1} of ${courses.length}`
     }
     if (reduceMotion.matches) { complete(); return }
     function animate(now) {

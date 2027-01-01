@@ -5,6 +5,8 @@ body.home { overflow-x: clip; }
 .sms-hero-scenes, .sms-hero-scene, .sms-hero-ui { position: absolute; inset: 0; }
 .sms-hero-scene { background: var(--bg); overflow: hidden; visibility: hidden; }
 .sms-hero-scene.is-current { visibility: visible; }
+.sms-hero-photo-image { background: url('/dricub-assets/hero/motorcycle-hero.jpeg') center 58% / cover no-repeat; }
+.sms-hero-photo-shade { background: linear-gradient(90deg, #10232c99, transparent 65%), linear-gradient(0deg, #10232caa, transparent 45%), linear-gradient(180deg, #10232c77, transparent 25%); }
 .sms-hero-frame { position: absolute; width: calc(1440 * var(--hero-unit)); height: calc(900 * var(--hero-unit)); left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .sms-hero-layer { position: absolute; inset: 0; will-change: transform; }
 .sms-hero-word { position: absolute; left: 50%; top: calc(205 * var(--hero-unit)); transform: translateX(-50%); font-size: calc(var(--word-size, 330) * var(--hero-unit)); line-height: 1; font-weight: 700; color: white; letter-spacing: -.055em; white-space: nowrap; }
@@ -196,7 +198,7 @@ body.home { overflow-x: clip; }
 }
 
 @media (max-width: 540px) {
-  .sms-hero-tabs { top: 27px; right: 14px; gap: 4px; }
+  .sms-hero-tabs { top: 72px; right: 10px; left: 10px; transform: none; justify-content: center; gap: 4px; }
   .sms-hero-tabs button { padding: 8px 9px; font-size: 10px; }
   .sms-hero-signature { top: 28px; }
   .sms-hero-signature > span { display: none; }
