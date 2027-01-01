@@ -48,6 +48,9 @@
 .sms-story-year { font-size:20px; font-weight:600; }
 .sms-story-timeline p { color:#d3dcdc; margin:10px 0 0; font-size:15px; }
 .sms-gallery-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:28px; }
+.sms-story-classroom { margin:24px 0 0; }
+.sms-story-classroom img { display:block; width:100%; height:auto; border-radius:14px; }
+.sms-story-classroom figcaption { margin-top:8px; }
 .sms-gallery-grid img { aspect-ratio:4/3; border-radius:12px; }
 .sms-gallery-grid figure:nth-child(n+3) img { aspect-ratio:4/3; object-position:50% 35%; }
 .sms-story-cta { border-top:1px solid #172b3020; padding-block:40px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
