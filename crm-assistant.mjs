@@ -1,6 +1,7 @@
 import { escapeHtml } from './backend-api.mjs'
 import { understandQuestion, branchLanguageAliases } from './assistant-language.mjs'
 import { studentCourseNames } from './crm-students.mjs'
+import { formatDate, formatDateTime } from './date-format.mjs'
 
 const prompts = ['Who has pending fees?', 'ഇന്ന് ഹാജരാകാത്തവർ ആരൊക്കെ?', 'Show instructor attendance this month', 'ഇന്നത്തെ ക്ലാസുകൾ കാണിക്കുക', 'Show fuel expenses by branch']
 const formatDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' })
@@ -10,7 +11,7 @@ const today = () => formatDay.format(new Date())
 const iso = date => date.toISOString().slice(0, 10)
 const normalized = value => String(value).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim()
 const label = value => String(value ?? '').replaceAll('-', ' ')
-const displayTime = value => value ? value.slice(0, 16).replace('T', ' ') + ' IST' : '—'
+const displayTime = value => value ? formatDateTime(value) + ' IST' : '—'
 const shift = (day, offset) => iso(new Date(Date.parse(day) + offset * 86_400_000))
 
 function dates(question) {
@@ -63,7 +64,7 @@ const routes = {
 function report(title, summary, columns = [], rows = []) {
   const notice = rows.length > 500 ? ' Showing the first 500 rows. Narrow your question to export a smaller group.' : ''
   return { title, summary: summary + notice, columns, rows: rows.slice(0, 500).map(row =>
-    row.map(value => String(value ?? '—').slice(0, 300))) }
+    row.map(value => String(typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDate(value) : value ?? '—').slice(0, 300))) }
 }
 
 function namedRows(rows, question, field = 'name') {
@@ -162,14 +163,14 @@ export async function answerQuestion(question, api, selected, previous) {
         return [item.name, branchName(item.branch), present, marks.length - present]
       })
       const rows = status === 'present' ? counts.filter(row => row[2]) : status === 'absent' ? counts.filter(row => row[3]) : counts
-      return report('Monthly ' + kind + ' attendance', `${scope} · ${period.from} to ${period.to}. ${rows.length} matching people.${status === 'unmarked' ? ' Unmarked days are available in daily attendance.' : ''}`,
+      return report('Monthly ' + kind + ' attendance', `${scope} · ${formatDate(period.from)} to ${formatDate(period.to)}. ${rows.length} matching people.${status === 'unmarked' ? ' Unmarked days are available in daily attendance.' : ''}`,
         ['Name', 'Branch', 'Present days', 'Absent days'], rows)
     }
     const rows = people.map(item => [item.name, branchName(item.branch), item.marks[period.day] || 'unmarked'])
       .filter(row => !status || row[2] === status)
     const breakdown = !status ? ['present', 'absent', 'unmarked'].map(mark =>
       rows.filter(row => row[2] === mark).length + ' ' + mark).join(', ') + '.' : ''
-    return report('Daily ' + kind + ' attendance', `${scope} · ${period.day}. ${rows.length} matching ${kind}${status ? ' marked ' + status : ''}. ${breakdown}`.trim(),
+    return report('Daily ' + kind + ' attendance', `${scope} · ${formatDate(period.day)}. ${rows.length} matching ${kind}${status ? ' marked ' + status : ''}. ${breakdown}`.trim(),
       ['Name', 'Branch', 'Attendance'], rows)
   }
 
@@ -191,8 +192,8 @@ export async function answerQuestion(question, api, selected, previous) {
         ['Student', 'Branch', 'Total fee', 'Paid', 'Pending', 'Status'],
         matches.map(item => [item.name, branchName(item.branch), asMoney(item.total_fee), asMoney(item.amount_paid), asMoney(balance(item)), item.payment]))
     }
-    const coverage = period.from ? ` · ${period.from === period.to ? period.from : period.from + ' to ' + period.to}` : ''
-    const enrolmentSummary = `${students.length === 0 ? 'No students' : students.length + (students.length === 1 ? ' student' : ' students')} enrolled ${branch ? 'at ' + branch.name : 'across all active branches'}${period.from ? period.from === period.to ? ' on ' + period.from : ' from ' + period.from + ' to ' + period.to : ' in total'}.`
+    const coverage = period.from ? ` · ${period.from === period.to ? formatDate(period.from) : formatDate(period.from) + ' to ' + formatDate(period.to)}` : ''
+    const enrolmentSummary = `${students.length === 0 ? 'No students' : students.length + (students.length === 1 ? ' student' : ' students')} enrolled ${branch ? 'at ' + branch.name : 'across all active branches'}${period.from ? period.from === period.to ? ' on ' + formatDate(period.from) : ' from ' + formatDate(period.from) + ' to ' + formatDate(period.to) : ' in total'}.`
     return report(route === 'enrolments' ? 'Student enrolments' : 'Students', route === 'enrolments' ? enrolmentSummary : `${scope}${coverage}. ${students.length} students${period.from ? ' enrolled in this period' : ''}.`, ['Student', 'ID', 'Branch', 'Course', 'Status', 'Joined'],
       students.map(item => [item.name, item.code, branchName(item.branch), studentCourseNames(item), label(item.status), item.enrolled_on]))
   }
@@ -200,7 +201,7 @@ export async function answerQuestion(question, api, selected, previous) {
   if (route === 'fuel') {
     const data = await get('/api/vehicles/fuel/', { ...scoped, ...range })
     const group = /\bby instructor\b/i.test(who) ? 'instructors' : /\bby vehicle\b/i.test(who) ? 'vehicles' : /\bby branch\b/i.test(who) ? 'branches' : null
-    const coverage = period.from ? `${period.from} to ${period.to}` : 'All recorded dates'
+    const coverage = period.from ? `${formatDate(period.from)} to ${formatDate(period.to)}` : 'All recorded dates'
     if (group) return report('Fuel expense by ' + { branches: 'branch', vehicles: 'vehicle', instructors: 'instructor' }[group],
       `${scope} · ${coverage}. Total fuel expense ${asMoney(data.summary.total_expense)}.`,
       ['Group', 'Litres', 'Expense'], data.summary[group].map(item => [item.name, item.litres, asMoney(item.total_expense)]))
@@ -212,7 +213,7 @@ export async function answerQuestion(question, api, selected, previous) {
   if (route === 'lessons') {
     const records = await get('/api/lessons/', { ...scoped, ...(period.from ? range : { date_from: period.day, date_to: period.day }) })
     const people = namedRows(namedRows(records, who, 'student_name'), who, 'instructor_name')
-    return report('Driving lessons', `${scope} · ${period.from && period.from !== period.to ? period.from + ' to ' + period.to : period.day}. ${people.length} lessons.`,
+    return report('Driving lessons', `${scope} · ${period.from && period.from !== period.to ? formatDate(period.from) + ' to ' + formatDate(period.to) : formatDate(period.day)}. ${people.length} lessons.`,
       ['Time', 'Student', 'Instructor', 'Vehicle', 'Attendance'],
       people.map(item => [displayTime(item.starts_at), item.student_name, item.instructor_name, item.vehicle_registration, item.attendance]))
   }
@@ -253,7 +254,7 @@ export async function answerQuestion(question, api, selected, previous) {
     return !date || (date >= period.from && date <= period.to)
   })
   return report(label(route[0].toUpperCase() + route.slice(1)),
-    `${network ? 'School-wide records' : scope}${route === 'reservations' ? ' · ' + period.day : ''}. ${rows.length} records.`, columns, rows.map(toRow))
+    `${network ? 'School-wide records' : scope}${route === 'reservations' ? ' · ' + formatDate(period.day) : ''}. ${rows.length} records.`, columns, rows.map(toRow))
 }
 
 const avatar = `<svg class="assistant-avatar" viewBox="0 0 64 64" aria-hidden="true">

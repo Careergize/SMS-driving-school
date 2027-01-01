@@ -1,3 +1,4 @@
+import { formatDateTime } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
 export const messageTemplates = {
@@ -5,7 +6,7 @@ export const messageTemplates = {
   lesson: { label: 'Class reminder', title: 'Please check your class schedule', body: 'Please check your upcoming driving lessons in the student portal and confirm your availability.' },
   documents: { label: 'Documents needed', title: 'Please contact the office about your documents', body: 'Please contact the office to confirm which documents are needed for your licence application.' },
 }
-const sentTime = value => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(value))
+const sentTime = value => formatDateTime(value)
 
 export async function renderMessages(filters, api, issue) {
   const [students, messages, branches] = await Promise.all([api('/api/students/?branch_active=true'), api('/api/students/messages/'), api('/api/branches/?is_active=true')])

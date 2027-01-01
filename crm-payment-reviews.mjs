@@ -1,3 +1,4 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
 const money = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value)
@@ -18,7 +19,7 @@ export function paymentHistory(payments, search = '') {
   const query = search.trim().toLowerCase()
   const approved = payments.filter(payment => payment.status === 'approved' &&
     (!query || [payment.student, payment.student_code].some(value => String(value ?? '').toLowerCase().includes(query))))
-  const date = value => value ? new Date(value).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'
+  const date = value => value ? formatDate(value) : '—'
   return `<section class="crm-card crm-table" tabindex="0" aria-label="Approved student payments">
     <h2>Student payment history</h2><p>Approved payments from student submissions appear here.</p>
     <table><thead><tr><th>Student</th><th>Branch</th><th>Approved on</th><th>Amount paid</th><th>Reference</th><th>Receipt</th></tr></thead>
@@ -41,7 +42,7 @@ export async function renderPaymentReviews(filters, api, issue) {
       <label>Status<select name="status">${Object.entries({ pending: 'Pending review', legacy: 'Older receipts', approved: 'Approved', rejected: 'Rejected', all: 'All' }).map(([k,v]) => `<option value="${k}"${status === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label><button>Apply filters</button></form>
     <section class="crm-card licence-panel"><h2>Payment submissions</h2>
     ${rows.map(p => `<article class="payment-review-card"><h3>${escapeHtml(p.student)} · ${money(p.amount)}</h3>
-      <p>${escapeHtml(p.branch)} · ${escapeHtml(p.student_code)} · ${escapeHtml(new Date(p.created_at).toLocaleDateString('en-IN', {timeZone:'Asia/Kolkata'}))}</p>
+      <p>${escapeHtml(p.branch)} · ${escapeHtml(p.student_code)} · ${escapeHtml(formatDate(p.created_at))}</p>
       <p>${labels[p.status]} · ${escapeHtml(p.reference || 'No reference supplied')}</p>
       <a class="student-action" href="/fee-proofs/${p.id}" target="_blank" rel="noopener">View receipt ↗</a>
       ${p.review_note ? `<p>Review note: ${escapeHtml(p.review_note)}</p>` : ''}

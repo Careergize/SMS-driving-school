@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { branchWhatsAppGroup } from './branch-whatsapp.mjs'
 import { renderStudentLicence } from './crm-licences.mjs'
@@ -104,7 +105,7 @@ function renderStudentAttendance(total, attendance, format) {
   </section>`
 }
 
-const studentLessonDay = new Intl.DateTimeFormat('en-IN', { dateStyle: 'full', timeZone: 'Asia/Kolkata' })
+const studentLessonDay = { format: value => formatDate(value) }
 const studentLessonTime = new Intl.DateTimeFormat('en-IN', { timeStyle: 'short', timeZone: 'Asia/Kolkata' })
 
 function renderStudentLessonList(lessons, emptyMessage, isHistory = false) {
@@ -141,7 +142,7 @@ export function drivingTestReminder(record, today) {
   if (record?.dl_result !== 'pending' || !/^\d{4}-\d{2}-\d{2}$/.test(testDate || '') || !/^\d{4}-\d{2}-\d{2}$/.test(today || '')) return null
   const days = (Date.parse(testDate + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000
   if (!Number.isFinite(days) || days < 0 || days > 3) return null
-  const formatted = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(testDate + 'T00:00:00Z'))
+  const formatted = formatDate(testDate)
   return {
     kind: 'test-reminder',
     title: days === 0 ? 'Driving test today' : 'Driving test reminder',
@@ -154,7 +155,7 @@ export function drivingTestReminder(record, today) {
 function renderStudentNotifications(profile, lessons, summary, licence, today) {
   const notices = []
   const messages = profile.messages || []
-  const messageTime = value => new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(value))
+  const messageTime = value => formatDateTime(value)
   const group = branchWhatsAppGroup(profile.branch_code || profile.branch)
   if (group) notices.push({ kind: 'attention', title: 'Important: join your branch WhatsApp group', message: `If you have not joined yet, join the ${group.name} branch group for class notices and important school updates.`, link: group.url, action: `Join ${group.name} WhatsApp group`, external: true })
   const upcoming = lessons.filter(lesson => lesson.can_set_availability).sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
@@ -189,12 +190,10 @@ function renderStudentNotifications(profile, lessons, summary, licence, today) {
 export function renderStudentLessons(profile, { upcoming: lessons, history }, summary, profileError, saved, attendance, instructors, licence, uploadMessage) {
   const { name, phone, email = '', address = '', birth_date, branch, course } = profile
   const birthDate = birth_date
-    ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(birth_date))
+    ? formatDate(birth_date)
     : 'Not recorded'
   const firstName = name.trim().split(/\s+/)[0]
-  const format = new Intl.DateTimeFormat('en-IN', {
-    dateStyle: 'full', timeStyle: 'short', timeZone: 'Asia/Kolkata',
-  })
+  const format = { format: value => formatDateTime(value) }
   const today = [...lessons, ...history].filter(lesson => lesson.date === attendance.today)
     .sort((first, second) => Date.parse(first.starts_at) - Date.parse(second.starts_at))
   const upcoming = lessons.filter(lesson => lesson.date !== attendance.today)
@@ -320,7 +319,7 @@ export function renderStudentLessons(profile, { upcoming: lessons, history }, su
             <div class="profile-panel-heading"><h2 id="profile-enrolment-title">Your enrolment</h2><p>Details maintained by your driving school.</p></div>
             <dl class="profile-enrolment-details">
               <div><dt>Student ID</dt><dd>${escapeHtml(profile.student_code ?? 'Not recorded')}</dd></div>
-              <div><dt>Joining date</dt><dd>${profile.enrolled_on ? dateLabel.format(new Date(profile.enrolled_on)) + ', ' + new Date(profile.enrolled_on).getUTCFullYear() : 'Not recorded'}</dd></div>
+              <div><dt>Joining date</dt><dd>${profile.enrolled_on ? formatDate(profile.enrolled_on) : 'Not recorded'}</dd></div>
               <div><dt>Training status</dt><dd><span class="profile-course-badge">${escapeHtml(profile.training_status ?? 'Not recorded')}</span></dd></div>
               <div><dt>Branch</dt><dd>${escapeHtml(branch ?? 'Not recorded')}</dd></div>
               <div><dt>Course</dt><dd>${escapeHtml(course ?? 'Not recorded')}</dd></div>

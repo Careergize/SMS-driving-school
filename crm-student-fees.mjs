@@ -1,3 +1,4 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
 export function renderStudentFees(summary, branch) {
@@ -56,7 +57,7 @@ export function renderStudentFees(summary, branch) {
       </form>
     </dialog><script type="module" src="/student-fees.mjs"></script>` : ''}
     <div class="crm-card fee-submissions"><div class="fee-submissions-heading"><div><h2>Payment submissions</h2><p>Screenshots sent to the school for verification.</p></div><span>${summary.payment_proofs?.length || 0} submitted</span></div>
-      ${summary.payment_proofs?.length ? `<ul>${summary.payment_proofs.map(proof => `<li><div><strong>${escapeHtml(money.format(proof.amount))}</strong><small>${proof.reference?.startsWith('[Office payment]') ? 'Office payment · ' : ''}${escapeHtml(new Date(proof.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'}))}</small></div><span class="fee-review-status">${escapeHtml(({approved:'Approved',rejected:'Rejected',legacy:'Under reconciliation',pending:'Submitted for staff review'})[proof.review_status] || 'Submitted for staff review')}</span></li>`).join('')}</ul>` : '<div class="fee-submissions-empty">No payment screenshots submitted yet. Your submissions will appear here after you upload proof.</div>'}
+      ${summary.payment_proofs?.length ? `<ul>${summary.payment_proofs.map(proof => `<li><div><strong>${escapeHtml(money.format(proof.amount))}</strong><small>${proof.reference?.startsWith('[Office payment]') ? 'Office payment · ' : ''}${escapeHtml(formatDate(proof.created_at))}</small></div><span class="fee-review-status">${escapeHtml(({approved:'Approved',rejected:'Rejected',legacy:'Under reconciliation',pending:'Submitted for staff review'})[proof.review_status] || 'Submitted for staff review')}</span></li>`).join('')}</ul>` : '<div class="fee-submissions-empty">No payment screenshots submitted yet. Your submissions will appear here after you upload proof.</div>'}
     </div>
   </section>`
 }

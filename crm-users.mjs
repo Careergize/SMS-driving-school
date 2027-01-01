@@ -1,3 +1,4 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
@@ -33,7 +34,7 @@ export async function renderUsers(filters, api, issue) {
     const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username
     const initials = name.split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase()
     const role = roles[user.staff_role] || 'Staff'
-    const joined = user.date_joined && Number.isFinite(Date.parse(user.date_joined)) ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date(user.date_joined)) : 'Not recorded'
+    const joined = user.date_joined && Number.isFinite(Date.parse(user.date_joined)) ? formatDate(user.date_joined) : 'Not recorded'
     const url = action => `${userListUrl}&amp;action=${action}&amp;user=${user.id}`
     return `<article class="user-profile-card${user.is_active ? '' : ' user-profile-inactive'}"><div class="user-profile-top"><span class="user-avatar user-avatar-${user.staff_role === 'instructor' ? 'instructor' : 'reception'}" aria-hidden="true">${escapeHtml(initials)}</span><span class="user-status${user.is_active ? ' user-status-active' : ''}">${user.is_active ? 'Active' : 'Inactive'}</span></div>
       <div class="user-profile-identity"><h3>${escapeHtml(name)}</h3><p>@${escapeHtml(user.username)}</p><span class="user-role-label">${role}</span></div>

@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
@@ -21,11 +22,11 @@ const nullable = new Set(['insurance_expiry', 'pollution_expiry', 'ends_on', 'ha
 const timezone = 'Asia/Kolkata'
 const isoDate = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone })
 const isoTime = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23' })
-const dateLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', dateStyle: 'long' })
+const dateLabel = { format: value => formatDate(value, 'UTC') }
 const timeLabel = new Intl.DateTimeFormat('en-IN', { timeZone: timezone, hour: 'numeric', minute: '2-digit' })
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
 const formatLocal = value => value ? isoTime.format(new Date(value)).replace(' ', 'T') : ''
-const formatDateTime = value => value ? escapeHtml(formatLocal(value).replace('T', ' ')) : '–'
+const displayDateTime = value => value ? escapeHtml(formatDateTime(value)) : '–'
 const today = () => isoDate.format(new Date())
 const idPattern = /^[1-9][0-9]{0,17}$/
 const text = value => value == null || value === '' ? '–' : escapeHtml(value)
@@ -131,10 +132,10 @@ function fleetTable(fleet, assignments, filters) {
 function assignmentTable(records, filters, date) {
   return table(['Vehicle', 'Instructor', 'Start / end', 'Assignment', 'Handover', 'Return', 'Notes', 'Actions'], records.map(record => row(
     text(record.registration), [
-      text(record.instructor_name), `${text(record.starts_on)}<small>Through ${text(record.ends_on || 'open-ended')}</small>`,
+      text(record.instructor_name), `${formatDate(record.starts_on)}<small>Through ${(record.ends_on ? formatDate(record.ends_on) : 'open-ended')}</small>`,
       `${record.temporary ? 'Temporary' : 'Standard'}<small>${activeOn(record, date) ? 'Active on selected date' : 'Outside selected date'}</small>`,
-      `${formatDateTime(record.handed_over_at)}<small>${text(record.handover_condition)}</small>`,
-      `${formatDateTime(record.returned_at)}<small>${text(record.return_condition)}</small>`,
+      `${displayDateTime(record.handed_over_at)}<small>${text(record.handover_condition)}</small>`,
+      `${displayDateTime(record.returned_at)}<small>${text(record.return_condition)}</small>`,
       text(record.notes), recordActions(filters, record) + link('Usage', vehicleListUrl(filters, {
         section: 'reservations', instructor: record.instructor, vehicle: '', history: '1',
       })),
@@ -236,11 +237,11 @@ function scheduleTimeline(fleet, records, date, filters, options) {
 function reservationTable(records, filters) {
   return table(['Vehicle', 'Time (IST)', 'Purpose', 'Instructor / student', 'Recorded use', 'Notes / vehicle moves', 'Actions'], records.map(record => row(
     text(record.registration), [
-      `${formatDateTime(record.starts_at)}<small>To ${formatDateTime(record.ends_at)}</small>`,
+      `${displayDateTime(record.starts_at)}<small>To ${displayDateTime(record.ends_at)}</small>`,
       purposes[record.purpose],
       `${text(record.instructor_name)}${record.student_name ? `<small>${text(record.student_name)}</small>` : ''}`,
-      formatDateTime(record.used_at),
-      text(record.notes) + record.moves.map(move => `<small>${text(move.previous_vehicle)} → ${text(move.next_vehicle)} · ${formatDateTime(move.changed_at)} · ${text(move.reason)}</small>`).join(''),
+      displayDateTime(record.used_at),
+      text(record.notes) + record.moves.map(move => `<small>${text(move.previous_vehicle)} → ${text(move.next_vehicle)} · ${displayDateTime(move.changed_at)} · ${text(move.reason)}</small>`).join(''),
       recordActions(filters, record),
     ],
   )), 'Reservations and recorded vehicle usage')
@@ -250,10 +251,10 @@ function maintenanceTable(records, filters) {
   return table(['Vehicle', 'Work', 'Scheduled / completed', 'Service provider', 'Cost / odometer', 'Next service due', 'Bill', 'Actions'], records.map(record => row(
     text(record.registration), [
       `${maintenanceKinds[record.kind]}<small>${text(record.notes)}</small>`,
-      `${text(record.scheduled_on)}<small>${record.completed_on ? 'Completed ' + text(record.completed_on) : 'Scheduled'}</small>`,
+      `${formatDate(record.scheduled_on)}<small>${record.completed_on ? 'Completed ' + formatDate(record.completed_on) : 'Scheduled'}</small>`,
       `${text(record.service_provider)}<small>${text(record.provider_contact)}</small>`,
       `${record.cost == null ? '–' : currency.format(record.cost)}<small>${record.service_odometer == null ? '–' : record.service_odometer + ' km'}</small>`,
-      `${text(record.next_due_on)}<small>${record.next_due_km == null ? '–' : record.next_due_km + ' km'}</small>`,
+      `${formatDate(record.next_due_on)}<small>${record.next_due_km == null ? '–' : record.next_due_km + ' km'}</small>`,
       record.bill_name ? link(text(record.bill_name), '/vehicle-bills/' + record.id + '/') : '–',
       recordActions(filters, record) + link('Block time', vehicleListUrl(filters, {
         section: 'reservations', date: record.scheduled_on, vehicle: record.vehicle, action: 'add', purpose: 'block',

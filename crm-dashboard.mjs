@@ -1,3 +1,4 @@
+import { formatDate } from './date-format.mjs'
 import { renderReports } from './crm-reports.mjs'
 import { renderUsers } from './crm-users.mjs'
 import { renderMessages } from './crm-messages.mjs'
@@ -26,8 +27,7 @@ function branchSelect(branches, selected) {
   return `<label for="branch">Branch</label><select id="branch" name="branch"><option value="">All branches</option>${branches.map(branch => `<option value="${branch.id}"${selected === branch ? ' selected' : ''}>${branch.label}</option>`).join('')}</select>`
 }
 
-const dateLabel = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
-const displayDate = value => dateLabel.format(new Date(value))
+const displayDate = value => formatDate(value)
 
 function renderStudents(branches, selected, filters, students, enquiries) {
   const search = (filters.get('student-search') || '').trim()

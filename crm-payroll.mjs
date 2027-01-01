@@ -1,3 +1,4 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml as e } from './backend-api.mjs'
 import { defaultPaymentPeriod } from './public/payroll-ui.js'
 
@@ -5,7 +6,7 @@ const money = v => new Intl.NumberFormat('en-IN', { style: 'currency', currency:
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
 const frequencyLabel = f => ({ daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', custom: 'As needed' }[f] || f)
 const dateLabel = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
-  ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z')) : '–'
+  ? formatDate(value) : '–'
 
 export async function renderPayroll(filters, api, branches, selected, issue) {
   const paymentDate = today()

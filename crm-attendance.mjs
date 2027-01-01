@@ -1,10 +1,11 @@
+import { formatDate } from './date-format.mjs'
 import { renderReceptionAttendance } from './crm-reception-attendance.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
 const labels = { present: 'Present', absent: 'Absent' }
 const count = new Intl.NumberFormat('en-IN').format
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
-const dateLabel = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' })
+const dateLabel = { format: value => formatDate(value, 'UTC') }
 const monthLabel = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 function validDate(value) {
@@ -152,7 +153,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
       <p>${escapeHtml(history.code)} · Only instructor-approved Present or Late lessons count as completed.</p>
       <div class="training-plan-actions"><a href="${url()}">Back to attendance</a><a href="${download}">Download CSV</a></div>
       <table><thead><tr><th>Date</th><th>Course</th><th>Class type</th><th>Instructor</th><th>Attendance</th><th>Approval</th></tr></thead><tbody>
-      ${history.entries.map(entry => `<tr><td>${escapeHtml(entry.date)}</td><td>${escapeHtml(entry.course)}</td><td>${escapeHtml(typeLabel[entry.class_type] || 'Not recorded')}</td><td>${escapeHtml(entry.instructor)}</td><td>${escapeHtml(entry.attendance)}</td><td>${['present','late'].includes(entry.attendance) ? (entry.approved ? 'Approved' : 'Pending') : '–'}</td></tr>`).join('') || '<tr><td colspan="6">No lessons recorded.</td></tr>'}</tbody></table></section>`
+      ${history.entries.map(entry => `<tr><td>${formatDate(entry.date)}</td><td>${escapeHtml(entry.course)}</td><td>${escapeHtml(typeLabel[entry.class_type] || 'Not recorded')}</td><td>${escapeHtml(entry.instructor)}</td><td>${escapeHtml(entry.attendance)}</td><td>${['present','late'].includes(entry.attendance) ? (entry.approved ? 'Approved' : 'Pending') : '–'}</td></tr>`).join('') || '<tr><td colspan="6">No lessons recorded.</td></tr>'}</tbody></table></section>`
   }
   const params = new URLSearchParams({ kind, period, date, branch_active: 'true', ...(period === 'range' ? { start: options.start, end: options.end } : {}) })
   if (branch) params.set('branch', branch)
@@ -197,7 +198,7 @@ export async function renderAttendance(filters, api, branches, selected, issue) 
     </form>
     ${issue ? `<p class="error" role="alert">${escapeHtml(issue.message)}</p>` : ''}
     <div class="crm-section-title attendance-heading">
-      <h2>${period === 'range' ? escapeHtml(options.start + ' to ' + options.end) : heading}</h2>
+      <h2>${period === 'range' ? formatDate(options.start) + ' to ' + formatDate(options.end) : heading}</h2>
       ${period === 'range' ? '' : `<nav class="attendance-options" aria-label="Attendance dates">
         <a href="${url({ date: previous })}">Previous ${period}</a>
         <a href="${url({ date: data.today })}">${monthly ? 'This month' : 'Today'}</a>

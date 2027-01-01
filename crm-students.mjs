@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
@@ -28,8 +29,8 @@ export function studentPaymentStatus(student) {
 export const studentPaymentLabel = student => paymentLabels[studentPaymentStatus(student)]
 const attendanceLabels = { scheduled: 'Scheduled', present: 'Present', absent: 'Absent' }
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
-const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
-const lessonTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+const date = { format: value => formatDate(value, 'UTC') }
+const lessonTime = { format: value => formatDateTime(value) }
 const money = value => value == null ? 'Not recorded' : rupees.format(value)
 const valueOr = (value, fallback = 'Not recorded') => escapeHtml(value || fallback)
 
@@ -92,7 +93,7 @@ function renderDetails(student) {
 }
 
 function displayProofDate(value) {
-  return escapeHtml(new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(new Date(value)))
+  return escapeHtml(formatDate(value))
 }
 
 function renderEdit(student, branches, instructors, url, creating = false) {

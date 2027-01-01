@@ -1,7 +1,8 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { attendanceUrl } from './crm-attendance.mjs'
 
-const dateLabel = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' })
+const dateLabel = { format: value => formatDate(value, 'UTC') }
 const monthLabel = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const count = new Intl.NumberFormat('en-IN').format
 
@@ -61,7 +62,7 @@ export async function renderReceptionAttendance(filters, api, branches, selected
     <form class="crm-filters" method="get" action="/dashboard"><input type="hidden" name="tab" value="attendance"><input type="hidden" name="kind" value="reception"><input type="hidden" name="period" value="${period}">
       <div><label for="attendance-branch">Branch</label><select id="attendance-branch" name="branch"><option value="">All branches</option>${branches.map(item => `<option value="${escapeHtml(item.id)}"${item.id === branch ? ' selected' : ''}>${branchNames.get(item.id)}</option>`).join('')}</select></div>
       <div><label>Name<input name="name" placeholder="Search name or code" value="${escapeHtml(options.name)}"></label></div>${period === 'range' ? `<div><label>Start date<input type="date" name="start" value="${escapeHtml(options.start)}" required></label></div><div><label>End date<input type="date" name="end" value="${escapeHtml(options.end)}" required></label></div>` : `<div><label for="attendance-date">${monthly ? 'Month' : 'Date'}</label><input id="attendance-date" type="${monthly ? 'month' : 'date'}" name="${monthly ? 'month' : 'date'}" value="${monthly ? date.slice(0, 7) : date}" required></div>`}<button type="submit">Apply filters</button></form>
-    ${issue ? `<p class="error" role="alert">${escapeHtml(issue.message)}</p>` : ''}<div class="crm-section-title attendance-heading"><h2>${period === 'range' ? escapeHtml(options.start + ' to ' + options.end) : heading}</h2>${period === 'range' ? '' : `<nav class="attendance-options" aria-label="Attendance dates"><a href="${url({ date: previous })}">Previous ${period}</a><a href="${url({ date: data.today })}">${monthly ? 'This month' : 'Today'}</a>${nextVisible ? `<a href="${url({ date: next })}">Next ${period}</a>` : ''}</nav>`}</div>
+    ${issue ? `<p class="error" role="alert">${escapeHtml(issue.message)}</p>` : ''}<div class="crm-section-title attendance-heading"><h2>${period === 'range' ? formatDate(options.start) + ' to ' + formatDate(options.end) : heading}</h2>${period === 'range' ? '' : `<nav class="attendance-options" aria-label="Attendance dates"><a href="${url({ date: previous })}">Previous ${period}</a><a href="${url({ date: data.today })}">${monthly ? 'This month' : 'Today'}</a>${nextVisible ? `<a href="${url({ date: next })}">Next ${period}</a>` : ''}</nav>`}</div>
     <section class="crm-summary-cards${monthly ? ' attendance-month-summary' : ''}" aria-label="Reception attendance totals">${cards}</section>${monthly ? '<p class="attendance-summary">P = Present · L = Leave · … = Awaiting approval · ! = Rejected · – = Not marked</p>' : ''}
     <section class="crm-card crm-table" tabindex="0" aria-label="Scrollable reception attendance records"><table class="${monthly ? 'attendance-month' : ''}" aria-label="Reception attendance"><thead><tr><th scope="col">Name</th><th scope="col">Branch</th>${monthly ? `<th scope="col">Days worked</th><th scope="col">Days on leave</th>${data.days.map(day => `<th scope="col" title="${dateLabel.format(new Date(day))}">${Number(day.slice(-2))}</th>`).join('')}` : '<th scope="col">Attendance</th><th scope="col">Note</th>'}</tr></thead><tbody>${rows}</tbody></table></section>`
 }

@@ -49,5 +49,5 @@ test('instructor payroll offers a dated daily paid action', async () => {
     summaries: [{ profile: 3, name: 'Vivek', role: 'Instructor', daily_rate: '800', paid_days: 1, paid_dates: ['2026-12-25'], balance: null }],
     payments: [], available: { instructors: [], reception: [] }
   }), [], null)
-  for (const text of ['Mark instructor salary paid', 'name="daily_date"', '25 Dec 2026', 'name="daily_rate"', 'value="incentive"']) assert.ok(html.includes(text))
+  for (const text of ['Mark instructor salary paid', 'name="daily_date"', '25/12/2026', 'name="daily_rate"', 'value="incentive"']) assert.ok(html.includes(text))
 })

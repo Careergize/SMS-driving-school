@@ -1,7 +1,6 @@
+import { formatDate } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 
-const dateLabel = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'UTC' })
-const formatDate = value => dateLabel.format(new Date(`${value}T00:00:00Z`))
 
 export function renderStaffAttendanceNotice(data, role) {
   if (!['reception', 'instructor'].includes(role)) return ''

@@ -8,7 +8,7 @@ test('driving test reminder runs from three days before through test day', () =>
   assert.equal(drivingTestReminder(record, '2026-12-23'), null)
   for (const day of [24, 25, 26, 27]) {
     const notice = drivingTestReminder(record, '2026-12-' + day)
-    assert.match(notice.message, /27 December 2026/)
+    assert.match(notice.message, /27\/12\/2026/)
     assert.match(notice.message, /Aadhaar card/)
   }
   assert.equal(drivingTestReminder(record, '2026-12-27').title, 'Driving test today')
