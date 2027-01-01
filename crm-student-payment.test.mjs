@@ -23,7 +23,10 @@ test('student directory excludes finance while payments has balances and proof m
  }
  const directory=await renderDashboard(new URLSearchParams('tab=students'),api,'admin')
  assert.doesNotMatch(directory,/Filter students by payment|<th scope="col">Payment<\/th>/)
- assert.match(directory,/Pending registrations/)
+ assert.doesNotMatch(directory,/Pending registrations/)
+ assert.match(directory,/tab=enquiries/)
+ const enquiries=await renderDashboard(new URLSearchParams('tab=enquiries'),api,'admin')
+ assert.match(enquiries,/Pending registrations/)
  assert.match(directory,/student-directory-card/)
  assert.match(directory,/tab=messages&amp;student=1/)
  const filtered=await renderDashboard(new URLSearchParams('tab=students&student-status=completed'),api,'admin')

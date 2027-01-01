@@ -46,7 +46,8 @@ test('student edits preselect every course and profile cards display all assigne
 
 test('new student form requires birth date and offers separate geared and gearless two-wheeler checkboxes', async () => {
   const dialog = await renderStudentDialog(new URLSearchParams('tab=students&action=add'), api, [{ id: 'one', label: 'School' }])
-  assert.match(dialog, /name="birth_date"[^>]*type="date"[^>]*max="\d{4}-\d{2}-\d{2}" required/)
+  assert.match(dialog, /name="birth_date"[^>]*type="text"[^>]*placeholder="DD\/MM\/YYYY"[^>]* required/)
+  assert.match(dialog, /name="enrolled_on"[^>]*placeholder="DD\/MM\/YYYY"/)
   assert.match(dialog, /name="courses" value="two-wheeler-gear"/)
   assert.match(dialog, /name="courses" value="two-wheeler-auto"/)
   assert.doesNotMatch(dialog, /name="courses" value="two-wheeler"/)
@@ -55,6 +56,7 @@ test('new student form requires birth date and offers separate geared and gearle
   const fields = new URLSearchParams('birth_date=1994-07-26&courses_present=true&courses=manual&courses=two-wheeler-gear&courses=two-wheeler-auto')
   assert.deepEqual(readStudentFields(fields).courses, ['manual', 'two-wheeler-gear', 'two-wheeler-auto'])
   assert.equal(readStudentFields(fields).birth_date, '1994-07-26')
+  assert.equal(readStudentFields(new URLSearchParams('birth_date=26%2F07%2F1994&enrolled_on=05%2F01%2F2026')).birth_date, '1994-07-26')
 })
 
 test('student edits and registration approval forward all selected course assignments', async () => {

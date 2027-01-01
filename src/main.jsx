@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { dateInputValue, parseDateInput } from '../date-format.mjs'
 import { branchWhatsAppGroups } from '../branch-whatsapp.mjs'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, LogIn, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
@@ -483,7 +484,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
         return
       }
       for (const field of ['name', 'birthDate', 'phone', 'email']) {
-        if (details[field]) enquiryForm.current.elements.namedItem(field).value = details[field]
+        if (details[field]) enquiryForm.current.elements.namedItem(field).value = field === 'birthDate' ? dateInputValue(details[field]) : details[field]
       }
       setParivahanApplication(details.application)
       pdfDialog.current.close()
@@ -501,6 +502,9 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     if (registration) {
+      const birthDate = parseDateInput(data.birthDate)
+      if (!birthDate || birthDate > latestBirthDate) { setStatus('Enter a valid date of birth in DD/MM/YYYY format. You must be at least 18 to register.'); return }
+      data.birthDate = birthDate
       data.programme = 'Course to be assigned by reception'
     } else {
       data.programme = offerings.find(item => item.id === data.programme)?.name || 'General enquiry'
@@ -551,7 +555,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
       {registration && <label>Your branch<select name="branch" required defaultValue=""><option value="" disabled>Choose your branch</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
       {!registration && <label>Preferred branch (optional)<select name="branch" defaultValue=""><option value="">No preference</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
-      {registration && <label>Date of birth<input name="birthDate" type="date" autoComplete="bday" min="0001-01-01" max={latestBirthDate} required/></label>}
+      {registration && <label>Date of birth<input name="birthDate" type="text" inputMode="numeric" autoComplete="bday" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required/></label>}
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="Your phone number"/></label>
       <label>Email address (optional)<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>
       {!registration && <label>I'm interested in<select name="programme" value={selected} onChange={event => setSelected(event.target.value)}><option value="">General enquiry</option>{offerings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}

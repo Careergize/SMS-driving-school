@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime } from './date-format.mjs'
+import { formatDate, formatDateTime, dateInputValue, parseDateInput } from './date-format.mjs'
 import { escapeHtml } from './backend-api.mjs'
 import { recordDialog, recordFields } from './crm-record-dialog.mjs'
 
@@ -98,12 +98,12 @@ function displayProofDate(value) {
 
 function renderEdit(student, branches, instructors, url, creating = false) {
   const { input, select } = recordFields(student)
-  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())
   const instructorOptions = instructors.map(item => [item.id, escapeHtml(item.name)])
   if (student.instructor && !instructors.some(item => String(item.id) === String(student.instructor))) {
     instructorOptions.push([student.instructor, valueOr(student.instructor_name, 'Current instructor')])
   }
   const branchOptions = branches.map(branch => [branch.id, branch.label])
+  const dateInput = (label, name, required) => `<label>${label}<input name="${name}" type="text" inputmode="numeric" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" title="Enter a date as DD/MM/YYYY" value="${escapeHtml(dateInputValue(student[name]))}"${required ? ' required' : ''}></label>`
   if (student.branch && !branches.some(branch => branch.id === student.branch)) {
     branchOptions.push([student.branch, valueOr(student.branch_name, 'Current branch')])
   }
@@ -112,9 +112,9 @@ function renderEdit(student, branches, instructors, url, creating = false) {
     <fieldset class="student-edit-section"><legend>Student details</legend><div class="student-edit-fields">
       ${creating ? input('Student ID', 'code', 'maxlength="32"') : ''}
       ${input('Student name', 'name', 'required maxlength="120"')}
-      ${input('Date of birth', 'birth_date', `type="date" min="0001-01-01" max="${today}"${creating ? ' required' : ''}`)}
+      ${dateInput('Date of birth', 'birth_date', creating)}
       ${input('Parivahan application number', 'parivahan_application_number', 'maxlength="40"')}
-      ${input('Joining date', 'enrolled_on', 'type="date" required')}
+      ${dateInput('Joining date', 'enrolled_on', true)}
     </div></fieldset>
     <fieldset class="student-edit-section"><legend>Training &amp; branch</legend><div class="student-edit-fields">
       ${select('Branch', 'branch', [['', 'Choose a branch'], ...branchOptions], true)}
@@ -179,6 +179,9 @@ export function readStudentFields(fields) {
   }
   for (const key of ['birth_date', 'instructor', 'total_fee', 'amount_paid', 'planned_classes']) {
     if (data[key] === '') data[key] = null
+  }
+  for (const key of ['birth_date', 'enrolled_on']) {
+    if (data[key]) data[key] = parseDateInput(data[key]) ?? data[key]
   }
   return data
 }

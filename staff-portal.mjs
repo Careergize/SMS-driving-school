@@ -794,6 +794,11 @@ export async function handlePortal(pathname, request, response) {
         redirect(response, `${studentListUrl(filters)}&student=${target.id}&action=edit&saved=receipt`)
       } catch (error) {
         if ([401, 403].includes(error.status)) { response.writeHead(error.status).end('Access restricted'); return true }
+        if (error.status === 404) {
+          const back = escapeHtml(`${studentListUrl(filters)}&student=${target.id}&action=edit`)
+          sendPage(response, 404, page('Receipt not found', `<main class="panel"><h1>Receipt not found</h1><p>Receipt not found for this student. No payment details were changed.</p><a href="${back}">Return to payment details</a></main>`, true))
+          return true
+        }
         const message = error.details ? Object.values(error.details).flat().join(' ') : 'Could not save receipt details. Try again.'
         try { sendPage(response, error.status || 503, page('Payment details', await renderDashboard(filters, api, session.username, { message, values, proofId: paymentProof }), true)) }
         catch { sendPage(response, 503, page('Payments unavailable', '<main class="panel"><h1>Could not save receipt details</h1><a href="/dashboard?tab=finance">Return to Finance</a></main>')) }
