@@ -1341,3 +1341,56 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-notification-item.notification-test-reminder :is(h3,p,a) { color:#fff; }
 .student-notification-item.notification-test-reminder a { text-decoration:underline; text-underline-offset:3px; }
 .student-notification-item.notification-test-reminder a:focus-visible { outline:2px solid #fff; outline-offset:4px; }
+
+/* Keep staff notifications and attendance actions readable on phones. */
+.staff-attendance-notice[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .crm-main .staff-attendance-notice {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+    gap: .7rem;
+    padding: .9rem;
+    margin: .85rem 0;
+  }
+  .crm-main .staff-attendance-notice > div:first-child { grid-column: 1 / -1; }
+  .crm-main .staff-attendance-notice > div { overflow-wrap: anywhere; }
+  .crm-main .staff-attendance-notice strong { font-size: 1rem; line-height: 1.35; }
+  .crm-main .staff-attendance-notice p { font-size: .875rem; line-height: 1.5; }
+  .crm-main .staff-attendance-notice > a {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: 44px;
+    margin: 0;
+    padding: .6rem;
+    white-space: normal;
+    text-align: center;
+    font-size: .875rem;
+  }
+  .crm-main :is(.staff-attendance-self, .staff-attendance-admin, .dashboard-notifications) {
+    min-width: 0;
+    padding: .9rem;
+  }
+  .crm-main .staff-attendance-section-heading { flex-wrap: wrap; gap: .5rem; }
+  .crm-main .staff-attendance-section-heading > div { min-width: 0; }
+  .crm-main .staff-attendance-mark-form { grid-template-columns: minmax(0, 1fr); }
+  .crm-main .staff-attendance-mark-form :is(input, select, textarea) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .crm-main .staff-attendance-mark-form button { width: 100%; min-height: 44px; }
+  .crm-main .staff-attendance-history article { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+  .crm-main .staff-attendance-history .staff-attendance-status { justify-self: start; }
+  .crm-main .dashboard-notifications > .dashboard-notifications-heading {
+    align-items: start;
+    gap: .6rem;
+    padding: 0 0 .75rem;
+  }
+  .crm-main .dashboard-notification { grid-template-columns: 1.65rem minmax(0, 1fr); gap: .6rem; padding: .75rem; }
+  .crm-main .dashboard-notification > a { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; min-height: 44px; white-space: normal; text-align: center; }
+}
