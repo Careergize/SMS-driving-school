@@ -236,10 +236,6 @@ function App({ showBlog, showAbout, showRegistration }) {
             <h1>Student registration</h1>
             <p>You must be at least 18 years old to register. Choose a driving course and share your contact details. Our staff will contact you to confirm your enrolment.</p>
             <a href="/login">Back to sign in</a>
-            <div className="registration-quick-links">
-              <h2>Quick links</h2>
-              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Click here for Parivahan registration</a>
-            </div>
           </div>
           <EnquiryForm selected={selected} setSelected={setSelected} offerings={courses} registration/>
         </div>
@@ -284,10 +280,6 @@ function App({ showBlog, showAbout, showRegistration }) {
             <h1>Student registration</h1>
             <p>You must be at least 18 years old to register. Choose a driving course and share your contact details. Our staff will contact you to confirm your enrolment.</p>
             <a href="/login">Back to sign in</a>
-            <div className="registration-quick-links">
-              <h2>Quick links</h2>
-              <a className="button" href="https://parivahan.gov.in/en/content/license-registration-details-page" target="_blank" rel="noopener noreferrer">Click here for Parivahan registration</a>
-            </div>
           </div>
           <EnquiryForm selected={selected} setSelected={setSelected} offerings={courses} registration/>
         </div>
@@ -440,7 +432,6 @@ function App({ showBlog, showAbout, showRegistration }) {
 
 const registrationPrefix = 'Student registration request\n\n'
 const registrationBirthDateLabel = 'Date of birth: '
-const parivahanApplicationLabel = 'Parivahan application number: '
 
 function EnquiryForm({ selected, setSelected, offerings, registration = false }) {
   const [registrationBranches, setRegistrationBranches] = useState(branchWhatsAppGroups)
@@ -455,51 +446,15 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   const [status, setStatus] = useState('')
   const [sending, setSending] = useState(false)
   const [draft, setDraft] = useState('')
-  const [parivahanApplication, setParivahanApplication] = useState('')
   const [birthDateValue, setBirthDateValue] = useState('')
-  const [pdfStatus, setPdfStatus] = useState('')
-  const [readingPdf, setReadingPdf] = useState(false)
   const enquiryForm = useRef(null)
-  const pdfDialog = useRef(null)
   const registrationSuccessDialog = useRef(null)
   const canSend = Boolean(school.endpoint || school.whatsapp || school.email)
   const today = new Date()
   const cutoffYear = today.getFullYear() - 18
   const cutoffDay = Math.min(today.getDate(), new Date(cutoffYear, today.getMonth() + 1, 0).getDate())
   const latestBirthDate = [cutoffYear, String(today.getMonth() + 1).padStart(2, '0'), String(cutoffDay).padStart(2, '0')].join('-')
-  const maxNotes = 2000 - (registration ? registrationPrefix.length + registrationBirthDateLabel.length + 14 + parivahanApplicationLabel.length + 40 + 160 : 0)
-
-  async function importParivahan(event) {
-    event.preventDefault()
-    const file = new FormData(event.currentTarget).get('parivahanPdf')
-    if (!file?.size || file.size > 5 * 1024 * 1024 || !/\.pdf$/i.test(file.name)) {
-      setPdfStatus('Choose a PDF file up to 5 MB.')
-      return
-    }
-    setPdfStatus('')
-    setReadingPdf(true)
-    try {
-      const { readParivahanPdf } = await import('./parivahan-pdf.mjs')
-      const details = await readParivahanPdf(file)
-      if (!details) {
-        setPdfStatus('We could not find the applicant’s name and date of birth. Use the original Parivahan PDF or enter your details manually.')
-        return
-      }
-      for (const field of ['name', 'phone', 'email']) {
-        if (details[field]) enquiryForm.current.elements.namedItem(field).value = details[field]
-      }
-      if (details.birthDate) setBirthDateValue(details.birthDate)
-      setParivahanApplication(details.application)
-      pdfDialog.current.close()
-      setStatus(details.birthDate > latestBirthDate
-        ? 'Details imported. You must be at least 18 to register.'
-        : 'Details imported. Review them, complete any missing fields, and submit your registration.')
-    } catch {
-      setPdfStatus('This PDF could not be read. Use the original, unlocked Parivahan PDF or enter your details manually.')
-    } finally {
-      setReadingPdf(false)
-    }
-  }
+  const maxNotes = 2000 - (registration ? registrationPrefix.length + registrationBirthDateLabel.length + 14 + 160 : 0)
 
   async function submit(event) {
     event.preventDefault()
@@ -515,7 +470,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     if (registration) {
       const chosenBranch = registrationBranches.find(branch => branch.code === data.branch)
       if (!chosenBranch) { setStatus('Choose your branch before registering.'); return }
-      const registrationNotes = [`Preferred branch: ${chosenBranch.name} (${chosenBranch.code})`, parivahanApplication && parivahanApplicationLabel + parivahanApplication, data.message.trim()].filter(Boolean)
+      const registrationNotes = [`Preferred branch: ${chosenBranch.name} (${chosenBranch.code})`, data.message.trim()].filter(Boolean)
       data.message = [registrationPrefix + registrationBirthDateLabel + data.birthDate, ...registrationNotes].join('\n\n')
       delete data.birthDate
     }
@@ -563,16 +518,10 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
       <label>Email address (optional)<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>
       {!registration && <label>I'm interested in<select name="programme" value={selected} onChange={event => setSelected(event.target.value)}><option value="">General enquiry</option>{offerings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
     </div>
-    {parivahanApplication && <p className="form-note">Parivahan application number: <strong>{parivahanApplication}</strong>{' '}<button type="button" className="text-link" onClick={() => setParivahanApplication('')}>Remove</button></p>}
     <label>Message<textarea name="message" rows="4" maxLength={maxNotes} placeholder="Preferred dates, driving experience or any questions"/></label>
     {!canSend && <p className="form-note">Online enquiries are being set up. You can prepare and download a draft here.</p>}
     <div className="flex flex-wrap gap-3">
       <button className="button" disabled={sending}>{sending ? 'Sending…' : school.endpoint ? (registration ? 'Submit registration request' : 'Send enquiry') : school.whatsapp ? 'Continue to WhatsApp' : school.email ? 'Open email draft' : 'Prepare enquiry'} <ArrowRight size={18}/></button>
-      {registration && <button type="button" className="button secondary" disabled={sending} onClick={() => {
-        setPdfStatus('')
-        pdfDialog.current.querySelector('form').reset()
-        pdfDialog.current.showModal()
-      }}>Register using Parivahan</button>}
       {draft && <button type="button" className="button secondary" onClick={downloadDraft}>Download draft</button>}
     </div>
     <p className="form-status" role="status">{status}</p>
@@ -583,22 +532,6 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
         <h2 id="registration-success-title">Registration request received</h2>
         <p id="registration-success-description">Our staff will contact you to confirm enrolment.</p>
         <button type="button" className="button" autoFocus onClick={() => registrationSuccessDialog.current.close()}>Back to main page <ArrowRight size={18}/></button>
-      </div>
-    </dialog>}
-    {registration && <dialog ref={pdfDialog} aria-labelledby="parivahan-upload-title" onCancel={event => {
-      if (readingPdf) event.preventDefault()
-    }}>
-      <div className="dialog-body parivahan-upload">
-        <h2 id="parivahan-upload-title">Upload your Parivahan PDF</h2>
-        <p>Use the original PDF from Parivahan, up to 5 MB. We’ll fill in your registration details so you can review them before submitting.</p>
-        <form onSubmit={importParivahan}>
-          <label>Parivahan PDF<input name="parivahanPdf" type="file" accept=".pdf,application/pdf" required disabled={readingPdf}/></label>
-          {pdfStatus && <p role="alert" className="form-status">{pdfStatus}</p>}
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className="button" disabled={readingPdf}>{readingPdf ? 'Reading PDF…' : 'Use PDF details'}</button>
-            <button type="button" className="button secondary" disabled={readingPdf} onClick={() => pdfDialog.current.close()}>Cancel</button>
-          </div>
-        </form>
       </div>
     </dialog>}
   </>
