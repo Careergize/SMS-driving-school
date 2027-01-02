@@ -255,6 +255,7 @@ function dashboardShell(content, tab, query, username) {
   const active = name => tab === name ? ' aria-current="page"' : ''
   return `<div class="crm-shell">
     <aside class="crm-side" id="crm-navigation">
+      <a class="crm-mobile-menu-close" href="#overview" aria-label="Close menu">✕ Close menu</a>
       <a class="crm-brand" href="/dashboard"><img src="/sms-logo.jpg" alt=""><span>SMS CRM<small>Driving School</small></span></a>
       <span class="crm-nav-label">WORKSPACE</span>
       <nav aria-label="Dashboard sections">
@@ -280,6 +281,7 @@ function dashboardShell(content, tab, query, username) {
       </nav>
       <div class="crm-side-footer"><a href="/">Public website ↗</a></div>
     </aside>
+    <a class="crm-mobile-menu-backdrop" href="#overview" aria-label="Close menu" tabindex="-1"></a>
     <main class="crm-main" id="overview">
       <div class="crm-top"><span>WORKSPACE / ${tab === 'student-keys' ? 'STUDENT KEYS' : tab === 'bookings' ? 'DRIVING LESSONS' : tab === 'licences' ? 'LICENCE &amp; RTO' : tab.toUpperCase()}</span><div class="crm-top-actions"><span class="crm-top-user"><span class="crm-top-name">${username}</span><b>Staff</b></span><form class="crm-logout" method="post" action="/logout"><button type="submit">Log out</button></form></div></div>
       ${content}

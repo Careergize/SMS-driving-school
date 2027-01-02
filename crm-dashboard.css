@@ -1342,6 +1342,52 @@ a.crm-summary-card:hover, .crm-summary-card[aria-current="true"] { border-color:
 .student-notification-item.notification-test-reminder a { text-decoration:underline; text-underline-offset:3px; }
 .student-notification-item.notification-test-reminder a:focus-visible { outline:2px solid #fff; outline-offset:4px; }
 
+.crm-mobile-menu-close, .crm-mobile-menu-backdrop { display: none; }
+@media (max-width: 720px) {
+  .crm-shell:has(.crm-mobile-tabs) .crm-side:not(:target) :is(nav, .crm-side-footer) { display: none; }
+  .crm-shell:has(.crm-mobile-tabs) .crm-side#crm-navigation:target {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 101;
+    width: min(320px, 86vw);
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 20px 20px 0;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 8px 0 28px #0003;
+  }
+  .crm-shell:has(.crm-mobile-tabs) .crm-side:target .crm-mobile-menu-close {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 44px;
+    color: white;
+    text-decoration: none;
+  }
+  .crm-shell:has(.crm-mobile-tabs) .crm-side:target nav {
+    display: grid;
+    overflow: visible;
+    gap: 6px;
+  }
+  .crm-shell:has(.crm-mobile-tabs) .crm-side:target nav a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+  .crm-shell:has(.crm-mobile-tabs) .crm-side:target .crm-side-footer { margin-top: auto; }
+  .crm-shell .crm-side:target + .crm-mobile-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: #07152b88;
+  }
+  body:has(.crm-side:target) { overflow: hidden; }
+}
+
 /* Keep staff notifications and attendance actions readable on phones. */
 .staff-attendance-notice[hidden] { display: none !important; }
 @media (max-width: 720px) {
