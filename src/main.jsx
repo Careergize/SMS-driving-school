@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { dateInputValue, parseDateInput } from '../date-format.mjs'
+import { parseDateInput } from '../date-format.mjs'
+import BirthDatePicker from './BirthDatePicker'
 import { branchWhatsAppGroups } from '../branch-whatsapp.mjs'
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft, ArrowRight, ArrowUp, BookOpen, CarFront, Check, ChevronDown, Clock, Facebook, GraduationCap, IdCard, LogIn, Mail, MapPin, Menu, MessageCircle, Phone, Plus, Route, ShieldCheck, X } from 'lucide-react'
@@ -455,6 +456,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
   const [sending, setSending] = useState(false)
   const [draft, setDraft] = useState('')
   const [parivahanApplication, setParivahanApplication] = useState('')
+  const [birthDateValue, setBirthDateValue] = useState('')
   const [pdfStatus, setPdfStatus] = useState('')
   const [readingPdf, setReadingPdf] = useState(false)
   const enquiryForm = useRef(null)
@@ -483,9 +485,10 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
         setPdfStatus('We could not find the applicant’s name and date of birth. Use the original Parivahan PDF or enter your details manually.')
         return
       }
-      for (const field of ['name', 'birthDate', 'phone', 'email']) {
-        if (details[field]) enquiryForm.current.elements.namedItem(field).value = field === 'birthDate' ? dateInputValue(details[field]) : details[field]
+      for (const field of ['name', 'phone', 'email']) {
+        if (details[field]) enquiryForm.current.elements.namedItem(field).value = details[field]
       }
+      if (details.birthDate) setBirthDateValue(details.birthDate)
       setParivahanApplication(details.application)
       pdfDialog.current.close()
       setStatus(details.birthDate > latestBirthDate
@@ -503,7 +506,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
     const data = Object.fromEntries(new FormData(event.currentTarget))
     if (registration) {
       const birthDate = parseDateInput(data.birthDate)
-      if (!birthDate || birthDate > latestBirthDate) { setStatus('Enter a valid date of birth in DD/MM/YYYY format. You must be at least 18 to register.'); return }
+      if (!birthDate || birthDate > latestBirthDate) { setStatus('Select your date of birth from the calendar. You must be at least 18 to register.'); return }
       data.birthDate = birthDate
       data.programme = 'Course to be assigned by reception'
     } else {
@@ -555,7 +558,7 @@ function EnquiryForm({ selected, setSelected, offerings, registration = false })
       <label>Full name<input name="name" autoComplete="name" required maxLength={120} placeholder="Your name"/></label>
       {registration && <label>Your branch<select name="branch" required defaultValue=""><option value="" disabled>Choose your branch</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
       {!registration && <label>Preferred branch (optional)<select name="branch" defaultValue=""><option value="">No preference</option>{registrationBranches.map(branch => <option key={branch.code} value={branch.code}>{branch.name}</option>)}</select></label>}
-      {registration && <label>Date of birth<input name="birthDate" type="text" inputMode="numeric" autoComplete="bday" placeholder="DD/MM/YYYY" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required/></label>}
+      {registration && <BirthDatePicker value={birthDateValue} onChange={setBirthDateValue} max={latestBirthDate}/>}
       <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} placeholder="Your phone number"/></label>
       <label>Email address (optional)<input name="email" type="email" autoComplete="email" maxLength={160} placeholder="Your email address"/></label>
       {!registration && <label>I'm interested in<select name="programme" value={selected} onChange={event => setSelected(event.target.value)}><option value="">General enquiry</option>{offerings.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}

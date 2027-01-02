@@ -144,6 +144,26 @@ button { cursor: pointer; }
 .enquiry { background: white; padding: clamp(16px, 3vw, 34px); border-radius: 8px; box-shadow: 0 8px 28px #3a242615; }
 .enquiry label { display: grid; gap: 6px; font-size: .85rem; font-weight: 750; }
 .enquiry > label { margin-block: 15px; }
+.birth-date-field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.birth-date-trigger { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; padding: 11px 14px; border: 1px solid #e6d9dc; border-radius: 8px; background: #fbf8f8; color: #202636; text-align: left; font: inherit; }
+.birth-date-trigger svg { flex: none; color: #ad1730; }
+.birth-date-placeholder { color: #66616d; }
+.birth-date-dialog { width: min(380px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 18px; background: #fff; }
+.birth-date-content { padding: 20px; }
+.birth-date-content h2 { margin: 0; font-size: 1.3rem; color: #202636; }
+.birth-date-content p { margin: 5px 0 16px; color: #5d5962; font-size: .85rem; }
+.birth-date-selects { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.birth-date-selects label { min-width: 0; }
+.birth-date-selects select { min-height: 42px; padding: 8px; font-size: 16px; }
+.birth-date-navigation { display: flex; align-items: center; justify-content: space-between; margin: 15px 0 8px; }
+.birth-date-navigation button, .birth-date-grid button { display: grid; place-items: center; border: 0; border-radius: 9px; color: #292331; background: #f8f4f5; min-height: 36px; }
+.birth-date-navigation button { width: 36px; }
+.birth-date-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.birth-date-weekday { text-align: center; font-size: 11px; color: #5d5962; padding: 5px 0; }
+.birth-date-grid button[aria-pressed="true"] { background: #ad1730; color: #fff; }
+.birth-date-dialog button:disabled { opacity: .35; cursor: default; }
+.birth-date-cancel { display: block; margin: 16px 0 0 auto; padding: 8px 14px; color: #ad1730; font-weight: 700; }
+.registration-page .birth-date-trigger { min-height: 52px; border-color: #e5e8ef; border-radius: 13px; background: #f8f9fc; }
 .enquiry input, .enquiry select, .enquiry textarea { width: 100%; background: #fbf8f8; color: #1d1c24; border: 1px solid #e6d9dc; border-radius: 5px; padding: 11px; font: inherit; font-weight: 500; }
 .registration-courses { min-width: 0; margin: 15px 0; padding: 0; border: 0; }
 .registration-courses > legend { padding: 0; font-size: .95rem; font-weight: 800; }
